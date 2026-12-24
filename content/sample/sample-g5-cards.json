@@ -1,0 +1,7 @@
+{
+  "questions": [
+    {"questionId": "sample-g5-cards-card-1", "conceptId": "s-card-1", "skill": "look", "modeId": "cards", "prompt": "春"},
+    {"questionId": "sample-g5-cards-card-2", "conceptId": "s-card-2", "skill": "look", "modeId": "cards", "prompt": "夏"},
+    {"questionId": "sample-g5-cards-card-3", "conceptId": "s-card-3", "skill": "look", "modeId": "cards", "prompt": "秋"}
+  ]
+}

@@ -1,0 +1,61 @@
+// 習熟度と復習日のルール（計算だけ。保存はしない）。全教科共通で、覚えること（conceptId）× 技能（skill）ごとに数える。
+// 段階：0 未確認 → 1 練習中 → 2 できてきた → 3・4 定着
+import {addDays} from './util.js';
+
+const GAP = [1, 1, 3, 7, 14]; // その段階になったら、次は何日後に復習するか
+const MAX = 4;
+
+export const isGraded = a => a.first && (a.result === 'correct' || a.result === 'incorrect');
+
+// 回答1つを反映した新しい習熟度を返す。採点しない回答（練習・やり直し）では変わらない
+export function applyAttempt(prev, a) {
+  if (!isGraded(a)) return prev || null;
+  const m = prev ? {...prev} : {
+    profileId: a.profileId, subjectId: a.subjectId, conceptId: a.conceptId, skill: a.skill,
+    stage: 0, successCount: 0, dueDate: null, lastGradedDate: null, lastPracticeAt: null,
+  };
+  const tomorrow = addDays(a.localDate, 1);
+  const byTomorrow = d => !d || d > tomorrow ? tomorrow : d;
+  const clean = a.result === 'correct' && !a.hintUsed;
+  if (clean) m.successCount++;
+  if (m.lastGradedDate === a.localDate) {
+    // 段階が動くのは1日1回、その日の最初の結果だけ。あとで間違えたら、復習日だけ早める
+    if (!clean) m.dueDate = byTomorrow(m.dueDate);
+  } else if (a.result === 'incorrect') {
+    m.stage = Math.max(0, m.stage - 1);
+    m.dueDate = tomorrow;
+  } else if (a.hintUsed) {
+    m.dueDate = byTomorrow(m.dueDate);
+  } else if (!m.dueDate || a.localDate >= m.dueDate) { // 復習日より前の正解では進めない
+    m.stage = Math.min(MAX, m.stage + 1);
+    m.dueDate = addDays(a.localDate, GAP[m.stage]);
+  }
+  m.lastGradedDate = a.localDate;
+  m.lastPracticeAt = a.occurredAt;
+  return m;
+}
+
+export const masteryKey = x => [x.subjectId, x.conceptId, x.skill].join('\n');
+
+// 回答の一覧から、習熟度を最初から計算し直す（読み込みのあとに使う）
+export function rebuild(attempts) {
+  const map = new Map();
+  const sorted = [...attempts].sort((a, b) => a.occurredAt < b.occurredAt ? -1 : a.occurredAt > b.occurredAt ? 1 : a.attemptId < b.attemptId ? -1 : 1);
+  for (const a of sorted) {
+    const k = masteryKey(a), m = applyAttempt(map.get(k), a);
+    if (m) map.set(k, m);
+  }
+  return [...map.values()];
+}
+
+// 単元の進み具合。targets：その単元で確かめる {conceptId, skill} の一覧
+export function progress(subjectId, targets, mastery) {
+  const map = new Map(mastery.map(m => [masteryKey(m), m]));
+  const out = {total: targets.length, learning: 0, better: 0, solid: 0};
+  for (const t of targets) {
+    const m = map.get(masteryKey({subjectId, ...t}));
+    if (!m) continue;
+    if (m.stage >= 3) out.solid++; else if (m.stage === 2) out.better++; else out.learning++;
+  }
+  return out;
+}

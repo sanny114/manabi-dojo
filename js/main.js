@@ -1,0 +1,35 @@
+import {loadProfiles} from './core/profiles.js';
+import {getMeta} from './core/db.js';
+import {useVoice} from './core/speech.js';
+import {VERSION} from './version.js';
+import {route, startRouter, go} from './app/router.js';
+import {toast} from './app/ui.js';
+import {homeScreen} from './app/screens/home.js';
+import {whoScreen, switchKid} from './app/screens/profiles.js';
+import {subjectScreen, unitScreen} from './app/screens/subject.js';
+import {playScreen, resultScreen} from './app/screens/play.js';
+import {parentScreen} from './app/screens/parent.js';
+
+route('/', homeScreen);
+route('/who', whoScreen);
+route('/s/:subject/:grade', subjectScreen);
+route('/u/:subject/:unit', unitScreen);
+route('/play/:subject/:unit/:mode', playScreen);
+route('/result/:session', resultScreen);
+route('/parent', parentScreen);
+
+const view = document.querySelector('#view');
+document.querySelector('#homeBtn').onclick = () => go('#/');
+document.querySelector('#whoBtn').onclick = switchKid;
+
+try {
+  await loadProfiles();
+  useVoice(await getMeta('voiceURI'));
+  await startRouter(view);
+  const done = sessionStorage.getItem('manabi-dojo-updated');
+  if (done) { sessionStorage.removeItem('manabi-dojo-updated'); toast(done === VERSION ? `最新の版（${VERSION}）です` : '最新にできませんでした。少し待ってからもう一度ためしてください'); }
+} catch (e) {
+  console.error(e);
+  view.innerHTML = '<section class="card"><h2>記録の保存場所を開けませんでした</h2><p>プライベートブラウズを使っているか、端末の空きが足りないかもしれません。ほかの画面でまなび道場を開いていたら閉じてから、もう一度ためしてください。</p><button class="btn">もう一度</button></section>';
+  view.querySelector('button').onclick = () => location.reload();
+}

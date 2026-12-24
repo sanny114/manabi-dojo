@@ -1,0 +1,8 @@
+{
+  "units": [
+    {"unitId": "sample-g5-basic", "grade": 5, "order": 1, "title": "おためし（クイズとカード）", "objective": "問題の出方と記録をたしかめる", "status": "open", "modeIds": ["choice", "cards", "later"], "contentVersion": "1",
+     "targets": [{"conceptId": "s-sky", "skill": "know"}, {"conceptId": "s-week", "skill": "know"}, {"conceptId": "s-year", "skill": "know"}, {"conceptId": "s-hour", "skill": "know"}, {"conceptId": "s-tri", "skill": "know"}, {"conceptId": "s-ten", "skill": "know"}]},
+    {"unitId": "sample-g5-cards", "grade": 5, "order": 2, "title": "おためし（カードだけ）", "objective": "単元によってモードが変わることをたしかめる", "status": "open", "modeIds": ["cards"], "contentVersion": "1", "targets": []},
+    {"unitId": "sample-g6-later", "grade": 6, "order": 1, "title": "おためし（準備中）", "objective": "準備中の見え方をたしかめる", "status": "coming", "modeIds": ["choice"], "contentVersion": "0", "targets": []}
+  ]
+}

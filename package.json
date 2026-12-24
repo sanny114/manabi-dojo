@@ -1,0 +1,13 @@
+{
+  "name": "manabi-dojo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node tests/serve.mjs",
+    "check": "node tools/check-content.mjs",
+    "test": "node tests/run-all.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

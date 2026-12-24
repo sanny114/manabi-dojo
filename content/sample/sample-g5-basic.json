@@ -1,0 +1,13 @@
+{
+  "questions": [
+    {"questionId": "s-sky-01", "conceptId": "s-sky", "skill": "know", "modeId": "choice", "prompt": "よく晴れた昼の空は 何色？", "options": [{"optionId": "a", "label": "青"}, {"optionId": "b", "label": "緑"}, {"optionId": "c", "label": "黒"}, {"optionId": "d", "label": "茶色"}], "acceptedAnswers": ["a"], "answerText": "青", "hint": "海の色ににているよ", "explanationJa": "よく晴れた昼の空は、青く見えるよ。"},
+    {"questionId": "s-week-01", "conceptId": "s-week", "skill": "know", "modeId": "choice", "prompt": "1週間は 何日？", "options": [{"optionId": "a", "label": "7日"}, {"optionId": "b", "label": "5日"}, {"optionId": "c", "label": "10日"}, {"optionId": "d", "label": "12日"}], "acceptedAnswers": ["a"], "answerText": "7日", "hint": "日曜日から土曜日まで 数えてみよう", "explanationJa": "日・月・火・水・木・金・土の7日だよ。"},
+    {"questionId": "s-year-01", "conceptId": "s-year", "skill": "know", "modeId": "choice", "prompt": "1年は 何か月？", "options": [{"optionId": "a", "label": "12か月"}, {"optionId": "b", "label": "10か月"}, {"optionId": "c", "label": "7か月"}, {"optionId": "d", "label": "24か月"}], "acceptedAnswers": ["a"], "answerText": "12か月", "hint": "1月から数えてみよう", "explanationJa": "1月から12月までの12か月だよ。"},
+    {"questionId": "s-hour-01", "conceptId": "s-hour", "skill": "know", "modeId": "choice", "prompt": "1時間は 何分？", "options": [{"optionId": "a", "label": "60分"}, {"optionId": "b", "label": "30分"}, {"optionId": "c", "label": "100分"}, {"optionId": "d", "label": "24分"}], "acceptedAnswers": ["a"], "answerText": "60分", "hint": "時計の長いはりが ひとまわりするよ", "explanationJa": "1時間は60分だよ。"},
+    {"questionId": "s-tri-01", "conceptId": "s-tri", "skill": "know", "modeId": "choice", "prompt": "三角形の かどは いくつ？", "options": [{"optionId": "a", "label": "3つ"}, {"optionId": "b", "label": "4つ"}, {"optionId": "c", "label": "5つ"}, {"optionId": "d", "label": "6つ"}], "acceptedAnswers": ["a"], "answerText": "3つ", "hint": "名前に ヒントがあるよ", "explanationJa": "三角形のかどは3つだよ。"},
+    {"questionId": "s-ten-01", "conceptId": "s-ten", "skill": "know", "modeId": "choice", "prompt": "7に いくつたすと 10になる？", "options": [{"optionId": "a", "label": "3"}, {"optionId": "b", "label": "2"}, {"optionId": "c", "label": "4"}, {"optionId": "d", "label": "5"}], "acceptedAnswers": ["a"], "answerText": "3", "hint": "10から7を ひいてみよう", "explanationJa": "7＋3＝10だよ。"},
+    {"questionId": "sample-g5-basic-card-1", "conceptId": "s-card-1", "skill": "look", "modeId": "cards", "prompt": "春"},
+    {"questionId": "sample-g5-basic-card-2", "conceptId": "s-card-2", "skill": "look", "modeId": "cards", "prompt": "夏"},
+    {"questionId": "sample-g5-basic-card-3", "conceptId": "s-card-3", "skill": "look", "modeId": "cards", "prompt": "秋"}
+  ]
+}
