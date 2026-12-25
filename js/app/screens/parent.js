@@ -30,17 +30,21 @@ function gate(el) {
 export async function parentScreen(el) {
   if (!unlocked) return gate(el);
   const kids = profiles();
-  const [sums, last, showTest, persisted] = await Promise.all([
-    Promise.all(kids.map(k => summary(k.profileId))), getMeta('lastExportAt'), getMeta('showTest'), navigator.storage?.persisted?.().catch(() => false)]);
+  const [sums, last, showTest, showKanji, persisted] = await Promise.all([
+    Promise.all(kids.map(k => summary(k.profileId))), getMeta('lastExportAt'), getMeta('showTest'), getMeta('showKanji'), navigator.storage?.persisted?.().catch(() => false)]);
   el.innerHTML = `<nav><button class="btn s" id="back">← ホーム</button></nav><h2>保護者メニュー</h2>
   <section class="card"><h3>子ども</h3>
     ${kids.map((k, i) => `<form class="kidform row1" data-id="${esc(k.profileId)}" style="--kc:${k.color}"><label>名前<input name="name" value="${esc(k.displayName)}" maxlength="${NAME_MAX}" autocomplete="off" required></label><label>学年<select name="grade">${gradeOptions(k.grade)}</select></label><button class="btn s">変更を保存</button><button type="button" class="link ng" data-del>記録ごと消す</button>
       <p class="note">べんきょうした日 ${sums[i].days}日・こたえた問題 ${sums[i].answered}問（正解 ${sums[i].correct}）・練習 ${sums[i].practiced}回</p><p class="msg ng" role="alert"></p></form>`).join('')}
     <h3>子どもを追加</h3><div id="add">${kidForm('追加')}</div></section>
   <section class="card"><h3>記録の書き出し・読み込み</h3>
-    <p>記録はこの端末の中だけにあります。端末の故障やアイコンの削除にそなえて、ときどき書き出してください。</p>
+    <p>英語などの記録は、この端末の中だけにあります。端末の故障やアイコンの削除にそなえて、ときどき書き出してください（漢字の記録は保護者のアカウントにあり、このファイルには入りません）。</p>
     <p>最後に書き出した日：<b id="lastExport">${last ? esc(new Date(last).toLocaleString('ja-JP')) : 'まだありません'}</b></p>
     <div class="row"><button class="btn" id="exp">書き出す</button><button class="btn s" id="imp">読み込む</button></div></section>
+  <section class="card"><h3>漢字</h3>
+    <p>漢字は、かんじ道場と同じ記録（保護者のアカウント）を使います。ログインと、子どもの対応づけは「漢字の設定」で行います。</p>
+    <label class="check"><input type="checkbox" id="showKanji" ${showKanji ? 'checked' : ''}> 漢字のカードを、ホームで押せるようにする（この端末だけ）</label>
+    <div class="row"><button class="btn s" id="kanjiSet">漢字の設定をひらく</button></div></section>
   <section class="card" id="voice"><h3>お手本の音声をためす</h3><div></div></section>
   <section class="card"><h3>アプリ</h3>
     <ul class="plain"><li>版：<b id="ver">${VERSION}</b></li><li>開き方：<b id="mode">${isStandalone() ? 'ホーム画面のアイコン' : 'ブラウザ'}</b></li><li>記録の保護：<b>${persisted ? '有効（自動では消されません）' : '確認できません（書き出しをおすすめします）'}</b></li></ul>
@@ -67,6 +71,8 @@ export async function parentScreen(el) {
   el.querySelector('#exp').onclick = async e => { if (await busy(e.target, openExport)) render(); };
   el.querySelector('#imp').onclick = async () => { if (await openImport()) { drawWho(); render(); } };
   el.querySelector('#showTest').onchange = async e => { try { await setMeta('showTest', e.target.checked); } catch (err) { toast(saveError(err)); } };
+  el.querySelector('#showKanji').onchange = async e => { try { await setMeta('showKanji', e.target.checked); } catch (err) { toast(saveError(err)); } };
+  el.querySelector('#kanjiSet').onclick = () => { try { sessionStorage.setItem('manabi-kanji-parent', '1'); } catch (e) {} location.href = 'kanji/#parent'; };
   el.querySelector('#update').onclick = e => busy(e.target, updateApp);
   drawVoice(el.querySelector('#voice > div'));
   return () => { if (!location.hash.startsWith('#/parent')) unlocked = false; };

@@ -2,3 +2,4 @@ node_modules/
 test-results/
 playwright-report/
 manabi-dojo_*.json
+manabi-kanji-backup_*

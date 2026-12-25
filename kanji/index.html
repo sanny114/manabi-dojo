@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- 漢字のページが通信できる相手は、自分自身・フォントの配信元・漢字の記録の保存場所（保護者のアカウント）だけ -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ejtgwrslbhuqlywipenw.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>まなび道場｜漢字</title>
+<meta name="theme-color" content="#FFE16B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="まなび道場">
+<link rel="manifest" href="../manifest.json">
+<link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+<link rel="icon" href="../assets/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+<button class="home" id="portalBtn" aria-label="まなび道場のホームへ">← まなび道場</button>
+<h1><b>漢字</b><button class="grade" id="gradeBtn" hidden aria-label="学年をえらぶ"></button></h1>
+<button class="home" id="homeBtn" hidden>漢字のホーム</button>
+<div class="who"><button id="whoBtn" class="on" hidden></button></div>
+</div></header>
+
+<main class="wrap" id="view"><p>よみこみ中…</p></main>
+
+<svg id="meas" width="0" height="0" style="position:absolute" viewBox="0 0 109 109" aria-hidden="true"></svg>
+<footer>書き順データ：<a href="https://kanjivg.tagaini.net">KanjiVG</a>（CC BY-SA 3.0）・読みデータ：<a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project">KANJIDIC</a>（<a href="https://www.edrdg.org/edrdg/licence.html">EDRDG</a>、CC BY-SA 4.0）・漢字の記録は、保護者のアカウントに保存されます（かんじ道場と同じ記録です）</footer>
+
+<script src="vendor/supabase.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ export default defineConfig({
   webServer: {command: 'node tests/serve.mjs', port: 4174, reuseExistingServer: true},
   projects: [
     {name: 'chromium', use: {...devices['Desktop Chrome']}},
-    {name: 'ipad', testIgnore: 'rules.spec.js', use: {...devices['iPad (gen 7)']}},
-    {name: 'iphone', testIgnore: 'rules.spec.js', use: {...devices['iPhone SE']}},
+    {name: 'ipad', testIgnore: ['rules.spec.js', 'kanji-judge.spec.js'], use: {...devices['iPad (gen 7)']}},
+    {name: 'iphone', testIgnore: ['rules.spec.js', 'kanji-judge.spec.js'], use: {...devices['iPhone SE']}},
   ],
 });

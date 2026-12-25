@@ -33,7 +33,7 @@ export async function addProfile(name, grade) {
   const used = new Set(list.map(p => p.color));
   const p = {
     profileId: crypto.randomUUID(),
-    kanjiKidId: null, // かんじ道場の子どもとの対応。漢字を取り込むときに入れる
+    kanjiKidId: null, // かんじ道場のどの子の記録を使うか。保護者が「漢字の設定」で選ぶ
     displayName, grade,
     color: COLORS.find(c => !used.has(c)) || COLORS[list.length % COLORS.length],
     order: list.reduce((m, x) => Math.max(m, x.order + 1), 0),
@@ -49,6 +49,17 @@ export async function updateProfile(id, {name, grade}) {
     const st = t.objectStore('profiles'), p = await wait(st.get(id));
     if (!p) throw new Error('この子は見つかりませんでした');
     await wait(st.put({...p, displayName, grade, updatedAt: new Date().toISOString()}));
+  });
+  await loadProfiles();
+}
+// かんじ道場のどの子の記録を使うかを覚える。map：{profileId: かんじ道場の子どものID（つながないときは null）}
+export async function setKanjiKids(map) {
+  await tx(['profiles'], 'readwrite', async t => {
+    const st = t.objectStore('profiles'), now = new Date().toISOString();
+    for (const [id, kanjiKidId] of Object.entries(map)) {
+      const p = await wait(st.get(id));
+      if (p && p.kanjiKidId !== kanjiKidId) await wait(st.put({...p, kanjiKidId, updatedAt: now}));
+    }
   });
   await loadProfiles();
 }
