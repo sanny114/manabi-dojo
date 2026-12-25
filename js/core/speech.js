@@ -1,5 +1,5 @@
 // お手本の音声（端末の英語読み上げ）。同時に鳴らすのは1つだけ
-const synth = window.speechSynthesis || null;
+const synth = globalThis.speechSynthesis || null;
 let now = null; // いま鳴らしているもの {u, finish}
 let voiceURI = null; // 保護者メニューで選んだ声
 
@@ -41,4 +41,4 @@ export function say(text, {slow = false} = {}) {
     synth.speak(u);
   });
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });

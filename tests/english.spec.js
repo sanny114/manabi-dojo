@@ -1,0 +1,212 @@
+// 英語の4モード（単語カード・スペルパズル・英文パズル・英会話）とスタンプ・結果の画面。仮の問題で確かめる
+import {test, expect} from '@playwright/test';
+import {open, register, pick, switchTo, openParent, showSample, playQuiz, stats, dump} from './helpers.js';
+
+const WORDS = {'りんご': 'apple', 'バナナ': 'banana', 'サッカー': 'soccer', 'バスケットボール': 'basketball', '音楽': 'music'};
+const ORDERS = {'わたしは サッカーが 好きです。': ['I', 'like', 'soccer'], 'あなたは 音楽が 好きですか？': ['Do', 'you', 'like', 'music'], 'わたしは 毎日 ピアノを ひきます。': ['every day', 'I', 'play', 'the piano'],
+  'なんの スポーツが 好きですか？': ['What sport', 'do', 'you', 'like'], 'わたしは りんごが 1つ ほしいです。': ['I', 'want', 'an apple']};
+
+// 仮の読み上げ。呼ばれた文と、止めた回数を残す
+const fakeVoice = page => page.addInitScript(() => {
+  const spoken = window.spoken = []; let cur = null;
+  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  Object.defineProperty(window, 'speechSynthesis', {value: {fail: false, get speaking() { return !!cur; }, pending: false, getVoices: () => [{name: 'Samantha', lang: 'en-US', voiceURI: 'v'}], addEventListener() {},
+    speak(u) { spoken.push(u.text); if (this.fail) return setTimeout(() => u.onerror({error: 'synthesis-failed'})); cur = u; u.onstart?.(); }, cancel() { const u = cur; cur = null; u?.onerror({error: 'canceled'}); }}});
+});
+async function ready(page) { await fakeVoice(page); const log = await open(page); await register(page); await pick(page, 'テストA'); await showSample(page); return log; }
+async function start(page, mode) {
+  await page.locator('#homeBtn').click(); await page.locator('[data-go=sample]').click();
+  await page.locator('[data-u=sample-g5-english]').click(); await page.locator(`button[data-mode="${mode}"]`).click();
+  await expect(page.locator('#pos')).toContainText('1 /');
+}
+const fb = page => page.locator('#fb');
+const next = page => fb(page).getByRole('button', {name: /つぎへ|けっかを見る/}).click();
+async function put(page, list) { for (const t of list) await page.locator('.tray button:enabled').getByText(t, {exact: true}).first().click(); }
+const answerOf = async page => { const t = await page.locator('#q .big').textContent(); return WORDS[t] ? [...WORDS[t]] : ORDERS[t]; };
+const check = page => page.locator('[data-check]').click();
+// 横にはみ出していないか・押すところが小さすぎないか
+async function fits(page) {
+  const r = await page.evaluate(() => ({over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('#q button, #fb button')].map(b => [b.textContent, b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 44 || r.width < 44 || r.right > innerWidth || r.left < 0)).map(([t]) => t)}));
+  expect(r).toEqual({over: 0, small: []});
+}
+
+test('スペルパズル：同じ文字・もどす・さいしょから・答え合わせ', async ({page}) => {
+  const log = await ready(page); await start(page, 'spelling');
+  const seen = new Set();
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('#pos')).toHaveText(`${i + 1} / 5`);
+    const w = await answerOf(page); seen.add(w.join(''));
+    await expect(page.locator('.slot')).toHaveCount(w.length);
+    await expect(page.locator('[data-check]')).toBeDisabled();
+    await fits(page);
+    await put(page, w);
+    await expect(page.locator('.tray button:enabled')).toHaveCount(0);
+    await fits(page);
+    // 途中の1文字を外して戻すと、空いたところに入る
+    await page.locator('[data-slot="1"]').click(); await expect(page.locator('[data-check]')).toBeDisabled();
+    await expect(page.locator('.tray button:enabled')).toHaveText([w[1]]); await put(page, [w[1]]);
+    await page.locator('[data-undo]').click(); await expect(page.locator('.tray button:enabled')).toHaveText([w[1]]); // 最後に置いたものが戻る
+    await page.locator('[data-reset]').click(); await expect(page.locator('.tray button:enabled')).toHaveCount(w.length);
+    await put(page, w); await check(page);
+    await expect(fb(page)).toContainText('正解'); await expect(fb(page).locator('.ans')).toHaveText(w.join(''));
+    await fits(page); await next(page);
+  }
+  expect([...seen].sort()).toEqual(Object.values(WORDS).sort()); // 同じ語をくり返さない。ice cream は出ない
+  await expect(page.locator('.score')).toHaveText('5 / 5');
+  await expect(page.locator('.words').first()).toContainText('banana（バナナ）');
+  const d = await dump(page);
+  expect(d.attempts.map(a => [a.skill, a.result, a.modeId]).every(x => x.join() === 'spell,correct,spelling')).toBe(true);
+  expect(log).toEqual({errors: [], outside: []});
+});
+
+test('スペルパズル：間違い → やり直し、ヒント、答えを見る。最初の結果が残る', async ({page}) => {
+  await ready(page); await start(page, 'spelling');
+  let w = await answerOf(page); const first = w.join('');
+  await put(page, [...w].reverse()); await page.locator('[data-check]').evaluate(b => { b.click(); b.click(); });
+  await expect(fb(page)).toContainText('もう一度 考えてみよう'); await expect(fb(page)).not.toContainText(first);
+  expect((await dump(page)).attempts).toHaveLength(1);
+  await fb(page).getByRole('button', {name: 'もう一度'}).click();
+  await expect(page.locator('.tray button:enabled')).toHaveCount(w.length);
+  await put(page, w); await check(page); await next(page);
+  w = await answerOf(page); await page.locator('[data-hint]').click();
+  await expect(page.locator('.hint')).toHaveText(`さいしょの文字は ${w[0]}`);
+  await put(page, w); await check(page); await next(page);
+  w = await answerOf(page); await put(page, [...w].reverse()); await check(page);
+  await fb(page).getByRole('button', {name: 'こたえを見る'}).click();
+  await expect(fb(page).locator('.ans')).toHaveText(w.join('')); await next(page);
+  for (let i = 0; i < 2; i++) { await put(page, await answerOf(page)); await check(page); await next(page); }
+  await expect(page.locator('.score')).toHaveText('3 / 5'); await expect(page.locator('.card')).toContainText('ヒントを使った問題 1');
+  await expect(page.locator('h3', {hasText: 'もう一度 やってみよう'}).locator('+ ul li')).toHaveCount(3);
+  await fits(page);
+  const d = await dump(page);
+  expect(d.attempts.filter(a => a.first).map(a => `${a.result}${a.hintUsed}`).sort()).toEqual(['correctfalse', 'correctfalse', 'correcttrue', 'incorrectfalse', 'incorrectfalse']);
+  expect(d.mastery.filter(m => m.stage === 1)).toHaveLength(2);
+});
+
+test('英文パズル：語順の判定、別の正しい並び、完成した文とお手本', async ({page}) => {
+  await ready(page); await start(page, 'sentence-order');
+  await expect(page.locator('.listen')).toHaveCount(0); // 答えになる音声は、先に出さない
+  for (let i = 0; i < 5; i++) {
+    const w = await answerOf(page), wrong = [...w.slice(1), w[0]];
+    await fits(page);
+    if (i === 0 && w[0] !== 'every day') { await put(page, wrong); await check(page); await expect(fb(page)).toContainText('もう一度'); await fb(page).getByRole('button', {name: 'もう一度'}).click(); }
+    await put(page, w); await fits(page); await check(page);
+    await expect(fb(page)).toContainText('正解');
+    if (w[0] === 'every day') await expect(fb(page).locator('.ans')).toHaveText('I play the piano every day.');
+    await expect(fb(page).locator('.ans')).toHaveText(/^[A-Z].*[.?]$/);
+    await fb(page).getByRole('button', {name: '聞く'}).click();
+    expect(await page.evaluate(() => window.spoken.at(-1))).toBe(await fb(page).locator('.ans').textContent());
+    await next(page);
+  }
+  await expect(page.locator('.score')).toContainText('/ 5');
+});
+
+test('英会話：相手の声、ヒント、返事をえらぶ。音が出なくても進める', async ({page}) => {
+  await ready(page); await start(page, 'dialogue');
+  const places = new Set();
+  for (let i = 0; i < 5; i++) {
+    await expect(page.locator('.choices button')).toHaveCount(3); await fits(page);
+    places.add(await page.locator('.choices button').evaluateAll(bs => bs.findIndex(b => b.dataset.id === 'a')));
+    if (i === 0) {
+      await page.locator('.bubble').getByRole('button', {name: '聞く'}).click();
+      expect(await page.evaluate(() => window.spoken.at(-1))).toBe(await page.locator('.line').textContent());
+      await page.locator('[data-hint]').click(); await expect(page.locator('.hint')).toContainText('という意味');
+    }
+    if (i === 1) {
+      await page.evaluate(() => { speechSynthesis.fail = true; });
+      await page.locator('.bubble').getByRole('button', {name: 'ゆっくり'}).click();
+      await expect(page.locator('.bubble')).toContainText('音を出せませんでした');
+    }
+    await page.locator('.choices [data-id=a]').evaluate(b => { b.click(); b.click(); });
+    await expect(fb(page).locator('.ans')).toBeVisible(); await fits(page); await next(page);
+  }
+  await expect(page.locator('.score')).toHaveText('5 / 5');
+  expect((await dump(page)).attempts).toHaveLength(5);
+});
+
+test('単語カード：めくる・かくすほう・前のカード。採点に入らず、「もう一度 見たい」が次の最初に出る', async ({page}) => {
+  await ready(page); await start(page, 'flashcards');
+  await expect(page.locator('#pos')).toHaveText('1 / 6');
+  await expect(page.locator('.word')).toBeVisible(); await expect(page.locator('.fcard .big')).toHaveCount(0); await expect(page.locator('#prev')).toBeHidden();
+  await page.getByRole('button', {name: '英語をかくす'}).click();
+  await expect(page.locator('.word')).toHaveCount(0); await expect(page.locator('.fcard .big')).toBeVisible(); await fits(page);
+  await page.getByRole('button', {name: 'めくる'}).click();
+  const w = await page.locator('.word').textContent(), ja = await page.locator('.fcard .big').textContent();
+  expect(WORDS[ja] || 'ice cream').toBe(w);
+  await page.locator('.fcard').getByRole('button', {name: '聞く'}).click();
+  expect(await page.evaluate(() => window.spoken.at(-1))).toBe(w); await fits(page);
+  await page.getByRole('button', {name: '練習した'}).click();
+  await expect(page.locator('#pos')).toHaveText('2 / 6');
+  await page.getByRole('button', {name: '前のカード'}).click();
+  await expect(page.locator('#pos')).toHaveText('1 / 6'); await expect(page.locator('.fcard .big')).toHaveText(ja);
+  await page.locator('.fcard').click(); await page.getByRole('button', {name: 'もう一度 見たい'}).click(); // カードを押してもめくれる。言い直したほうが残る
+  for (let i = 2; i <= 6; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 6`); await page.getByRole('button', {name: 'めくる'}).click(); await page.getByRole('button', {name: '練習した'}).click(); }
+  await expect(page.locator('h3', {hasText: 'もう一度 見たい'}).locator('+ ul')).toHaveText(`${w}（${ja}）`);
+  await expect(page.locator('h3', {hasText: '練習した'}).locator('+ ul li')).toHaveCount(5);
+  expect((await dump(page)).mastery).toHaveLength(0);
+  expect(await stats(page)).toEqual([1, 0, 0]);
+  await start(page, 'flashcards'); await expect(page.locator('.word')).toHaveText(w);
+});
+
+test('スタンプは1日1こ。途中でやめたとき・読み込み直し・2回目では増えない。2人は別々', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T10:00:00')); await ready(page);
+  const count = async () => { await stats(page); return Number(await page.locator('#stStamps').textContent()); };
+  await start(page, 'spelling'); await page.locator('#quit').click(); await page.locator('dialog [data-close=yes]').click();
+  expect(await count()).toBe(0);
+  await playQuiz(page); await expect(page.locator('.sheet')).toContainText('スタンプ +1');
+  await page.reload(); await expect(page.locator('.sheet')).toContainText('ぜんぶで 1こ'); await expect(page.locator('.sheet .on')).toHaveCount(1);
+  await page.clock.setFixedTime(new Date('2026-12-30T10:05:00'));
+  await playQuiz(page); await expect(page.locator('.sheet')).toContainText('もうもらったよ');
+  expect(await count()).toBe(1);
+  await switchTo(page, 'テストB'); expect(await count()).toBe(0);
+  await switchTo(page, 'テストA'); await page.clock.setFixedTime(new Date('2026-12-31T10:00:00'));
+  await playQuiz(page); await expect(page.locator('.sheet')).toContainText('スタンプ +1'); expect(await count()).toBe(2);
+});
+
+test('終わりの保存に失敗したら、やり直せる', async ({page}) => {
+  await ready(page); await start(page, 'dialogue');
+  for (let i = 0; i < 5; i++) { await page.locator('.choices [data-id=a]').click(); if (i < 4) await next(page); }
+  await expect(fb(page).locator('.ans')).toBeVisible();
+  await page.evaluate(() => { window.realPut = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+  await next(page); await expect(fb(page)).toContainText('保存できませんでした');
+  await page.evaluate(() => { IDBObjectStore.prototype.put = window.realPut; });
+  await page.getByRole('button', {name: 'もう一度 保存する'}).click();
+  await expect(page.locator('.sheet')).toContainText('スタンプ +1');
+});
+
+test('子どもを切り替えると音が止まる', async ({page}) => {
+  await ready(page); await start(page, 'dialogue');
+  await page.locator('.bubble').getByRole('button', {name: '聞く'}).click();
+  expect(await page.evaluate(() => speechSynthesis.speaking)).toBe(true);
+  await page.locator('#whoBtn').click(); await pick(page, 'テストB'); await page.locator('dialog [data-close=yes]').click();
+  await expect(page.locator('#whoBtn')).toContainText('テストB');
+  expect(await page.evaluate(() => speechSynthesis.speaking)).toBe(false);
+});
+
+test('英語の本番の単元も、教材ファイルを足すだけで動く。絵が読めないときは文字だけで進める', async ({page}) => {
+  const unit = {unitId: 'en-test', grade: 5, order: 1, title: 'テスト単元', objective: 'x', status: 'open', modeIds: ['flashcards', 'spelling', 'listening'], contentVersion: '1', targets: [{conceptId: 'w1', skill: 'spell'}, {conceptId: 'w2', skill: 'spell'}]};
+  await page.route('**/content/english/units.json', r => r.fulfill({json: {units: [unit]}}));
+  await page.route('**/content/english/en-test.json', r => r.fulfill({json: {words: [{conceptId: 'w1', en: 'book', ja: '本', image: 'assets/icons/icon-192.png'}, {conceptId: 'w2', en: 'pen', ja: 'ペン', image: 'assets/none.png'}]}}));
+  await ready(page); await page.locator('[data-go=english]').click(); await page.locator('[data-u=en-test]').click();
+  await expect(page.locator('div[data-mode=listening]')).toContainText('準備中'); await expect(page.locator('div[data-mode=dialogue]')).toContainText('この単元には ありません');
+  await page.locator('button[data-mode=spelling]').click();
+  for (let i = 1; i <= 2; i++) { // 2問しかない単元は、2問で終わる
+    await expect(page.locator('#pos')).toHaveText(`${i} / 2`);
+    const book = (await page.locator('#q .big').textContent()) === '本';
+    await expect(page.locator('#q .pic')).toHaveCount(book ? 1 : 0); await fits(page);
+    await put(page, book ? [...'book'] : [...'pen']); await check(page); await next(page);
+  }
+  await expect(page.locator('.score')).toHaveText('2 / 2');
+  await page.getByRole('button', {name: '単元へ'}).click(); await expect(page.locator('.state').first()).toContainText('練習中 2');
+  expect((await dump(page)).mastery.map(m => m.subjectId)).toEqual(['english', 'english']);
+});
+
+test('キーボードだけで、ならべて答え合わせまでできる', async ({page}, info) => {
+  test.skip(info.project.name !== 'chromium', 'パソコンだけの操作');
+  await ready(page); await start(page, 'spelling');
+  const w = await answerOf(page);
+  await page.locator('.tray button').first().focus();
+  for (let i = 0; i < w.length; i++) await page.keyboard.press('Enter');
+  await expect(page.locator('[data-check]')).toBeFocused(); await page.keyboard.press('Enter');
+  await expect(fb(page).locator('.btn').first()).toBeFocused();
+});

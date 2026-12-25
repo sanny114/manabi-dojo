@@ -1,0 +1,22 @@
+{
+  "words": [
+    {"conceptId": "s-en-apple", "en": "apple", "ja": "りんご"},
+    {"conceptId": "s-en-banana", "en": "banana", "ja": "バナナ"},
+    {"conceptId": "s-en-soccer", "en": "soccer", "ja": "サッカー"},
+    {"conceptId": "s-en-basketball", "en": "basketball", "ja": "バスケットボール"},
+    {"conceptId": "s-en-music", "en": "music", "ja": "音楽"},
+    {"conceptId": "s-en-ice-cream", "en": "ice cream", "ja": "アイスクリーム"}
+  ],
+  "questions": [
+    {"questionId": "s-en-order-1", "conceptId": "s-en-like-soccer", "modeId": "sentence-order", "prompt": "わたしは サッカーが 好きです。", "acceptedOrders": [["I", "like", "soccer"]], "end": ".", "explanationJa": "I（わたしは）のつぎに like（好き）、さいごに 好きなものをおくよ。"},
+    {"questionId": "s-en-order-2", "conceptId": "s-en-do-you-like", "modeId": "sentence-order", "prompt": "あなたは 音楽が 好きですか？", "acceptedOrders": [["Do", "you", "like", "music"]], "end": "?", "explanationJa": "「〜が好きですか？」と聞くときは、Do you like からはじめるよ。"},
+    {"questionId": "s-en-order-3", "conceptId": "s-en-play-piano", "modeId": "sentence-order", "prompt": "わたしは 毎日 ピアノを ひきます。", "acceptedOrders": [["I", "play", "the piano", "every day"], ["every day", "I", "play", "the piano"]], "end": ".", "explanationJa": "every day（毎日）は、文のさいごにおくことが多いよ。"},
+    {"questionId": "s-en-order-4", "conceptId": "s-en-what-sport", "modeId": "sentence-order", "prompt": "なんの スポーツが 好きですか？", "acceptedOrders": [["What sport", "do", "you", "like"]], "end": "?", "explanationJa": "What sport（なんのスポーツ）を さいしょにおいて聞くよ。"},
+    {"questionId": "s-en-order-5", "conceptId": "s-en-want-apple", "modeId": "sentence-order", "prompt": "わたしは りんごが 1つ ほしいです。", "acceptedOrders": [["I", "want", "an apple"]], "end": ".", "explanationJa": "I（わたしは）のつぎに want（ほしい）をおくよ。"},
+    {"questionId": "s-en-talk-1", "conceptId": "s-en-would-like", "modeId": "dialogue", "scene": "カフェで", "line": "What would you like?", "lineJa": "なにに しますか？", "prompt": "ジュースを 注文しよう", "options": [{"optionId": "a", "label": "I'd like some juice."}, {"optionId": "b", "label": "I'm eleven years old."}, {"optionId": "c", "label": "It's sunny today."}], "acceptedAnswers": ["a"], "hint": "ほしいものを つたえよう", "explanationJa": "I'd like 〜 は、ほしいものを ていねいに つたえる言い方だよ。"},
+    {"questionId": "s-en-talk-2", "conceptId": "s-en-how-are-you", "modeId": "dialogue", "scene": "朝、学校で", "line": "How are you?", "lineJa": "元気ですか？", "prompt": "元気だと こたえよう", "options": [{"optionId": "a", "label": "I'm fine, thank you."}, {"optionId": "b", "label": "I'm from Japan."}, {"optionId": "c", "label": "It's Monday."}], "acceptedAnswers": ["a"], "hint": "いまの 調子を つたえよう", "explanationJa": "fine は「元気」という意味。thank you をつけると ていねいだよ。"},
+    {"questionId": "s-en-talk-3", "conceptId": "s-en-what-sport", "modeId": "dialogue", "scene": "休み時間に", "line": "What sport do you like?", "lineJa": "なんの スポーツが 好き？", "prompt": "好きな スポーツを つたえよう", "options": [{"optionId": "a", "label": "I like soccer."}, {"optionId": "b", "label": "I like pizza."}, {"optionId": "c", "label": "It's blue."}], "acceptedAnswers": ["a"], "hint": "スポーツの名前が 入っているのは どれかな", "explanationJa": "soccer は「サッカー」。pizza は食べもの、blue は色だね。"},
+    {"questionId": "s-en-talk-4", "conceptId": "s-en-what-time", "modeId": "dialogue", "scene": "公園で", "line": "What time is it?", "lineJa": "いま なん時？", "prompt": "3時だと 教えてあげよう", "options": [{"optionId": "a", "label": "It's three o'clock."}, {"optionId": "b", "label": "It's sunny."}, {"optionId": "c", "label": "It's a pencil."}], "acceptedAnswers": ["a"], "hint": "時間を つたえよう", "explanationJa": "〜 o'clock は「〜時」という意味だよ。"},
+    {"questionId": "s-en-talk-5", "conceptId": "s-en-where-from", "modeId": "dialogue", "scene": "はじめて会った人と", "line": "Where are you from?", "lineJa": "どこの 出身ですか？", "prompt": "日本から来たと つたえよう", "options": [{"optionId": "a", "label": "I'm from Japan."}, {"optionId": "b", "label": "I'm ten years old."}, {"optionId": "c", "label": "I'm happy."}], "acceptedAnswers": ["a"], "hint": "国の名前を つたえよう", "explanationJa": "I'm from 〜 は「〜の出身です」という意味だよ。"}
+  ]
+}

@@ -49,8 +49,26 @@ export function tally(attempts) {
     answered: graded.length,
     correct: graded.filter(a => a.result === 'correct').length,
     hinted: graded.filter(a => a.hintUsed).length,
-    practiced: attempts.filter(a => a.result === 'practiced').length,
+    practiced: new Set(attempts.filter(a => a.result === 'practiced').map(a => `${a.sessionId}\n${a.questionId}`)).size, // 1回の学習で同じカードを何度見ても1つ
     days: new Set(attempts.map(a => a.localDate)).size,
   };
 }
 export const summary = async profileId => tally(await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(profileId))));
+
+// 覚えることごとの、そのモードでの最後の結果（Map：conceptId → result）
+export async function lastResults(profileId, subjectId, modeId) {
+  const all = await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(profileId)));
+  const mine = all.filter(a => a.subjectId === subjectId && a.modeId === modeId).sort((a, b) => a.occurredAt < b.occurredAt ? -1 : 1);
+  return new Map(mine.map(a => [a.conceptId, a.result]));
+}
+// スタンプ：1日1こ。その日に最初に最後までやった学習でもらえる。
+// 学習の記録から毎回数えるので、読み込み直しやファイルの読み込みで増えることがない
+export async function stamps(profileId) {
+  const all = await tx(['sessions'], 'readonly', t => wait(t.objectStore('sessions').index('profileId').getAll(profileId)));
+  const days = new Map();
+  for (const s of all.filter(x => x.status === 'done' && x.endedAt).sort((a, b) => a.endedAt < b.endedAt ? -1 : 1)) {
+    const date = localDate(new Date(s.endedAt));
+    if (!days.has(date)) days.set(date, {date, sessionId: s.sessionId});
+  }
+  return [...days.values()];
+}

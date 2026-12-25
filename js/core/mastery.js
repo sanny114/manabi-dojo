@@ -1,6 +1,6 @@
 // 習熟度と復習日のルール（計算だけ。保存はしない）。全教科共通で、覚えること（conceptId）× 技能（skill）ごとに数える。
 // 段階：0 未確認 → 1 練習中 → 2 できてきた → 3・4 定着
-import {addDays} from './util.js';
+import {addDays, localDate, shuffle} from './util.js';
 
 const GAP = [1, 1, 3, 7, 14]; // その段階になったら、次は何日後に復習するか
 const MAX = 4;
@@ -58,4 +58,11 @@ export function progress(subjectId, targets, mastery) {
     if (m.stage >= 3) out.solid++; else if (m.stage === 2) out.better++; else out.learning++;
   }
   return out;
+}
+
+// 出す問題をえらぶ。復習日が来たもの → まだやっていないもの → そのほか の順（同じ順位の中はランダム）
+export function pickItems(items, subjectId, mastery, n, rank) {
+  const map = new Map(mastery.map(m => [masteryKey(m), m])), today = localDate();
+  rank ||= q => { const m = map.get(masteryKey({...q, subjectId})); return !m ? 1 : m.dueDate <= today ? 0 : 2; };
+  return shuffle(items).sort((a, b) => rank(a) - rank(b)).slice(0, n);
 }

@@ -1,8 +1,10 @@
 // 計算だけの部分（習熟度のルール・教材チェック）
 import {test, expect} from '@playwright/test';
-import {applyAttempt, rebuild, progress} from '../js/core/mastery.js';
-import {addDays} from '../js/core/util.js';
+import {applyAttempt, rebuild, progress, pickItems} from '../js/core/mastery.js';
+import {addDays, localDate} from '../js/core/util.js';
 import {checkSubject} from '../tools/check-content.mjs';
+import {jumble, isRight} from '../js/subjects/tiles.js';
+import {expand} from '../js/subjects/english/content.js';
 
 let n = 0;
 const at = (localDate, result, x = {}) => ({attemptId: `t${++n}`, profileId: 'p', subjectId: 's', conceptId: 'c', skill: 'k', first: true, hintUsed: false, result, localDate, occurredAt: `${localDate}T0${Math.min(9, n % 10)}:00:00.000Z`, ...x});
@@ -54,4 +56,33 @@ test('教材のまちがいを見つける', () => {
   expect(check({}, [{...q, options: [{optionId: 'a', label: '1'}, {optionId: 'b', label: '1'}]}])).toContain('同じ選択肢');
   expect(check({modeIds: ['m', 'x']}, [q])).toContain('この教科にありません');
   expect(check({grade: 7}, [q])).toContain('学年');
+});
+test('教材のまちがいを見つける（ならべる問題・絵・必ず書く項目）', () => {
+  const unit = {unitId: 'u1', grade: 5, order: 1, title: 'a', objective: 'b', status: 'open', modeIds: ['m'], contentVersion: '1', targets: [{conceptId: 'c', skill: 'k'}]};
+  const q = {questionId: 'q1', conceptId: 'c', skill: 'k', modeId: 'm', prompt: 'p', acceptedOrders: [['I', 'like', 'it']], answerText: '1', explanationJa: 'x', line: 'l'};
+  const check = (x, u) => checkSubject({units: [{...unit, ...u}], modeIds: ['m'], required: {m: ['line']}, exists: f => f === 'ok.png', questionsOf: () => [{...q, ...x}]}).join('\n');
+  expect(check({image: 'ok.png', acceptedOrders: [['I', 'like', 'it'], ['it', 'I', 'like']]})).toBe('');
+  expect(check({acceptedOrders: [['I', 'like', 'it'], ['I', 'like']]})).toContain('使うタイルがちがいます');
+  expect(check({acceptedOrders: [['I']]})).toContain('ならべるものが足りません');
+  expect(check({acceptedOrders: [['I', ' ']]})).toContain('空のタイル');
+  expect(check({image: 'no.png'})).toContain('絵 no.png がありません');
+  expect(check({line: ''})).toContain('line がありません');
+  expect(check({}, {targets: []})).toContain('targets に');
+});
+test('文字のタイル：同じ文字の順番は問わず、最初から正解の並びにはならない', () => {
+  const b = {acceptedOrders: [[...'banana']]};
+  for (let i = 0; i < 300; i++) { const t = jumble(b); expect([...t].sort().join('')).toBe('aaabnn'); expect(isRight(b, t)).toBe(false); }
+  expect(isRight(b, [...'BANANA'])).toBe(true); expect(isRight(b, [...'bananna'])).toBe(false);
+  expect(jumble({acceptedOrders: [['a', 'a']]})).toEqual(['a', 'a']); // 混ぜようがない語でも止まらない
+  expect(jumble({acceptedOrders: [['a', 'b'], ['b', 'a']]})).toHaveLength(2);
+});
+test('ことばの一覧からカードとスペルパズルを作る。空白のある語は綴りに出さない。単元にないモードは作らない', () => {
+  const words = [{conceptId: 'c1', en: 'apple', ja: 'りんご'}, {conceptId: 'c2', en: 'ice cream', ja: 'アイス'}];
+  expect(expand({unitId: 'u', modeIds: ['flashcards', 'spelling']}, {words}).map(q => q.questionId)).toEqual(['u.c1.card', 'u.c1.spell', 'u.c2.card']);
+  expect(expand({unitId: 'u', modeIds: ['spelling']}, {words}).map(q => q.modeId)).toEqual(['spelling']);
+});
+test('出す問題は、復習日が来たもの → まだのもの → そのほか の順にえらぶ', () => {
+  const q = ['a', 'b', 'c', 'd'].map(conceptId => ({conceptId, skill: 'k'})), today = localDate();
+  const m = (conceptId, dueDate) => ({subjectId: 's', conceptId, skill: 'k', dueDate});
+  for (let i = 0; i < 20; i++) expect(pickItems(q, 's', [m('a', addDays(today, 3)), m('c', today), m('d', addDays(today, 1))], 2).map(x => x.conceptId)).toEqual(['c', 'b']);
 });

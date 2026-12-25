@@ -1,0 +1,63 @@
+// 英語のモードの画面と、出す問題のえらび方
+import {esc} from '../../core/util.js';
+import {pickItems} from '../../core/mastery.js';
+import {getMastery, lastResults} from '../../core/records.js';
+import {renderChoice} from '../choice.js';
+import {renderTiles} from '../tiles.js';
+import {listen} from '../listen.js';
+import {picHTML, wirePic} from '../pic.js';
+
+export const modes = {
+  flashcards: {title: '単語カード', icon: '札', desc: '絵と音で ことばをおぼえよう', status: 'open', back: true},
+  spelling: {title: 'スペルパズル', icon: '組', desc: '文字をならべて 単語をつくろう', status: 'open'},
+  'sentence-order': {title: '英文パズル', icon: '文', desc: 'ことばをならべて 文をつくろう', status: 'open'},
+  dialogue: {title: '英会話チャレンジ', icon: '話', desc: 'ぴったりの返事をえらぼう', status: 'open'},
+};
+// 教材チェックで、問題に必ず入っているか見る項目
+export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint']};
+
+let hide = 'ja'; // 単語カードの表でかくすほう。始めるたびに日本語に戻す
+export async function buildSession(questions, {subjectId, modeId, profileId}) {
+  const list = questions.filter(q => q.modeId === modeId);
+  if (modeId !== 'flashcards') return pickItems(list, subjectId, await getMastery(profileId), 5);
+  hide = 'ja';
+  // 「もう一度見たい」→ まだ見ていない → 練習した の順
+  const last = await lastResults(profileId, subjectId, modeId), rank = q => ({skipped: 0, practiced: 2}[last.get(q.conceptId)] ?? 1);
+  return pickItems(list, subjectId, [], 10, rank);
+}
+
+export function renderItem(el, item, api) {
+  if (item.modeId === 'flashcards') return card(el, item, api);
+  let clean;
+  if (item.modeId === 'spelling') {
+    clean = renderTiles(el, item, api, `${picHTML(item)}<p class="big">${esc(item.ja)}</p><div data-listen></div>`);
+    el.querySelector('[data-listen]').replaceWith(listen(item.sayText));
+  } else if (item.modeId === 'sentence-order') { // お手本の音声は答えになるので、答え合わせのあとに出す
+    clean = renderTiles(el, item, api, `${picHTML(item)}<p class="big">${esc(item.prompt)}</p>`);
+  } else {
+    clean = renderChoice(el, item, api, {lang: 'en', top: `<p class="note">${esc(item.scene)}</p>${picHTML(item)}<div class="bubble"><p class="line" lang="en">${esc(item.line)}</p><div data-listen></div></div><p class="ask">${esc(item.prompt)}</p>`});
+    el.querySelector('[data-listen]').replaceWith(listen(item.line));
+  }
+  wirePic(el);
+  return clean;
+}
+
+function card(el, item, {answer}) {
+  const draw = open => {
+    const en = `<p class="word" lang="en">${esc(item.en)}</p><div data-listen></div>`, ja = `${picHTML(item)}<p class="big">${esc(item.ja)}</p>`;
+    const [front, back] = hide === 'ja' ? [en, ja] : [ja, en];
+    el.innerHTML = `<div class="seg" role="group" aria-label="かくすほう"><button data-hide="ja" aria-pressed="${hide === 'ja'}">日本語をかくす</button><button data-hide="en" aria-pressed="${hide === 'en'}">英語をかくす</button></div>
+      <div class="fcard">${front}${open ? `<hr>${back}` : ''}</div>
+      ${open ? '<div class="row done"><button class="btn s" data-r="skipped">もう一度 見たい</button><button class="btn" data-r="practiced">練習した</button></div>' : '<button class="btn wide" data-flip>めくる</button>'}`;
+    el.querySelector('[data-listen]')?.replaceWith(listen(item.sayText));
+    wirePic(el);
+  };
+  el.onclick = e => {
+    const b = e.target.closest('button');
+    if (b?.dataset.hide) { hide = b.dataset.hide; draw(false); }
+    else if (b?.dataset.r) answer(b.dataset.r);
+    else if (b ? 'flip' in b.dataset : e.target.closest('.fcard') && el.querySelector('[data-flip]')) { draw(true); el.querySelector('[data-r=practiced]').focus({preventScroll: true}); }
+  };
+  draw(false);
+  return () => { el.onclick = null; };
+}

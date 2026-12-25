@@ -1,10 +1,11 @@
 // えらぶ問題の画面（どの教科からも使える）。item：{prompt, options: [{optionId, label}], acceptedAnswers, hint}
+//   top：問題文の代わりに上に出すもの、lang：選択肢の言語（en にすると、英語の字体で1列に並べる）
 import {shuffle, esc} from '../core/util.js';
 
-export function renderChoice(el, item, {answer}) {
+export function renderChoice(el, item, {answer}, {top, lang} = {}) {
   let hintUsed = false;
-  el.innerHTML = `<p class="big">${esc(item.prompt)}</p>
-    <div class="choices${item.options.every(o => o.label.length <= 6) ? ' short' : ''}">${shuffle(item.options).map(o => `<button data-id="${esc(o.optionId)}">${esc(o.label)}</button>`).join('')}</div>
+  el.innerHTML = `${top ?? `<p class="big">${esc(item.prompt)}</p>`}
+    <div class="choices${lang ? ' stack' : item.options.every(o => o.label.length <= 6) ? ' short' : ''}">${shuffle(item.options).map(o => `<button data-id="${esc(o.optionId)}"${lang ? ` lang="${lang}"` : ''}>${esc(o.label)}</button>`).join('')}</div>
     ${item.hint ? '<button class="btn s" data-hint>ヒント</button><p class="hint" role="status"></p>' : ''}`;
   el.querySelector('[data-hint]')?.addEventListener('click', e => { hintUsed = true; e.target.disabled = true; el.querySelector('.hint').textContent = item.hint; });
   el.querySelector('.choices').addEventListener('click', e => {
