@@ -6,16 +6,18 @@ import {route, startRouter, go} from './app/router.js';
 import {toast} from './app/ui.js';
 import {homeScreen} from './app/screens/home.js';
 import {whoScreen, switchKid} from './app/screens/profiles.js';
-import {subjectScreen, unitScreen} from './app/screens/subject.js';
+import {subjectScreen, unitsScreen, unitScreen} from './app/screens/subject.js';
 import {playScreen, resultScreen} from './app/screens/play.js';
 import {parentScreen} from './app/screens/parent.js';
 
 route('/', homeScreen);
 route('/who', whoScreen);
 route('/s/:subject/:grade', subjectScreen);
+route('/units/:subject/:grade', unitsScreen);
 route('/u/:subject/:unit', unitScreen);
 route('/play/:subject/:unit/:mode', playScreen);
 route('/result/:session', resultScreen);
+route('/result/:session/:place', resultScreen);
 route('/parent', parentScreen);
 
 const view = document.querySelector('#view');

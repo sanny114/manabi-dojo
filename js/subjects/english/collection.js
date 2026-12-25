@@ -14,12 +14,12 @@ export async function found(words, {profileId, subjectId}) {
   return words.filter(w => met.has(w.conceptId));
 }
 
-export async function collectionScreen(el, {subject, subjectId, unit, profileId}) {
+export async function collectionScreen(el, {subject, subjectId, unit, profileId, back}) {
   const words = await subject.getWords(unit), [have, mastery] = await Promise.all([found(words, {profileId, subjectId}), getMastery(profileId)]);
   const skills = w => unit.targets.filter(t => t.conceptId === w.conceptId && SKILL[t.skill]).map(t => `${SKILL[t.skill]}：${level(mastery.find(m => m.subjectId === subjectId && m.conceptId === w.conceptId && m.skill === t.skill))}`);
   const themes = [...new Set(words.map(w => w.theme).filter(Boolean))];
   let theme = '';
-  el.innerHTML = `<nav><button class="btn s" id="back">← ${esc(unit.title)}</button></nav><h2>単語図鑑</h2><p>見つけたことば <b>${have.length}</b> / ${words.length}</p>
+  el.innerHTML = `<nav><button class="btn s" id="back">← ${esc(back.name)}</button></nav><h2>単語図鑑</h2><p>見つけたことば <b>${have.length}</b> / ${words.length}</p>
     ${themes.length > 1 ? `<div class="row themes" role="group" aria-label="なかま">${['', ...themes].map(t => `<button class="btn s" data-theme="${esc(t)}">${esc(t || 'ぜんぶ')}</button>`).join('')}</div>` : ''}<div class="zukan"></div>`;
   const draw = () => {
     el.querySelectorAll('[data-theme]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.theme === theme); });
@@ -29,7 +29,7 @@ export async function collectionScreen(el, {subject, subjectId, unit, profileId}
     wirePic(el);
   };
   draw();
-  el.querySelector('#back').onclick = () => go(`#/u/${subjectId}/${unit.unitId}`);
+  el.querySelector('#back').onclick = () => go(back.hash);
   el.addEventListener('click', async e => {
     const b = e.target.closest('[data-theme],[data-w]');
     if (!b) return;

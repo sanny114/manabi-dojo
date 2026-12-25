@@ -60,11 +60,26 @@ export function progress(subjectId, targets, mastery) {
   return out;
 }
 
-// 出す問題をえらぶ。復習日が来たもの → まだやっていないもの → そのほか の順（同じ順位の中はランダム）
-export function pickItems(items, subjectId, mastery, n, rank) {
+// 出す問題をえらぶ。復習日が来たもの → まだやっていないもの → そのほか の順（同じ順位の中では、まだ出していない問題を先に。あとはランダム）
+//   tried：前に出した問題（Set：questionId）
+export function pickItems(items, subjectId, mastery, n, rank, tried = new Set()) {
   const map = new Map(mastery.map(m => [masteryKey(m), m])), today = localDate();
   rank ||= q => { const m = map.get(masteryKey({...q, subjectId})); return !m ? 1 : m.dueDate <= today ? 0 : 2; };
-  return shuffle(items).sort((a, b) => rank(a) - rank(b)).slice(0, n);
+  return shuffle(items).sort((a, b) => rank(a) - rank(b) || tried.has(a.questionId) - tried.has(b.questionId)).slice(0, n);
+}
+
+// 単元をアプリがえらぶとき。やりかけの単元 → まだの単元（並び順）→ 全部ひと通りやったら、いちばん長くやっていない単元
+//   list：[{unit, questions: その単元の、そのモードの問題}]（並び順）、attempts：回答（古い順）
+//   「やりかけ」は、まだ出していない問題か、最後が「覚えてない」の問題が残っている単元。いくつもあれば、最後にやったもの
+export function pickUnit(list, attempts) {
+  const last = new Map(attempts.map(a => [a.questionId, a]));
+  const units = list.map(({unit, questions}) => {
+    const mine = questions.map(q => last.get(q.questionId));
+    return {unit, left: mine.some(a => !a || a.result === 'skipped'), at: mine.reduce((t, a) => a && a.occurredAt > t ? a.occurredAt : t, '')};
+  });
+  const left = units.filter(u => u.left), begun = left.filter(u => u.at);
+  if (begun.length) return begun.reduce((x, y) => y.at > x.at ? y : x).unit;
+  return (left[0] || units.reduce((x, y) => y.at < x.at ? y : x)).unit;
 }
 
 // 復習に出す問題。復習日が来たもの（覚えること × 技能）ごとに1問、古いものから n 問。今日もう確かめたものは出さない。

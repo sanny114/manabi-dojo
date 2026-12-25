@@ -21,10 +21,10 @@ export async function saveAttempt(session, {index, attemptNo, item, result, hint
   const a = {
     attemptId: `${session.sessionId}:${index}:${attemptNo}`,
     sessionId: session.sessionId, profileId: session.profileId,
-    subjectId: session.subjectId, unitId: session.unitId, modeId: session.modeId,
+    subjectId: session.subjectId, unitId: item.unitId || session.unitId, modeId: session.modeId, // 学年ぜんぶの復習では、問題ごとに単元がちがう
     questionId: item.questionId, conceptId: item.conceptId, skill: item.skill,
     result, first: attemptNo === 0, hintUsed: !!hintUsed,
-    occurredAt: now.toISOString(), localDate: localDate(now), contentVersion: session.contentVersion,
+    occurredAt: now.toISOString(), localDate: localDate(now), contentVersion: item.contentVersion || session.contentVersion,
   };
   await tx(['attempts', 'mastery'], 'readwrite', async t => {
     const at = t.objectStore('attempts'), ms = t.objectStore('mastery');

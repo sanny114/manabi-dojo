@@ -102,7 +102,7 @@ test('ほかの子の結果のアドレスを開いても見えない', async ({
 test('準備中の教科・単元・モードは開かない。1〜6年を切り替えられる', async ({page}) => {
   await ready(page);
   for (const s of ['kanji', 'math', 'science', 'social']) await expect(page.locator(`div[data-subject=${s}]`)).toBeVisible();
-  await page.locator('[data-go=english]').click();
+  await page.locator('[data-go=english]').click(); await page.locator('#toUnits').click();
   for (const [g, n] of [[1, 8], [2, 8], [3, 8], [4, 9], [5, 6], [6, 9]]) {
     await page.locator(`[data-g="${g}"]`).click();
     await expect(page.locator(`[data-g="${g}"]`)).toHaveAttribute('aria-pressed', 'true');
@@ -110,7 +110,7 @@ test('準備中の教科・単元・モードは開かない。1〜6年を切り
     if (g === 5) await expect(page.locator('.units')).toContainText('好きなものを伝えよう');
     expect(await page.locator('.units').textContent()).not.toContain('\uFFFD'); // 文字化けがない
   }
-  for (const h of ['#/play/english/en-g5-can/spelling', '#/u/english/en-g5-can', '#/play/english/en-g5-can/listening', '#/s/math/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9']) {
+  for (const h of ['#/play/english/en-g5-can/spelling', '#/u/english/en-g5-can', '#/play/english/en-g5-can/listening', '#/s/math/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9', '#/units/english/9', '#/u/english/g5', '#/play/english/g4/spelling', '#/play/english/g5/choice']) {
     await page.evaluate(x => { location.hash = x; }, h);
     await expect(page.getByText('まだ準備中だよ'), h).toBeVisible();
     await page.getByRole('button', {name: 'ホームへ', exact: true}).last().click();
@@ -220,7 +220,7 @@ test('子どもの名前・学年の変更と削除。ほかの子の記録は�
   await expect(page.locator('form[data-id]').first().getByLabel('名前')).toHaveValue('<b>テスト</b>');
   await switchTo(page, '<b>テスト</b>'); // 記号入りの名前も、そのまま文字として出る
   await page.locator('[data-go=english]').click();
-  await expect(page.locator('[data-g="3"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#grade')).toHaveValue('3'); await expect(page.locator('#q, .tiles')).toHaveCount(0); await expect(page.locator('.card')).toContainText('この学年は まだ準備中だよ');
   await openParent(page);
   await page.locator('form[data-id]').first().locator('[data-del]').click();
   await page.locator('dialog [data-close=yes]').click();
@@ -283,7 +283,7 @@ test('画面が横にはみ出さない', async ({page}) => {
   for (const [width, height] of views) {
     await page.setViewportSize({width, height});
     await page.locator('#homeBtn').click(); await expect(page.locator('#stDays')).toBeVisible(); await fits(`home ${width}`);
-    await page.locator('[data-go=english]').click(); await expect(page.locator('.unit').first()).toBeVisible(); await fits(`english ${width}`);
+    await page.locator('[data-go=english]').click(); await expect(page.locator('button.tile').first()).toBeVisible(); await fits(`english ${width}`); await page.locator('#toUnits').click(); await expect(page.locator('.unit').first()).toBeVisible(); await fits(`units ${width}`);
     await startQuiz(page); await fits(`quiz ${width}`);
     await wrong(page).click(); await expect(page.locator('.fb')).toBeVisible(); await fits(`feedback ${width}`);
     await page.locator('#homeBtn').click(); await page.locator('dialog [data-close=yes]').click();

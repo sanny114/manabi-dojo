@@ -1,6 +1,6 @@
 // 計算だけの部分（習熟度のルール・教材チェック）
 import {test, expect} from '@playwright/test';
-import {applyAttempt, rebuild, progress, pickItems, pickReview, masteryKey} from '../js/core/mastery.js';
+import {applyAttempt, rebuild, progress, pickItems, pickReview, pickUnit, masteryKey} from '../js/core/mastery.js';
 import {addDays, localDate} from '../js/core/util.js';
 import {checkSubject} from '../tools/check-content.mjs';
 import {chunks} from '../js/core/speech.js';
@@ -92,6 +92,22 @@ test('出す問題は、復習日が来たもの → まだのもの → その�
   const q = ['a', 'b', 'c', 'd'].map(conceptId => ({conceptId, skill: 'k'})), today = localDate();
   const m = (conceptId, dueDate) => ({subjectId: 's', conceptId, skill: 'k', dueDate});
   for (let i = 0; i < 20; i++) expect(pickItems(q, 's', [m('a', addDays(today, 3)), m('c', today), m('d', addDays(today, 1))], 2).map(x => x.conceptId)).toEqual(['c', 'b']);
+});
+test('同じ順位の中では、まだ出していない問題を先に出す', () => {
+  const q = ['a', 'b', 'c', 'd'].map(x => ({questionId: x, conceptId: 'k', skill: 'k'}));
+  for (let i = 0; i < 20; i++) expect(pickItems(q, 's', [], 2, undefined, new Set(['a', 'c'])).map(x => x.questionId).sort()).toEqual(['b', 'd']);
+});
+test('単元のおまかせ：やりかけ → まだの単元（並び順） → ひと通りやったら、長くやっていない単元', () => {
+  const list = ['u1', 'u2', 'u3'].map(unitId => ({unit: {unitId}, questions: [1, 2].map(n => ({questionId: `${unitId}.${n}`}))}));
+  const pick = (...xs) => pickUnit(list, xs.map(([questionId, result = 'correct'], i) => ({questionId, result, occurredAt: `2026-01-0${i + 1}T00:00:00.000Z`}))).unitId;
+  expect(pick()).toBe('u1');
+  expect(pick(['u1.1'])).toBe('u1');
+  expect(pick(['u1.1'], ['u1.2', 'incorrect'])).toBe('u2'); // まちがえた問題は、復習で出る
+  expect(pick(['u2.1'])).toBe('u2'); // 自分でえらんだ単元が、やりかけのとき
+  expect(pick(['u2.1'], ['u1.1'])).toBe('u1');
+  expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'])).toBe('u1'); // 「覚えてない」が残っている
+  expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'], ['u1.1', 'practiced'])).toBe('u2');
+  expect(pick(['u2.1'], ['u2.2'], ['u3.1'], ['u3.2'], ['u1.1'], ['u1.2'])).toBe('u2');
 });
 test('「ゆっくり」は、ことばごとに区切る', () => {
   expect(chunks('I like soccer.')).toEqual(['i', 'like', 'soccer.']);

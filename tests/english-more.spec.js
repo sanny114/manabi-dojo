@@ -1,13 +1,13 @@
 // 英語のあとの4モード（リスニング・発音チャレンジ・復習・単語図鑑）
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
-import {pick, switchTo, stats, dump, ready, start, fb, next, put, check, fits, UNITS} from './helpers.js';
+import {pick, switchTo, stats, dump, ready, start, fb, next, put, check, fits, openUnit, UNITS} from './helpers.js';
 
 const JA = {apple: 'りんご', banana: 'バナナ', soccer: 'サッカー', basketball: 'バスケットボール', music: '音楽', 'ice cream': 'アイスクリーム'};
 const EN = Object.fromEntries(Object.entries(JA).map(([a, b]) => [b, a]));
 const hear = async page => { await page.locator('#q').getByRole('button', {name: '聞く', exact: true}).click(); return page.evaluate(() => window.spoken.at(-1)); };
 const choice = (page, label) => page.locator('.choices button').getByText(label, {exact: true});
-const unit = async (page, id = 'sample-g5-english') => { await page.locator('#homeBtn').click(); await page.locator(`[data-go=${id.startsWith('en-') ? 'english' : 'sample'}]`).click(); await page.locator(`[data-u=${id}]`).click(); await expect(page.locator('button[data-mode=review]')).toBeVisible(); };
+const unit = async (page, id = 'sample-g5-english') => { if (id.startsWith('en-')) await openUnit(page, id); else { await page.locator('#homeBtn').click(); await page.locator('[data-go=sample]').click(); await page.locator(`[data-u=${id}]`).click(); } await expect(page.locator('button[data-mode=review]')).toBeVisible(); };
 // 仮のマイク。live：使っている数、made・freed：作った音と捨てた音の数、played：再生した回数
 const fakeMic = (page, kind = 'ok') => page.addInitScript(kind => {
   const mic = window.mic = {live: 0, asked: 0, made: 0, freed: 0, played: 0};

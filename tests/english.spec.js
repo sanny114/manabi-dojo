@@ -2,7 +2,7 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {chunks} from '../js/core/speech.js';
-import {pick, switchTo, playQuiz, stats, dump, ready, start, fb, next, put, check, fits, UNITS} from './helpers.js';
+import {pick, switchTo, playQuiz, stats, dump, ready, start, fb, next, put, check, fits, openUnit, UNITS} from './helpers.js';
 
 const WORDS = {'りんご': 'apple', 'バナナ': 'banana', 'サッカー': 'soccer', 'バスケットボール': 'basketball', '音楽': 'music'};
 const ORDERS = {'わたしは サッカーが 好きです。': ['I', 'like', 'soccer'], 'あなたは 音楽が 好きですか？': ['Do', 'you', 'like', 'music'], 'わたしは 毎日 ピアノを ひきます。': ['every day', 'I', 'play', 'the piano'],
@@ -209,7 +209,7 @@ test('英語の本番の単元も、教材ファイルを足すだけで動く�
   const unit = {unitId: 'en-test', grade: 5, order: 1, title: 'テスト単元', objective: 'x', status: 'open', modeIds: ['flashcards', 'spelling'], contentVersion: '1', targets: [{conceptId: 'w1', skill: 'spell'}, {conceptId: 'w2', skill: 'spell'}]};
   await page.route('**/content/english/units.json', r => r.fulfill({json: {units: [unit]}}));
   await page.route('**/content/english/en-test.json', r => r.fulfill({json: {words: [{conceptId: 'w1', en: 'book', ja: '本', image: 'assets/icons/icon-192.png'}, {conceptId: 'w2', en: 'pen', ja: 'ペン', image: 'assets/none.png'}]}}));
-  await ready(page); await page.locator('[data-go=english]').click(); await page.locator('[data-u=en-test]').click();
+  await ready(page); await openUnit(page, 'en-test');
   await expect(page.locator('div[data-mode=dialogue]')).toContainText('この単元には ありません');
   await page.locator('button[data-mode=spelling]').click();
   for (let i = 1; i <= 2; i++) { // 2問しかない単元は、2問で終わる
@@ -225,7 +225,7 @@ test('英語の本番の単元も、教材ファイルを足すだけで動く�
 
 for (const [name, id] of UNITS) test(`「${name}」の単元：絵が出て、4モードとも最後までできる`, async ({page}) => {
   const log = await ready(page), data = JSON.parse(fs.readFileSync(`content/english/${id}.json`, 'utf8'));
-  const begin = async mode => { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator(`[data-u=${id}]`).click(); await page.locator(`button[data-mode="${mode}"]`).click(); };
+  const begin = async mode => { await openUnit(page, id); await page.locator(`button[data-mode="${mode}"]`).click(); };
   const pics = async n => { await expect(page.locator('#q .pic')).toHaveCount(n); if (n) await expect.poll(() => page.locator('#q .pic').evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(300); };
   await begin('flashcards');
   for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await pics(1); await fits(page); await page.getByRole('button', {name: '覚えた'}).click(); }

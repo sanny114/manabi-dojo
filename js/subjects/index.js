@@ -1,9 +1,10 @@
 // 教科の登録表。教科を足すときは、js/subjects/ に教科のフォルダを作り、ここに1行足す（ホームや記録の処理は直さなくてよい）。
 //   status … open：使える / guide：案内だけ出す / coming：準備中 / test：保護者メニューで表示を入れたときだけ出す
+//   direct … true：教科をえらぶとすぐモードが並び、単元はアプリがえらぶ / 書かない：先に単元をえらぶ
 //   load   … 教科の本体。中身の決まりは js/subjects/sample/index.js を見本にする
 export const SUBJECTS = [
   {id: 'kanji', title: '漢字', icon: '書', tint: '#F7E8D0', status: 'guide', note: '漢字は、いつものかんじ道場のアイコンからひらいてね（記録はべつべつだよ）'},
-  {id: 'english', title: '英語', icon: 'Aa', tint: '#E0EBFC', status: 'open', note: 'きく・くみたてる', load: () => import('./english/index.js')},
+  {id: 'english', title: '英語', icon: 'Aa', tint: '#E0EBFC', status: 'open', direct: true, note: 'きく・くみたてる', load: () => import('./english/index.js')},
   {id: 'math', title: '算数', icon: '＋−', tint: '#DCEFE4', status: 'coming'},
   {id: 'science', title: '理科', icon: '観', tint: '#EAE2F7', status: 'coming'},
   {id: 'social', title: '社会', icon: '地', tint: '#F9E5DC', status: 'coming'},

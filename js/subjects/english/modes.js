@@ -17,8 +17,8 @@ export const modes = {
   dialogue: {title: '英会話チャレンジ', icon: '話', desc: 'ぴったりの返事をえらぼう', status: 'open'},
   listening: {title: 'リスニング', icon: '聞', desc: '英語をきいて えらぼう', status: 'open'},
   pronunciation: {title: '発音チャレンジ', icon: '声', desc: 'お手本をきいて 言ってみよう', status: 'open'},
-  review: {title: '復習', icon: '復', desc: 'もう一度やってみよう', status: 'open', empty: {title: 'きょうの復習は おやすみ！', text: 'まちがえた問題や、しばらくたった問題が ここに出るよ。ほかのモードで あそぼう'}},
-  collection: {title: '単語図鑑', icon: '図', desc: '見つけたことばを ながめよう', status: 'open', screen: collectionScreen},
+  review: {title: '復習', icon: '復', desc: 'もう一度やってみよう', status: 'open', all: true, empty: {title: 'きょうの復習は おやすみ！', text: 'まちがえた問題や、しばらくたった問題が ここに出るよ。ほかのモードで あそぼう'}},
+  collection: {title: '単語図鑑', icon: '図', desc: '見つけたことばを ながめよう', status: 'open', all: true, screen: collectionScreen},
 };
 // 教材チェックで、問題に必ず入っているか見る項目
 export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint'], listening: ['sayText'], pronunciation: ['en', 'ja', 'sayText']};
@@ -30,11 +30,10 @@ export async function buildSession(questions, {subjectId, modeId, profileId}) {
     return pickReview(questions, subjectId, await getMastery(profileId), 5, asked);
   }
   const list = questions.filter(q => q.modeId === modeId);
-  if (modeId === 'pronunciation') { // まだ言っていないものから
-    const said = new Set((await attemptsOf(profileId, subjectId)).map(a => a.questionId));
-    return pickItems(list, subjectId, [], 5, q => said.has(q.questionId) ? 1 : 0);
+  if (modeId !== 'flashcards') {
+    const tried = new Set((await attemptsOf(profileId, subjectId)).map(a => a.questionId));
+    return pickItems(list, subjectId, await getMastery(profileId), 5, modeId === 'pronunciation' ? () => 0 : undefined, tried); // 発音は採点しないので、まだ言っていないものから
   }
-  if (modeId !== 'flashcards') return pickItems(list, subjectId, await getMastery(profileId), 5);
   hide = 'ja';
   // 「覚えてない」→ まだ見ていない → 「覚えた」の順
   const last = await lastResults(profileId, subjectId, modeId), rank = q => ({skipped: 0, practiced: 2}[last.get(q.conceptId)] ?? 1);

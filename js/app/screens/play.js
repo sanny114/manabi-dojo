@@ -1,34 +1,45 @@
 // 学習の進行（出題 → 回答の保存 → 正誤の表示 → つぎへ）と結果。どの教科も同じ画面を使う
 import {esc} from '../../core/util.js';
 import {current} from '../../core/profiles.js';
-import {startSession, endSession, saveAttempt, getSession, tally, stamps} from '../../core/records.js';
-import {isGraded} from '../../core/mastery.js';
+import {startSession, endSession, saveAttempt, getSession, attemptsOf, tally, stamps} from '../../core/records.js';
+import {isGraded, pickUnit} from '../../core/mastery.js';
 import {stop} from '../../core/speech.js';
 import {loadSubject} from '../../subjects/index.js';
 import {listen} from '../../subjects/listen.js';
+import {isWhole} from '../../subjects/catalog.js';
 import {go, setGuard} from '../router.js';
 import {dialog, saveError} from '../ui.js';
 import {notFound} from './subject.js';
 
-export async function playScreen(el, subjectId, unitId, modeId) {
+// もどる先：学年ぜんぶ（g5 など）から始めたら教科のメニュー、単元から始めたらその単元
+const backTo = (subjectId, place) => isWhole(place) ? {hash: `#/s/${subjectId}/${place[1]}`, name: 'メニュー'} : {hash: `#/u/${subjectId}/${place}`, name: '単元'};
+
+// place：単元のIDか、学年ぜんぶ（g5 など）。学年ぜんぶのときは、出す単元をアプリがえらぶ（復習や図鑑のように all のモードは、まとめて出す）
+export async function playScreen(el, subjectId, place, modeId) {
   const kid = current(), subject = kid && await loadSubject(subjectId);
   if (!kid) return go('#/', {replace: true});
-  const unit = subject && await subject.getUnit(unitId), mode = subject?.modes[modeId];
-  if (!unit || unit.status !== 'open' || !unit.modeIds.includes(modeId) || mode?.status !== 'open') return notFound(el);
-  if (mode.screen) return mode.screen(el, {subject, subjectId, unit, profileId: kid.profileId}); // 問題を出さないモード（記録も付けない）
+  const from = subject && await subject.getUnit(place), mode = subject?.modes[modeId];
+  if (!from || from.status !== 'open' || !from.modeIds.includes(modeId) || mode?.status !== 'open') return notFound(el);
+  const back = backTo(subjectId, place);
+  if (mode.screen) return mode.screen(el, {subject, subjectId, unit: from, profileId: kid.profileId, back}); // 問題を出さないモード（記録も付けない）
+  let unit = from;
+  if (from.parts && !mode.all) {
+    const questions = (await subject.getQuestions(from)).filter(q => q.modeId === modeId);
+    unit = pickUnit(from.parts.filter(u => u.modeIds.includes(modeId)).map(u => ({unit: u, questions: questions.filter(q => q.unitId === u.unitId)})), await attemptsOf(kid.profileId, subjectId));
+  }
   const items = await subject.buildSession({subjectId, unit, modeId, profileId: kid.profileId});
   if (!items.length && mode.empty) {
-    el.innerHTML = `<section class="card center"><h2>${esc(mode.empty.title)}</h2><p>${esc(mode.empty.text)}</p><button class="btn">単元へ</button></section>`;
-    el.querySelector('button').onclick = () => go(`#/u/${subjectId}/${unitId}`);
+    el.innerHTML = `<section class="card center"><h2>${esc(mode.empty.title)}</h2><p>${esc(mode.empty.text)}</p><button class="btn">${back.name}へ</button></section>`;
+    el.querySelector('button').onclick = () => go(back.hash);
     return;
   }
   if (!items.length) return notFound(el);
-  const session = await startSession({profileId: kid.profileId, subjectId, unitId, modeId, contentVersion: unit.contentVersion});
+  const session = await startSession({profileId: kid.profileId, subjectId, unitId: unit.unitId, modeId, contentVersion: unit.contentVersion});
 
   let index = 0, clean = null, alive = true;
   const memos = items.map(() => ({})); // 問題ごとの、やり直しても残しておくもの
   const saved = items.map(() => 0); // 問題ごとの、保存した回答の数（次の回答が何回目かになる）
-  el.innerHTML = `<div class="play"><div class="phead"><button class="btn s" id="quit">やめる</button><b>${esc(mode.title)}</b><span id="pos"></span></div>
+  el.innerHTML = `<div class="play"><div class="phead"><button class="btn s" id="quit">やめる</button><div class="ptitle"><b>${esc(mode.title)}</b><small id="unit"></small></div><span id="pos"></span></div>
     <div class="bar" aria-hidden="true"><i></i></div><section class="card q" id="q"></section><section id="fb" aria-live="polite"></section><p class="center"><button class="link" id="prev" hidden>← 前のカード</button></p></div>`;
   const q = el.querySelector('#q'), fb = el.querySelector('#fb'), prev = el.querySelector('#prev');
   prev.onclick = () => { index--; show(); };
@@ -38,6 +49,7 @@ export async function playScreen(el, subjectId, unitId, modeId) {
     clean?.(); clean = null; stop();
     fb.className = ''; fb.replaceChildren(); q.inert = false;
     const item = items[index];
+    el.querySelector('#unit').textContent = (from.parts?.find(u => u.unitId === item.unitId) || unit).title;
     el.querySelector('#pos').textContent = `${index + 1} / ${items.length}`;
     el.querySelector('.bar i').style.width = `${index / items.length * 100}%`;
     prev.hidden = !mode.back || !index; prev.disabled = false;
@@ -87,22 +99,23 @@ export async function playScreen(el, subjectId, unitId, modeId) {
       fb.className = 'fb ng'; fb.innerHTML = `<b>${esc(saveError(e))}</b>`; fb.append(button('もう一度 保存する', next));
       return;
     }
-    if (alive) go(`#/result/${session.sessionId}`, {replace: true, force: true});
+    if (alive) go(`#/result/${session.sessionId}${from.parts ? `/${place}` : ''}`, {replace: true, force: true});
   };
   setTimeout(() => { // 画面が出てから始める
     if (!alive) return;
     setGuard(async () => await dialog('<h2>とちゅうで やめる？</h2><p>こたえた問題の記録は のこるよ</p><button class="btn" data-close="yes">やめる</button><button class="btn s" data-close="">つづける</button>') === 'yes');
   });
-  el.querySelector('#quit').onclick = () => go(`#/u/${subjectId}/${unitId}`);
+  el.querySelector('#quit').onclick = () => go(back.hash);
   show();
   return () => { alive = false; clean?.(); endSession(session.sessionId, 'quit').catch(console.error); };
 }
 
 // 結果は保存した記録から作るので、読み込み直しても数は増えない
-export async function resultScreen(el, sessionId) {
+// place：学年ぜんぶから始めたときだけ付く（もどる先と、「もう一度」の始め方が変わる）
+export async function resultScreen(el, sessionId, place) {
   const kid = current(), r = kid && await getSession(sessionId);
   if (!r || r.session.profileId !== kid.profileId) return go('#/', {replace: true}); // ほかの子の結果は見せない
-  const {session: s, attempts} = r, t = tally(attempts), base = `${s.subjectId}/${s.unitId}`;
+  const {session: s, attempts} = r, t = tally(attempts), start = isWhole(place) ? place : s.unitId, back = backTo(s.subjectId, start);
   const [subject, all] = await Promise.all([loadSubject(s.subjectId), stamps(kid.profileId)]);
   const unit = await subject?.getUnit(s.unitId);
   const questions = unit ? await subject.getQuestions(unit).catch(e => { console.error(e); return []; }) : []; // 読めなくても点数は出す
@@ -115,12 +128,12 @@ export async function resultScreen(el, sessionId) {
   }
   const {practiced = '練習した', skipped = 'もう一度 見たい'} = subject?.modes[s.modeId]?.labels || {};
   const list = (title, xs) => xs.length ? `<h3>${title}</h3><ul class="words">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  el.innerHTML = `<section class="card center"><h2>おつかれさま！</h2>${unit ? `<p class="note">${esc(unit.title)}・${esc(subject.modes[s.modeId]?.title)}</p>` : ''}
+  el.innerHTML = `<section class="card center"><h2>おつかれさま！</h2>${unit ? `<p class="note">${unit.parts ? '' : `${esc(unit.title)}・`}${esc(subject.modes[s.modeId]?.title)}</p>` : ''}
     ${t.answered ? `<p class="score"><b>${t.correct}</b> / ${t.answered}</p><p>はじめの答えで 正解した数だよ</p>${t.hinted ? `<p>ヒントを使った問題 ${t.hinted}</p>` : ''}` : ''}
     ${t.practiced ? `<p class="score"><b>${t.practiced}</b></p><p>${practiced}数</p>` : ''}
     ${s.status === 'done' ? sheet(all, s.sessionId) : ''}
     ${list('できた', good)}${list('もう一度 やってみよう', again)}${list(practiced, seen)}${list(skipped, more)}
-    <div class="row"><button class="btn" data-go="#/play/${base}/${s.modeId}">もう一度</button><button class="btn s" data-go="#/u/${base}">単元へ</button><button class="btn s" data-go="#/">ホーム</button></div></section>`;
+    <div class="row"><button class="btn" data-go="#/play/${s.subjectId}/${start}/${s.modeId}">もう一度</button><button class="btn s" data-go="${back.hash}">${back.name}へ</button><button class="btn s" data-go="#/">ホーム</button></div></section>`;
   el.querySelector('.row').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 }
 // スタンプの台紙（10こで1枚）。この学習でもらったときだけ、最後の1つが動く
