@@ -4,7 +4,7 @@ import os from 'node:os';
 
 const PROJECTS = ['chromium', 'ipad', 'iphone'];
 const base = Math.max(1, Math.min(5, Math.floor(os.cpus().length / 4)));
-const workers = p => p === 'ipad' ? Math.ceil(base * 1.6) : base; // iPadの分がいちばん時間がかかるので多めにする
+const workers = p => p === 'chromium' ? base : Math.ceil(base * 1.6); // iPadとiPhoneの分は時間がかかるので多めにする
 const run = (args, opt = {}) => spawn(process.execPath, args, {stdio: ['ignore', 'pipe', 'pipe'], ...opt});
 const finish = p => new Promise(res => { let out = ''; p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; }); p.on('close', code => res({code, out})); });
 

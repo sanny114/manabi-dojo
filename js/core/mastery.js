@@ -66,3 +66,20 @@ export function pickItems(items, subjectId, mastery, n, rank) {
   rank ||= q => { const m = map.get(masteryKey({...q, subjectId})); return !m ? 1 : m.dueDate <= today ? 0 : 2; };
   return shuffle(items).sort((a, b) => rank(a) - rank(b)).slice(0, n);
 }
+
+// 復習に出す問題。復習日が来たもの（覚えること × 技能）ごとに1問、古いものから n 問。今日もう確かめたものは出さない。
+//   asked：前に出した問題（Map：masteryKey → questionId）。同じことを確かめる別の問題があれば、そちらを出す
+export function pickReview(items, subjectId, mastery, n = Infinity, asked = new Map()) {
+  const today = localDate(), out = [];
+  const due = shuffle(mastery.filter(m => m.subjectId === subjectId && m.dueDate && m.dueDate <= today && m.lastGradedDate !== today)).sort((a, b) => a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0);
+  for (const m of due) {
+    const k = masteryKey(m), own = shuffle(items.filter(q => (q.options || q.acceptedOrders) && masteryKey({...q, subjectId}) === k));
+    if (own.length) out.push(own.find(q => q.questionId !== asked.get(k)) || own[0]);
+    if (out.length >= n) break;
+  }
+  for (let i = 1; i < out.length; i++) { // 同じことばが続かないように入れかえる
+    const j = out.findIndex((q, x) => x > i && q.conceptId !== out[i - 1].conceptId);
+    if (out[i].conceptId === out[i - 1].conceptId && j > 0) [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}

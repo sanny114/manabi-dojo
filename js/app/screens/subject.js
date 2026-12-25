@@ -31,10 +31,12 @@ export async function unitScreen(el, subjectId, unitId) {
   const unit = subject && await subject.getUnit(unitId);
   if (!unit || unit.status !== 'open') return notFound(el);
   const p = progress(subjectId, unit.targets, await getMastery(kid.profileId));
+  // モードの説明の代わりに出すひとこと（きょうの復習の数など）。作れなくても画面は出す
+  const notes = await subject.tileNotes?.({subjectId, unit, profileId: kid.profileId}).catch(e => { console.error(e); }) || {};
   el.innerHTML = `<nav><button class="btn s" id="back">← ${unit.grade}年の単元</button></nav><h2>${esc(unit.title)}</h2><p>${esc(unit.objective)}</p><p class="state">${progressText(p)}</p>
     <section class="tiles">${Object.entries(subject.modes).map(([id, m]) => {
       const why = !unit.modeIds.includes(id) ? 'この単元には ありません' : m.status !== 'open' ? '準備中' : '';
-      const inner = `<span class="ic" aria-hidden="true">${esc(m.icon)}</span><b>${esc(m.title)}</b><small>${why || esc(m.desc)}</small>`;
+      const inner = `<span class="ic" aria-hidden="true">${esc(m.icon)}</span><b>${esc(m.title)}</b><small>${why || esc(notes[id] || m.desc)}</small>`;
       return why ? `<div class="tile coming" data-mode="${id}">${inner}</div>` : `<button class="tile" data-mode="${id}" style="--tint:${subject.tint}">${inner}</button>`;
     }).join('')}</section>`;
   el.querySelector('#back').onclick = () => go(`#/s/${subjectId}/${unit.grade}`);

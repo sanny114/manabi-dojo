@@ -47,6 +47,7 @@ export function checkSubject({units, questionsOf, modeIds, required = {}, exists
       if (dup(ids).length) bad(at, '選択肢のIDが重複しています');
       if (dup(q.options.map(o => String(o.label).trim())).length) bad(at, '同じ選択肢が2つあります');
       if (q.options.some(o => !text(o.label))) bad(at, '空の選択肢があります');
+      for (const o of q.options) if (o.image && !exists(o.image)) bad(at, `絵 ${o.image} がありません`);
       if (!q.acceptedAnswers?.length) bad(at, '正解がありません');
       for (const a of q.acceptedAnswers || []) if (!ids.includes(a)) bad(at, `正解 ${a} が選択肢にありません`);
     }

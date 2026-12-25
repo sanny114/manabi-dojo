@@ -1,11 +1,12 @@
 // 計算だけの部分（習熟度のルール・教材チェック）
 import {test, expect} from '@playwright/test';
-import {applyAttempt, rebuild, progress, pickItems} from '../js/core/mastery.js';
+import {applyAttempt, rebuild, progress, pickItems, pickReview, masteryKey} from '../js/core/mastery.js';
 import {addDays, localDate} from '../js/core/util.js';
 import {checkSubject} from '../tools/check-content.mjs';
 import {chunks} from '../js/core/speech.js';
 import {jumble, isRight, nextSlot} from '../js/subjects/tiles.js';
 import {expand} from '../js/subjects/english/content.js';
+import {choose} from '../js/subjects/english/listening.js';
 
 let n = 0;
 const at = (localDate, result, x = {}) => ({attemptId: `t${++n}`, profileId: 'p', subjectId: 's', conceptId: 'c', skill: 'k', first: true, hintUsed: false, result, localDate, occurredAt: `${localDate}T0${Math.min(9, n % 10)}:00:00.000Z`, ...x});
@@ -97,4 +98,26 @@ test('「ゆっくり」は、ことばごとに区切る', () => {
   expect(chunks("It's a cat.")).toEqual(["It's", 'a cat.']);
   expect(chunks('I play the piano every day.')).toEqual(['i', 'play', 'the piano', 'every', 'day.']);
   expect(chunks('banana')).toEqual(['banana']);
+});
+test('復習は、復習日が来たものを古い順に1つずつ。今日確かめたもの・ほかの教科・練習だけのものは出さない', () => {
+  const today = localDate(), m = (conceptId, skill, dueDate, x = {}) => ({subjectId: 's', conceptId, skill, dueDate, lastGradedDate: addDays(today, -5), ...x});
+  const q = (questionId, conceptId, skill, x = {options: []}) => ({questionId, conceptId, skill, ...x});
+  const items = [q('a1', 'a', 'spell'), q('a2', 'a', 'spell'), q('al', 'a', 'listen'), q('b1', 'b', 'spell'), q('c1', 'c', 'spell'), q('d1', 'd', 'look', {})];
+  const ids = (ms, n, asked) => pickReview(items, 's', ms, n, asked).map(x => x.questionId);
+  expect(ids([m('b', 'spell', today), m('c', 'spell', addDays(today, 1)), m('d', 'look', today)])).toEqual(['b1']);
+  expect(ids([m('b', 'spell', addDays(today, -1), {lastGradedDate: today}), m('c', 'spell', today, {subjectId: 'x'})])).toEqual([]);
+  expect(ids([m('b', 'spell', today), m('c', 'spell', addDays(today, -3))], 1)).toEqual(['c1']);
+  for (let i = 0; i < 20; i++) {
+    expect(ids([m('a', 'spell', today)], 5, new Map([[masteryKey({subjectId: 's', conceptId: 'a', skill: 'spell'}), 'a1']]))).toEqual(['a2']); // 前とちがう問題を先に
+    const list = pickReview(items, 's', [m('a', 'spell', addDays(today, -2)), m('a', 'listen', addDays(today, -1)), m('b', 'spell', today)]);
+    expect(list.map(x => x.conceptId)).toEqual(['a', 'b', 'a']); // 同じことばは続けない
+  }
+});
+test('聞き取りの選択肢は4つ。正解が必ず入り、同じ仲間を先に使う', () => {
+  const options = [...['a1', 'a2', 'a3'].map(x => ({optionId: x, theme: 'A'})), ...['b1', 'b2', 'b3', 'b4', 'b5'].map(x => ({optionId: x, theme: 'B'}))];
+  for (let i = 0; i < 30; i++) {
+    const a = choose({pick: true, options, acceptedAnswers: ['a2']}).map(o => o.optionId), b = choose({pick: true, options, acceptedAnswers: ['b1']}).map(o => o.optionId);
+    expect(new Set(a).size).toBe(4); expect(a).toEqual(expect.arrayContaining(['a1', 'a2', 'a3'])); expect(b).toContain('b1'); expect(b.every(x => x[0] === 'b')).toBe(true);
+  }
+  expect(choose({options: options.slice(0, 3), acceptedAnswers: ['a1']})).toHaveLength(3);
 });

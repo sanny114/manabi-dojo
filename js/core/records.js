@@ -55,11 +55,14 @@ export function tally(attempts) {
 }
 export const summary = async profileId => tally(await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(profileId))));
 
+// その教科の回答を、古い順に全部
+export async function attemptsOf(profileId, subjectId) {
+  const all = await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(profileId)));
+  return all.filter(a => a.subjectId === subjectId).sort((a, b) => a.occurredAt < b.occurredAt ? -1 : 1);
+}
 // 覚えることごとの、そのモードでの最後の結果（Map：conceptId → result）
 export async function lastResults(profileId, subjectId, modeId) {
-  const all = await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(profileId)));
-  const mine = all.filter(a => a.subjectId === subjectId && a.modeId === modeId).sort((a, b) => a.occurredAt < b.occurredAt ? -1 : 1);
-  return new Map(mine.map(a => [a.conceptId, a.result]));
+  return new Map((await attemptsOf(profileId, subjectId)).filter(a => a.modeId === modeId).map(a => [a.conceptId, a.result]));
 }
 // スタンプ：1日1こ。その日に最初に最後までやった学習でもらえる。
 // 学習の記録から毎回数えるので、読み込み直しやファイルの読み込みで増えることがない

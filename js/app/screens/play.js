@@ -15,7 +15,13 @@ export async function playScreen(el, subjectId, unitId, modeId) {
   if (!kid) return go('#/', {replace: true});
   const unit = subject && await subject.getUnit(unitId), mode = subject?.modes[modeId];
   if (!unit || unit.status !== 'open' || !unit.modeIds.includes(modeId) || mode?.status !== 'open') return notFound(el);
+  if (mode.screen) return mode.screen(el, {subject, subjectId, unit, profileId: kid.profileId}); // 問題を出さないモード（記録も付けない）
   const items = await subject.buildSession({subjectId, unit, modeId, profileId: kid.profileId});
+  if (!items.length && mode.empty) {
+    el.innerHTML = `<section class="card center"><h2>${esc(mode.empty.title)}</h2><p>${esc(mode.empty.text)}</p><button class="btn">単元へ</button></section>`;
+    el.querySelector('button').onclick = () => go(`#/u/${subjectId}/${unitId}`);
+    return;
+  }
   if (!items.length) return notFound(el);
   const session = await startSession({profileId: kid.profileId, subjectId, unitId, modeId, contentVersion: unit.contentVersion});
 
@@ -36,19 +42,20 @@ export async function playScreen(el, subjectId, unitId, modeId) {
     el.querySelector('.bar i').style.width = `${index / items.length * 100}%`;
     prev.hidden = !mode.back || !index; prev.disabled = false;
     let done = false;
-    const answer = (result, {hintUsed = false} = {}) => {
+    // practice：正誤は見せるが、採点には入れない（音が出ないときの、読む練習など）
+    const answer = (result, {hintUsed = false, practice = false} = {}) => {
       if (done || !alive) return;
       done = true; q.inert = true; prev.disabled = true; // 1回答えたら、次の画面まで押せない
-      record(item, result, hintUsed);
+      record(item, result, hintUsed, practice);
     };
     clean = subject.renderItem(q, item, {answer, memo: memos[index]}) || null;
   };
-  const record = async (item, result, hintUsed) => {
-    try { await saveAttempt(session, {index, attemptNo: saved[index], item, result, hintUsed}); saved[index]++; }
+  const record = async (item, result, hintUsed, practice) => {
+    try { await saveAttempt(session, {index, attemptNo: saved[index], item, result: practice ? 'practiced' : result, hintUsed}); saved[index]++; }
     catch (e) {
       if (!alive) return;
       fb.className = 'fb ng'; fb.innerHTML = `<b>${esc(saveError(e))}</b><p>この問題はまだ記録されていません。</p>`;
-      fb.append(button('もう一度 保存する', () => record(item, result, hintUsed)));
+      fb.append(button('もう一度 保存する', () => record(item, result, hintUsed, practice)));
       return;
     }
     if (alive) feedback(item, result);
@@ -103,7 +110,8 @@ export async function resultScreen(el, sessionId) {
   const good = [], again = [], seen = [], more = [];
   for (const id of new Set([...attempts].sort((a, b) => a.occurredAt < b.occurredAt ? -1 : 1).map(a => a.questionId))) {
     const q = questions.find(x => x.questionId === id), mine = attempts.filter(a => a.questionId === id).sort((a, b) => a.occurredAt < b.occurredAt ? -1 : 1), g = mine.find(isGraded);
-    if (q) (g ? (g.result === 'correct' && !g.hintUsed ? good : again) : (mine.at(-1).result === 'practiced' ? seen : more)).push(q.label || q.answerText || q.prompt);
+    const name = q && (q.label || q.answerText || q.prompt) + (q.modeId === s.modeId ? '' : `・${subject.modes[q.modeId]?.title}`); // 復習では、どのモードの問題かも出す
+    if (q) (g ? (g.result === 'correct' && !g.hintUsed ? good : again) : (mine.at(-1).result === 'practiced' ? seen : more)).push(name);
   }
   const {practiced = '練習した', skipped = 'もう一度 見たい'} = subject?.modes[s.modeId]?.labels || {};
   const list = (title, xs) => xs.length ? `<h3>${title}</h3><ul class="words">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';

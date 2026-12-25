@@ -1,24 +1,39 @@
 // 英語のモードの画面と、出す問題のえらび方
 import {esc} from '../../core/util.js';
-import {pickItems} from '../../core/mastery.js';
-import {getMastery, lastResults} from '../../core/records.js';
+import {pickItems, pickReview, masteryKey} from '../../core/mastery.js';
+import {getMastery, lastResults, attemptsOf} from '../../core/records.js';
 import {renderChoice} from '../choice.js';
 import {renderTiles} from '../tiles.js';
 import {listen} from '../listen.js';
 import {picHTML, wirePic} from '../pic.js';
+import {renderListening} from './listening.js';
+import {renderSpeaking} from './speaking.js';
+import {collectionScreen, found} from './collection.js';
 
 export const modes = {
   flashcards: {title: '単語カード', icon: '札', desc: '絵と音で ことばをおぼえよう', status: 'open', back: true, labels: {practiced: '覚えた', skipped: '覚えてない'}},
   spelling: {title: 'スペルパズル', icon: '組', desc: '文字をならべて 単語をつくろう', status: 'open'},
   'sentence-order': {title: '英文パズル', icon: '文', desc: 'ことばをならべて 文をつくろう', status: 'open'},
   dialogue: {title: '英会話チャレンジ', icon: '話', desc: 'ぴったりの返事をえらぼう', status: 'open'},
+  listening: {title: 'リスニング', icon: '聞', desc: '英語をきいて えらぼう', status: 'open'},
+  pronunciation: {title: '発音チャレンジ', icon: '声', desc: 'お手本をきいて 言ってみよう', status: 'open'},
+  review: {title: '復習', icon: '復', desc: 'もう一度やってみよう', status: 'open', empty: {title: 'きょうの復習は おやすみ！', text: 'まちがえた問題や、しばらくたった問題が ここに出るよ。ほかのモードで あそぼう'}},
+  collection: {title: '単語図鑑', icon: '図', desc: '見つけたことばを ながめよう', status: 'open', screen: collectionScreen},
 };
 // 教材チェックで、問題に必ず入っているか見る項目
-export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint']};
+export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint'], listening: ['sayText'], pronunciation: ['en', 'ja', 'sayText']};
 
 let hide = 'ja'; // 単語カードの表でかくすほう。始めるたびに日本語に戻す
 export async function buildSession(questions, {subjectId, modeId, profileId}) {
+  if (modeId === 'review') {
+    const asked = new Map((await attemptsOf(profileId, subjectId)).map(a => [masteryKey(a), a.questionId]));
+    return pickReview(questions, subjectId, await getMastery(profileId), 5, asked);
+  }
   const list = questions.filter(q => q.modeId === modeId);
+  if (modeId === 'pronunciation') { // まだ言っていないものから
+    const said = new Set((await attemptsOf(profileId, subjectId)).map(a => a.questionId));
+    return pickItems(list, subjectId, [], 5, q => said.has(q.questionId) ? 1 : 0);
+  }
   if (modeId !== 'flashcards') return pickItems(list, subjectId, await getMastery(profileId), 5);
   hide = 'ja';
   // 「覚えてない」→ まだ見ていない → 「覚えた」の順
@@ -26,9 +41,19 @@ export async function buildSession(questions, {subjectId, modeId, profileId}) {
   return pickItems(list, subjectId, [], 10, rank);
 }
 
+// 単元の画面で、モードの説明の代わりに出すひとこと
+export async function tileNotes(questions, words, {subjectId, unit, profileId}) {
+  const has = m => unit.modeIds.includes(m), out = {};
+  if (has('review')) { const n = pickReview(questions, subjectId, await getMastery(profileId)).length; out.review = n ? `きょうの復習 ${n}もん` : 'きょうの復習は おやすみ'; }
+  if (has('collection')) out.collection = `見つけたことば ${(await found(words, {profileId, subjectId})).length} / ${words.length}`;
+  return out;
+}
+
 export function renderItem(el, item, api) {
   if (item.modeId === 'flashcards') return card(el, item, api);
   let clean;
+  if (item.modeId === 'listening') return renderListening(el, item, api);
+  if (item.modeId === 'pronunciation') { clean = renderSpeaking(el, item, api); wirePic(el); return clean; }
   if (item.modeId === 'spelling') {
     clean = renderTiles(el, item, api, `${picHTML(item)}<p class="big">${esc(item.ja)}</p><div data-listen></div>`);
     el.querySelector('[data-listen]').replaceWith(listen(item.sayText));

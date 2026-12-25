@@ -1,36 +1,14 @@
-// 英語の4モード（単語カード・スペルパズル・英文パズル・英会話）とスタンプ・結果の画面。仮の問題で確かめる
+// 英語の最初の4モード（単語カード・スペルパズル・英文パズル・英会話）とスタンプ・結果の画面。仮の問題で確かめる
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {chunks} from '../js/core/speech.js';
-import {open, register, pick, switchTo, openParent, showSample, playQuiz, stats, dump} from './helpers.js';
+import {pick, switchTo, playQuiz, stats, dump, ready, start, fb, next, put, check, fits} from './helpers.js';
 
 const WORDS = {'りんご': 'apple', 'バナナ': 'banana', 'サッカー': 'soccer', 'バスケットボール': 'basketball', '音楽': 'music'};
 const ORDERS = {'わたしは サッカーが 好きです。': ['I', 'like', 'soccer'], 'あなたは 音楽が 好きですか？': ['Do', 'you', 'like', 'music'], 'わたしは 毎日 ピアノを ひきます。': ['every day', 'I', 'play', 'the piano'],
   'なんの スポーツが 好きですか？': ['What sport', 'do', 'you', 'like'], 'わたしは りんごが 1つ ほしいです。': ['I', 'want', 'an apple']};
 
-// 仮の読み上げ。呼ばれた文と、止めた回数を残す
-const fakeVoice = page => page.addInitScript(() => {
-  const spoken = window.spoken = []; let cur = null;
-  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  Object.defineProperty(window, 'speechSynthesis', {value: {fail: false, get speaking() { return !!cur; }, pending: false, getVoices: () => [{name: 'Samantha', lang: 'en-US', voiceURI: 'v'}], addEventListener() {},
-    speak(u) { spoken.push(u.text); if (this.fail) return setTimeout(() => u.onerror({error: 'synthesis-failed'})); cur = u; u.onstart?.(); if (this.auto) setTimeout(() => { if (cur === u) { cur = null; u.onend(); } }, 20); }, cancel() { const u = cur; cur = null; u?.onerror({error: 'canceled'}); }}});
-});
-async function ready(page) { await fakeVoice(page); const log = await open(page); await register(page); await pick(page, 'テストA'); await showSample(page); return log; }
-async function start(page, mode) {
-  await page.locator('#homeBtn').click(); await page.locator('[data-go=sample]').click();
-  await page.locator('[data-u=sample-g5-english]').click(); await page.locator(`button[data-mode="${mode}"]`).click();
-  await expect(page.locator('#pos')).toContainText('1 /');
-}
-const fb = page => page.locator('#fb');
-const next = page => fb(page).getByRole('button', {name: /つぎへ|けっかを見る/}).click();
-async function put(page, list) { for (const t of list) await page.locator('.tray button:enabled').getByText(t, {exact: true}).first().click(); }
 const answerOf = async page => { const t = await page.locator('#q .big').textContent(); return WORDS[t] ? [...WORDS[t]] : ORDERS[t]; };
-const check = page => page.locator('[data-check]').click();
-// 横にはみ出していないか・押すところが小さすぎないか
-async function fits(page) {
-  const r = await page.evaluate(() => ({over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('#q button, #fb button')].map(b => [b.textContent, b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 44 || r.width < 44 || r.right > innerWidth || r.left < 0)).map(([t]) => t)}));
-  expect(r).toEqual({over: 0, small: []});
-}
 
 test('スペルパズル：同じ文字・もどす・さいしょから・答え合わせ', async ({page}) => {
   const log = await ready(page); await start(page, 'spelling');
@@ -228,11 +206,11 @@ test('子どもを切り替えると音が止まる', async ({page}) => {
 });
 
 test('英語の本番の単元も、教材ファイルを足すだけで動く。絵が読めないときは文字だけで進める', async ({page}) => {
-  const unit = {unitId: 'en-test', grade: 5, order: 1, title: 'テスト単元', objective: 'x', status: 'open', modeIds: ['flashcards', 'spelling', 'listening'], contentVersion: '1', targets: [{conceptId: 'w1', skill: 'spell'}, {conceptId: 'w2', skill: 'spell'}]};
+  const unit = {unitId: 'en-test', grade: 5, order: 1, title: 'テスト単元', objective: 'x', status: 'open', modeIds: ['flashcards', 'spelling'], contentVersion: '1', targets: [{conceptId: 'w1', skill: 'spell'}, {conceptId: 'w2', skill: 'spell'}]};
   await page.route('**/content/english/units.json', r => r.fulfill({json: {units: [unit]}}));
   await page.route('**/content/english/en-test.json', r => r.fulfill({json: {words: [{conceptId: 'w1', en: 'book', ja: '本', image: 'assets/icons/icon-192.png'}, {conceptId: 'w2', en: 'pen', ja: 'ペン', image: 'assets/none.png'}]}}));
   await ready(page); await page.locator('[data-go=english]').click(); await page.locator('[data-u=en-test]').click();
-  await expect(page.locator('div[data-mode=listening]')).toContainText('準備中'); await expect(page.locator('div[data-mode=dialogue]')).toContainText('この単元には ありません');
+  await expect(page.locator('div[data-mode=dialogue]')).toContainText('この単元には ありません');
   await page.locator('button[data-mode=spelling]').click();
   for (let i = 1; i <= 2; i++) { // 2問しかない単元は、2問で終わる
     await expect(page.locator('#pos')).toHaveText(`${i} / 2`);

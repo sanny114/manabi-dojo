@@ -59,3 +59,27 @@ export const dump = page => page.evaluate(() => new Promise((res, rej) => {
   const r = indexedDB.open('manabi-dojo'); r.onerror = () => rej(r.error);
   r.onsuccess = async () => { const db = r.result, out = {}; for (const s of db.objectStoreNames) out[s] = await new Promise(ok => { const q = db.transaction(s).objectStore(s).getAll(); q.onsuccess = () => ok(q.result); }); db.close(); res(out); };
 }));
+
+/* ---------- 英語のモード ---------- */
+// 仮の読み上げ。呼ばれた文と、止めた回数を残す
+export const fakeVoice = page => page.addInitScript(() => {
+  const spoken = window.spoken = []; let cur = null;
+  window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  Object.defineProperty(window, 'speechSynthesis', {value: {fail: false, get speaking() { return !!cur; }, pending: false, getVoices: () => [{name: 'Samantha', lang: 'en-US', voiceURI: 'v'}], addEventListener() {},
+    speak(u) { spoken.push(u.text); if (this.fail) return setTimeout(() => u.onerror({error: 'synthesis-failed'})); cur = u; u.onstart?.(); if (this.auto) setTimeout(() => { if (cur === u) { cur = null; u.onend(); } }, 20); }, cancel() { const u = cur; cur = null; u?.onerror({error: 'canceled'}); }}});
+});
+export async function ready(page) { await fakeVoice(page); const log = await open(page); await register(page); await pick(page, 'テストA'); await showSample(page); return log; }
+export async function start(page, mode) {
+  await page.locator('#homeBtn').click(); await page.locator('[data-go=sample]').click();
+  await page.locator('[data-u=sample-g5-english]').click(); await page.locator(`button[data-mode="${mode}"]`).click();
+  await expect(page.locator('#pos')).toContainText('1 /');
+}
+export const fb = page => page.locator('#fb');
+export const next = page => fb(page).getByRole('button', {name: /つぎへ|けっかを見る/}).click();
+export async function put(page, list) { for (const t of list) await page.locator('.tray button:enabled').getByText(t, {exact: true}).first().click(); }
+export const check = page => page.locator('[data-check]').click();
+// 横にはみ出していないか・押すところが小さすぎないか
+export async function fits(page) {
+  const r = await page.evaluate(() => ({over: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('#q button, #fb button')].map(b => [b.textContent, b.getBoundingClientRect()]).filter(([, r]) => r.width && (r.height < 44 || r.width < 44 || r.right > innerWidth || r.left < 0)).map(([t]) => t)}));
+  expect(r).toEqual({over: 0, small: []});
+}

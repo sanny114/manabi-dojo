@@ -32,8 +32,9 @@ export function chunks(text) {
 }
 const GAP = 350; // ことばとことばの間（ミリ秒）
 // 読み上げる。戻り値：ended（最後まで鳴った）/ stopped（途中で止めた）/ failed（鳴らせなかった）
+// onstart：音が鳴り始めたとき
 // slow：iPad・iPhoneでは速さを下げてもほとんど変わらないので、ことばごとに間をあけて読む
-export function say(text, {slow = false} = {}) {
+export function say(text, {slow = false, onstart} = {}) {
   stop();
   if (!available()) return Promise.resolve('failed');
   return new Promise(res => {
@@ -46,7 +47,7 @@ export function say(text, {slow = false} = {}) {
       u.lang = v ? v.lang.replace('_', '-') : 'en-US';
       if (v) u.voice = v;
       u.rate = slow ? 0.4 : 0.9;
-      u.onstart = () => { if (now === me) clearTimeout(timer); };
+      u.onstart = () => { if (now === me) { clearTimeout(timer); onstart?.(); } };
       u.onend = () => {
         if (now !== me) return; // 止めたあと
         clearTimeout(timer);

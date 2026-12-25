@@ -74,7 +74,7 @@ button.unit{box-shadow:4px 4px 0 var(--ink)}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}
 #quit,#pos{flex:none;white-space:nowrap}
 .big,.ask,.line,.fb p,h2{text-wrap:balance}
-.big,.ask,h2{word-break:keep-all;overflow-wrap:anywhere} /* 日本語は、文の切れ目の空白で折り返す */
+.big,.ask,h2,.rec p,.bubble p,.zukan small{word-break:keep-all;overflow-wrap:anywhere} /* 日本語は、文の切れ目の空白で折り返す */
 .bar{height:12px;background:var(--card);border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin:12px 0 18px}
 .bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
 .q{text-align:center}
@@ -84,6 +84,13 @@ button.unit{box-shadow:4px 4px 0 var(--ink)}
 :is(p,button,span)[lang=en]{font-family:Andika,Verdana,sans-serif}
 .choices.stack{grid-template-columns:minmax(0,1fr)}
 .ask{font-size:20px;margin:12px 0}
+.choices.pics button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.choices .pic{margin:0;max-width:100%;height:clamp(84px,18vw,130px)}
+.rec{margin:14px 0;padding:12px;border:2px dashed #9c8f80;border-radius:12px;background:#fffdf5}.rec.on{border:2px solid var(--ng);background:var(--ngbg)}.rec p{margin:0 0 10px}.rec .note{margin:10px 0 0}.rec .row{justify-content:center}
+.themes{margin:12px 0}.themes .btn{font-size:17px;padding:4px 14px}.themes [aria-pressed=true]{background:var(--hd)}
+.zukan{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.zukan>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:190px;padding:12px 8px;border:2px solid var(--ink);border-radius:16px;background:var(--card);text-align:center;overflow-wrap:anywhere}
+.zukan button{box-shadow:4px 4px 0 var(--ink)}.zukan .pic{height:96px;margin:0;max-width:100%}.zukan b{font-size:22px;line-height:1.3;font-weight:400}.zukan b[lang]{font-family:Andika,Verdana,sans-serif}.zukan small{color:var(--sub);font-size:14px;line-height:1.4}
+.zukan .yet{background:#f4f0e4;border-style:dashed;border-color:#9c8f80;color:var(--sub)}.zukan .yet b{font-size:40px}
 .hint:not(:empty){background:#fff3a8;border-radius:8px;padding:8px 14px;margin:14px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pic{display:block;margin:0 auto 8px;max-width:min(220px,60%);max-height:200px;object-fit:contain;mix-blend-mode:multiply}
@@ -131,6 +138,7 @@ dialog>.btn{margin:6px}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{padding:12px}.tile b{font-size:19px}
  .choices:not(.short){grid-template-columns:minmax(0,1fr)}
  h2{font-size:24px}
+ .zukan{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.zukan>*{min-height:150px}dialog{padding:16px}dialog .pic{max-height:130px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .q{padding:16px 12px}.slot,.tray button{min-width:44px;min-height:50px;font-size:25px}.slots,.tray{gap:6px}
  .seg button{padding:4px 10px}
