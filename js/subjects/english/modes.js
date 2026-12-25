@@ -8,7 +8,7 @@ import {listen} from '../listen.js';
 import {picHTML, wirePic} from '../pic.js';
 
 export const modes = {
-  flashcards: {title: '単語カード', icon: '札', desc: '絵と音で ことばをおぼえよう', status: 'open', back: true},
+  flashcards: {title: '単語カード', icon: '札', desc: '絵と音で ことばをおぼえよう', status: 'open', back: true, labels: {practiced: '覚えた', skipped: '覚えてない'}},
   spelling: {title: 'スペルパズル', icon: '組', desc: '文字をならべて 単語をつくろう', status: 'open'},
   'sentence-order': {title: '英文パズル', icon: '文', desc: 'ことばをならべて 文をつくろう', status: 'open'},
   dialogue: {title: '英会話チャレンジ', icon: '話', desc: 'ぴったりの返事をえらぼう', status: 'open'},
@@ -21,7 +21,7 @@ export async function buildSession(questions, {subjectId, modeId, profileId}) {
   const list = questions.filter(q => q.modeId === modeId);
   if (modeId !== 'flashcards') return pickItems(list, subjectId, await getMastery(profileId), 5);
   hide = 'ja';
-  // 「もう一度見たい」→ まだ見ていない → 練習した の順
+  // 「覚えてない」→ まだ見ていない → 「覚えた」の順
   const last = await lastResults(profileId, subjectId, modeId), rank = q => ({skipped: 0, practiced: 2}[last.get(q.conceptId)] ?? 1);
   return pickItems(list, subjectId, [], 10, rank);
 }
@@ -48,7 +48,7 @@ function card(el, item, {answer}) {
     const [front, back] = hide === 'ja' ? [en, ja] : [ja, en];
     el.innerHTML = `<div class="seg" role="group" aria-label="かくすほう"><button data-hide="ja" aria-pressed="${hide === 'ja'}">日本語をかくす</button><button data-hide="en" aria-pressed="${hide === 'en'}">英語をかくす</button></div>
       <div class="fcard">${front}${open ? `<hr>${back}` : ''}</div>
-      ${open ? '<div class="row done"><button class="btn s" data-r="skipped">もう一度 見たい</button><button class="btn" data-r="practiced">練習した</button></div>' : '<button class="btn wide" data-flip>めくる</button>'}`;
+      ${open ? '<div class="row done"><button class="btn s" data-r="skipped">覚えてない</button><button class="btn" data-r="practiced">覚えた</button></div>' : '<button class="btn wide" data-flip>めくる</button>'}`;
     el.querySelector('[data-listen]')?.replaceWith(listen(item.sayText));
     wirePic(el);
   };

@@ -20,6 +20,7 @@ export async function playScreen(el, subjectId, unitId, modeId) {
   const session = await startSession({profileId: kid.profileId, subjectId, unitId, modeId, contentVersion: unit.contentVersion});
 
   let index = 0, clean = null, alive = true;
+  const memos = items.map(() => ({})); // 問題ごとの、やり直しても残しておくもの
   const saved = items.map(() => 0); // 問題ごとの、保存した回答の数（次の回答が何回目かになる）
   el.innerHTML = `<div class="play"><div class="phead"><button class="btn s" id="quit">やめる</button><b>${esc(mode.title)}</b><span id="pos"></span></div>
     <div class="bar" aria-hidden="true"><i></i></div><section class="card q" id="q"></section><section id="fb" aria-live="polite"></section><p class="center"><button class="link" id="prev" hidden>← 前のカード</button></p></div>`;
@@ -40,7 +41,7 @@ export async function playScreen(el, subjectId, unitId, modeId) {
       done = true; q.inert = true; prev.disabled = true; // 1回答えたら、次の画面まで押せない
       record(item, result, hintUsed);
     };
-    clean = subject.renderItem(q, item, {answer}) || null;
+    clean = subject.renderItem(q, item, {answer, memo: memos[index]}) || null;
   };
   const record = async (item, result, hintUsed) => {
     try { await saveAttempt(session, {index, attemptNo: saved[index], item, result, hintUsed}); saved[index]++; }
@@ -104,12 +105,13 @@ export async function resultScreen(el, sessionId) {
     const q = questions.find(x => x.questionId === id), mine = attempts.filter(a => a.questionId === id).sort((a, b) => a.occurredAt < b.occurredAt ? -1 : 1), g = mine.find(isGraded);
     if (q) (g ? (g.result === 'correct' && !g.hintUsed ? good : again) : (mine.at(-1).result === 'practiced' ? seen : more)).push(q.label || q.answerText || q.prompt);
   }
+  const {practiced = '練習した', skipped = 'もう一度 見たい'} = subject?.modes[s.modeId]?.labels || {};
   const list = (title, xs) => xs.length ? `<h3>${title}</h3><ul class="words">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   el.innerHTML = `<section class="card center"><h2>おつかれさま！</h2>${unit ? `<p class="note">${esc(unit.title)}・${esc(subject.modes[s.modeId]?.title)}</p>` : ''}
     ${t.answered ? `<p class="score"><b>${t.correct}</b> / ${t.answered}</p><p>はじめの答えで 正解した数だよ</p>${t.hinted ? `<p>ヒントを使った問題 ${t.hinted}</p>` : ''}` : ''}
-    ${t.practiced ? `<p class="score"><b>${t.practiced}</b></p><p>練習した数</p>` : ''}
+    ${t.practiced ? `<p class="score"><b>${t.practiced}</b></p><p>${practiced}数</p>` : ''}
     ${s.status === 'done' ? sheet(all, s.sessionId) : ''}
-    ${list('できた', good)}${list('もう一度 やってみよう', again)}${list('練習した', seen)}${list('もう一度 見たい', more)}
+    ${list('できた', good)}${list('もう一度 やってみよう', again)}${list(practiced, seen)}${list(skipped, more)}
     <div class="row"><button class="btn" data-go="#/play/${base}/${s.modeId}">もう一度</button><button class="btn s" data-go="#/u/${base}">単元へ</button><button class="btn s" data-go="#/">ホーム</button></div></section>`;
   el.querySelector('.row').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 }

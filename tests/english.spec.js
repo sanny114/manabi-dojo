@@ -71,7 +71,7 @@ test('スペルパズル：間違い → やり直し、ヒント、答えを見
   await expect(page.locator('.tray button:enabled')).toHaveCount(w.length);
   await put(page, w); await check(page); await next(page);
   w = await answerOf(page); await page.locator('[data-hint]').click();
-  await expect(page.locator('.hint')).toHaveText(`さいしょの文字は ${w[0]}`);
+  await expect(page.locator('.ghost')).toHaveCount(1); await fits(page);
   await put(page, w); await check(page); await next(page);
   w = await answerOf(page); await put(page, [...w].reverse()); await check(page);
   await fb(page).getByRole('button', {name: 'こたえを見る'}).click();
@@ -83,6 +83,25 @@ test('スペルパズル：間違い → やり直し、ヒント、答えを見
   const d = await dump(page);
   expect(d.attempts.filter(a => a.first).map(a => `${a.result}${a.hintUsed}`).sort()).toEqual(['correctfalse', 'correctfalse', 'correcttrue', 'incorrectfalse', 'incorrectfalse']);
   expect(d.mastery.filter(m => m.stage === 1)).toHaveLength(2);
+});
+
+test('スペルパズル：手が止まると、最初以外の文字が1つずつうっすら出る。やり直しても残り、ヒントありになる', async ({page}) => {
+  await page.clock.install(); await ready(page); await start(page, 'spelling');
+  const w = await answerOf(page), max = Math.ceil((w.length - 1) / 2), ghosts = page.locator('.ghost');
+  // 出ている文字は、場所も文字も正しく、最初の文字は出ない
+  const okay = async n => { await expect(ghosts).toHaveCount(n); const at = await page.locator('.slot').evaluateAll(xs => xs.map(x => x.classList.contains('ghost') ? x.textContent : null)); expect(at[0]).toBeNull(); at.forEach((t, i) => { if (t !== null) expect(t).toBe(w[i]); }); };
+  await page.clock.runFor(4000); await okay(0);
+  await put(page, [w[0]]); await page.clock.runFor(4000); await okay(0); // さわったら数え直し
+  await page.clock.runFor(4500); await okay(1); await expect(page.locator('[data-check]')).toBeDisabled(); await fits(page);
+  await page.clock.runFor(5000); await okay(2);
+  await page.clock.runFor(60000); await okay(max); await expect(page.locator('[data-hint]')).toBeDisabled(); // 半分までしか出ない
+  await page.locator('[data-reset]').click(); await put(page, [...w].reverse()); await check(page);
+  await expect(fb(page)).toContainText('うっすら'); await fb(page).getByRole('button', {name: 'もう一度'}).click(); await okay(max);
+  await put(page, w); await check(page); await next(page);
+  await okay(0); // 次の問題には残らない
+  const v = await answerOf(page); await put(page, v); await page.clock.runFor(60000); await page.locator('[data-reset]').click(); await expect(ghosts).toHaveCount(0); // 全部置いたあとは出ない
+  await put(page, v); await check(page); await next(page);
+  const d = await dump(page); expect(d.attempts.map(a => `${a.first}${a.result}${a.hintUsed}`).sort()).toEqual(['falsecorrecttrue', 'truecorrectfalse', 'trueincorrecttrue']);
 });
 
 test('英文パズル：語順の判定、別の正しい並び、完成した文とお手本', async ({page}) => {
@@ -126,7 +145,7 @@ test('英会話：相手の声、ヒント、返事をえらぶ。音が出な�
   expect((await dump(page)).attempts).toHaveLength(5);
 });
 
-test('単語カード：めくる・かくすほう・前のカード。採点に入らず、「もう一度 見たい」が次の最初に出る', async ({page}) => {
+test('単語カード：めくる・かくすほう・前のカード。採点に入らず、「覚えてない」が次の最初に出る', async ({page}) => {
   await ready(page); await start(page, 'flashcards');
   await expect(page.locator('#pos')).toHaveText('1 / 6');
   await expect(page.locator('.word')).toBeVisible(); await expect(page.locator('.fcard .big')).toHaveCount(0); await expect(page.locator('#prev')).toBeHidden();
@@ -137,14 +156,14 @@ test('単語カード：めくる・かくすほう・前のカード。採点�
   expect(WORDS[ja] || 'ice cream').toBe(w);
   await page.locator('.fcard').getByRole('button', {name: '聞く'}).click();
   expect(await page.evaluate(() => window.spoken.at(-1))).toBe(w); await fits(page);
-  await page.getByRole('button', {name: '練習した'}).click();
+  await page.getByRole('button', {name: '覚えた'}).click();
   await expect(page.locator('#pos')).toHaveText('2 / 6');
   await page.getByRole('button', {name: '前のカード'}).click();
   await expect(page.locator('#pos')).toHaveText('1 / 6'); await expect(page.locator('.fcard .big')).toHaveText(ja);
-  await page.locator('.fcard').click(); await page.getByRole('button', {name: 'もう一度 見たい'}).click(); // カードを押してもめくれる。言い直したほうが残る
-  for (let i = 2; i <= 6; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 6`); await page.getByRole('button', {name: 'めくる'}).click(); await page.getByRole('button', {name: '練習した'}).click(); }
-  await expect(page.locator('h3', {hasText: 'もう一度 見たい'}).locator('+ ul')).toHaveText(`${w}（${ja}）`);
-  await expect(page.locator('h3', {hasText: '練習した'}).locator('+ ul li')).toHaveCount(5);
+  await page.locator('.fcard').click(); await page.getByRole('button', {name: '覚えてない'}).click(); // カードを押してもめくれる。言い直したほうが残る
+  for (let i = 2; i <= 6; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 6`); await page.getByRole('button', {name: 'めくる'}).click(); await page.getByRole('button', {name: '覚えた'}).click(); }
+  await expect(page.locator('h3', {hasText: '覚えてない'}).locator('+ ul')).toHaveText(`${w}（${ja}）`);
+  await expect(page.locator('h3', {hasText: '覚えた'}).locator('+ ul li')).toHaveCount(5);
   expect((await dump(page)).mastery).toHaveLength(0);
   expect(await stats(page)).toEqual([1, 0, 0]);
   await start(page, 'flashcards'); await expect(page.locator('.word')).toHaveText(w);
@@ -224,7 +243,7 @@ test('「好きなもの」の単元：絵が出て、4モードとも最後ま�
   const begin = async mode => { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator('[data-u=en-g5-likes]').click(); await page.locator(`button[data-mode="${mode}"]`).click(); };
   const pics = async n => { await expect(page.locator('#q .pic')).toHaveCount(n); if (n) await expect.poll(() => page.locator('#q .pic').evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(300); };
   await begin('flashcards');
-  for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await pics(1); await fits(page); await page.getByRole('button', {name: '練習した'}).click(); }
+  for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await pics(1); await fits(page); await page.getByRole('button', {name: '覚えた'}).click(); }
   await begin('spelling');
   for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); await pics(1); const ja = await page.locator('#q .big').textContent(); await put(page, [...data.words.find(w => w.ja === ja).en]); await fits(page); await check(page); await next(page); }
   await expect(page.locator('.score')).toHaveText('5 / 5'); await begin('sentence-order');
