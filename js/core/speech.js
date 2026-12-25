@@ -22,23 +22,41 @@ export function stop() {
   if (now) now.finish('stopped');
   if (synth.speaking || synth.pending) synth.cancel();
 }
+// 「ゆっくり」のときの区切り方。a・an・the は次の語とつなげる。1文字だけの I は「大文字のI」と読まれないように小文字にする
+export function chunks(text) {
+  const out = [];
+  for (const w of text.trim().split(/\s+/)) {
+    if (/^(a|an|the)$/i.test(out.at(-1) || '')) out[out.length - 1] += ' ' + w; else out.push(w);
+  }
+  return out.length > 1 ? out.map(w => w === 'I' ? 'i' : w) : out;
+}
+const GAP = 350; // ことばとことばの間（ミリ秒）
 // 読み上げる。戻り値：ended（最後まで鳴った）/ stopped（途中で止めた）/ failed（鳴らせなかった）
+// slow：iPad・iPhoneでは速さを下げてもほとんど変わらないので、ことばごとに間をあけて読む
 export function say(text, {slow = false} = {}) {
   stop();
   if (!available()) return Promise.resolve('failed');
   return new Promise(res => {
-    const u = new SpeechSynthesisUtterance(text), v = pickVoice();
-    u.lang = v ? v.lang.replace('_', '-') : 'en-US';
-    if (v) u.voice = v;
-    u.rate = slow ? 0.4 : 0.9; // 0.65では、実機でふつうとの差が分かりにくかった
+    const list = slow ? chunks(text) : [text], v = pickVoice();
     let timer = null;
-    const me = {u, finish: r => { if (now === me) now = null; clearTimeout(timer); res(r); }};
+    const me = {u: null, finish: r => { if (now === me) { now = null; clearTimeout(timer); } res(r); }};
     now = me;
-    u.onstart = () => clearTimeout(timer);
-    u.onend = () => me.finish('ended');
-    u.onerror = e => me.finish(e.error === 'canceled' || e.error === 'interrupted' ? 'stopped' : 'failed');
-    timer = setTimeout(() => { me.finish('failed'); synth.cancel(); }, 4000); // 4秒たっても鳴り始めなければ失敗とする
-    synth.speak(u);
+    const speak = i => {
+      const u = me.u = new SpeechSynthesisUtterance(list[i]);
+      u.lang = v ? v.lang.replace('_', '-') : 'en-US';
+      if (v) u.voice = v;
+      u.rate = slow ? 0.4 : 0.9;
+      u.onstart = () => { if (now === me) clearTimeout(timer); };
+      u.onend = () => {
+        if (now !== me) return; // 止めたあと
+        clearTimeout(timer);
+        if (i + 1 < list.length) timer = setTimeout(() => speak(i + 1), GAP); else me.finish('ended');
+      };
+      u.onerror = e => me.finish(e.error === 'canceled' || e.error === 'interrupted' ? 'stopped' : 'failed');
+      timer = setTimeout(() => { me.finish('failed'); synth.cancel(); }, 4000); // 4秒たっても鳴り始めなければ失敗とする
+      synth.speak(u);
+    };
+    speak(0);
   });
 }
 globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });

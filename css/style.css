@@ -86,7 +86,7 @@ button.unit{box-shadow:4px 4px 0 var(--ink)}
 .ask{font-size:20px;margin:12px 0}
 .hint:not(:empty){background:#fff3a8;border-radius:8px;padding:8px 14px;margin:14px 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.pic{display:block;margin:0 auto 8px;max-width:min(220px,60%);max-height:200px;object-fit:contain}
+.pic{display:block;margin:0 auto 8px;max-width:min(220px,60%);max-height:200px;object-fit:contain;mix-blend-mode:multiply}
 .listen{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}.listen .msg{flex-basis:100%}.listen .on{background:var(--hd)}
 .bubble{position:relative;background:#e0ebfc;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;margin:8px 0 14px}
 .line{font-size:clamp(22px,5vw,30px);line-height:1.4;margin:4px 0}
@@ -127,7 +127,7 @@ dialog>.btn{margin:6px}
 @media(max-width:640px){
  .kidform,.kidform.row1{grid-template-columns:minmax(0,1fr) 110px}
  .kidform>.btn,.kidform>.link{grid-column:1/-1}
- .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{padding:12px}
+ .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{padding:12px}.tile b{font-size:19px}
  .choices:not(.short){grid-template-columns:minmax(0,1fr)}
  h2{font-size:24px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}

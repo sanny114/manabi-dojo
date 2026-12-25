@@ -3,6 +3,7 @@ import {test, expect} from '@playwright/test';
 import {applyAttempt, rebuild, progress, pickItems} from '../js/core/mastery.js';
 import {addDays, localDate} from '../js/core/util.js';
 import {checkSubject} from '../tools/check-content.mjs';
+import {chunks} from '../js/core/speech.js';
 import {jumble, isRight} from '../js/subjects/tiles.js';
 import {expand} from '../js/subjects/english/content.js';
 
@@ -85,4 +86,10 @@ test('出す問題は、復習日が来たもの → まだのもの → その�
   const q = ['a', 'b', 'c', 'd'].map(conceptId => ({conceptId, skill: 'k'})), today = localDate();
   const m = (conceptId, dueDate) => ({subjectId: 's', conceptId, skill: 'k', dueDate});
   for (let i = 0; i < 20; i++) expect(pickItems(q, 's', [m('a', addDays(today, 3)), m('c', today), m('d', addDays(today, 1))], 2).map(x => x.conceptId)).toEqual(['c', 'b']);
+});
+test('「ゆっくり」は、ことばごとに区切る', () => {
+  expect(chunks('I like soccer.')).toEqual(['i', 'like', 'soccer.']);
+  expect(chunks("It's a cat.")).toEqual(["It's", 'a cat.']);
+  expect(chunks('I play the piano every day.')).toEqual(['i', 'play', 'the piano', 'every', 'day.']);
+  expect(chunks('banana')).toEqual(['banana']);
 });

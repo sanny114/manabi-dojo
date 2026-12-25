@@ -1,6 +1,6 @@
 # まなび道場
 
-小学1〜6年生向けの学習アプリです。1つのアプリの中に、教科を足していきます（英語は、単語カード・スペルパズル・英文パズル・英会話の4つのモードまで作ってあり、問題は準備中です）。
+小学1〜6年生向けの学習アプリです。1つのアプリの中に、教科を足していきます（英語は、単語カード・スペルパズル・英文パズル・英会話の4つのモードまで作ってあり、問題は5年生の「好きなものを伝えよう」から順に足しています）。
 
 - 変換作業のいらない静的サイト（HTML・CSS・JavaScript）
 - 子どもごとの記録は、使っている端末の中（IndexedDB）だけに保存します。外部には送りません
@@ -27,7 +27,7 @@
 
 `content/sample/sample-g5-english.json` が見本です。
 
-- `words`：ことばの一覧。単語カードとスペルパズルは、ここから自動でできます（空白やハイフンの入った語は、スペルパズルには出ません）。絵があれば `"image": "assets/…"` を足します
+- `words`：ことばの一覧。単語カードとスペルパズルは、ここから自動でできます（空白やハイフンの入った語は、スペルパズルには出ません）。絵があれば `"image": "assets/…"` を足します。長くてむずかしい語は `"spell": false` でスペルパズルから外せます
 - `questions`：英文パズル（`sentence-order`）と英会話（`dialogue`）。`acceptedOrders` の1つ目がお手本で、ほかにも正しい並びがあれば続けて書きます
 - `targets` の技能は、スペルパズルが `spell`、英文パズルが `sentence`、英会話が `dialogue` です
 
@@ -46,4 +46,4 @@ npm run serve                            # http://localhost:4174
 npm test
 ```
 
-公開するたびに `js/version.js` の版を上げてください。フォントは Google Fonts の Klee One・Yomogi・Andika（SIL Open Font License）を読み込んでいます。
+公開するたびに `js/version.js` の版を上げてください。フォントは Google Fonts の Klee One・Yomogi・Andika（SIL Open Font License）を読み込んでいます。`assets/english/` の絵は、このアプリのために画像生成AI（OpenAI）で作ったものです。
