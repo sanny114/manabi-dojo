@@ -13,7 +13,8 @@ export async function openExport() {
   try {
     const b = await buildBackup();
     n = `${b.profiles.length}人・回答${b.attempts.length}件`;
-    const text = JSON.stringify(b), name = `manabi-dojo_${localDate()}`;
+    // 先頭の目印（BOM）がないと、iPad・iPhoneの「ファイル」で開いたときに日本語が文字化けする
+    const text = '\uFEFF' + JSON.stringify(b), name = `manabi-dojo_${localDate()}`;
     const files = [new File([text], `${name}.json`, {type: 'application/json'}), new File([text], `${name}.txt`, {type: 'text/plain'})];
     file = {share: files.find(f => navigator.canShare?.({files: [f]})), save: files[0]};
   } catch (e) { console.error(e); await dialog('<h2>書き出せませんでした</h2><p>記録を読み取れませんでした。</p><button class="btn" data-close="">とじる</button>'); return false; }

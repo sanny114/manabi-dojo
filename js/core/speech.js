@@ -30,7 +30,7 @@ export function say(text, {slow = false} = {}) {
     const u = new SpeechSynthesisUtterance(text), v = pickVoice();
     u.lang = v ? v.lang.replace('_', '-') : 'en-US';
     if (v) u.voice = v;
-    u.rate = slow ? 0.65 : 0.9;
+    u.rate = slow ? 0.4 : 0.9; // 0.65では、実機でふつうとの差が分かりにくかった
     let timer = null;
     const me = {u, finish: r => { if (now === me) now = null; clearTimeout(timer); res(r); }};
     now = me;

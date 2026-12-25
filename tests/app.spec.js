@@ -11,7 +11,9 @@ async function exportFile(page) {
   await page.locator('#exp').click();
   const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#saveFile').click()]);
   expect(d.suggestedFilename()).toMatch(/^manabi-dojo_\d{4}-\d\d-\d\d\.json$/);
-  return fs.readFileSync(await d.path(), 'utf8');
+  const text = fs.readFileSync(await d.path(), 'utf8');
+  expect(text.startsWith('\uFEFF{')).toBe(true); // 「ファイル」で開いたときの文字化けを防ぐ目印
+  return text;
 }
 async function chooseFile(page, button, text) {
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), button.click()]);
@@ -142,7 +144,7 @@ test('書き出して空の端末に読み込むと元どおり。2回読み込�
   await pick(p2, 'テストB');
   expect(await stats(p2)).toEqual([1, 5, 3]);
   await openParent(p2);
-  await chooseFile(p2, p2.locator('#imp'), text);
+  await chooseFile(p2, p2.locator('#imp'), text.slice(1)); // 目印のない、0.1.0で書き出したファイルも読める
   await expect(p2.locator('dialog')).toContainText('新しく入る 0件');
   await p2.locator('dialog').getByRole('button', {name: '読み込む', exact: true}).click();
   await expect(p2.locator('dialog')).toHaveCount(0);
@@ -153,7 +155,7 @@ test('書き出して空の端末に読み込むと元どおり。2回読み込�
 
 test('こわれたファイル・別のファイルは読み込まず、今の記録も変わらない', async ({page}) => {
   await ready(page); await playQuiz(page);
-  const good = JSON.parse(await exportFile(page)), before = await dump(page);
+  const good = JSON.parse((await exportFile(page)).slice(1)), before = await dump(page);
   const edit = f => { const j = structuredClone(good); f(j); return JSON.stringify(j); };
   const bad = ['{', '{"a":1}', edit(j => { j.schemaVersion = 99; }), edit(j => { delete j.attempts; }), edit(j => { j.attempts[0].result = 'x'; }),
     edit(j => { j.attempts.push(j.attempts[0]); }), edit(j => { j.profiles[0].color = 'red;background:url(x)'; }), edit(j => { j.profiles = j.profiles.filter(p => p.profileId !== j.attempts[0].profileId); })];
@@ -255,7 +257,7 @@ test('音声：再生・失敗の表示・画面を移ると止まる（読み�
   await li.getByRole('button', {name: 'ゆっくり'}).click();
   await expect(msg).toContainText('最後まで再生しました');
   const c = await page.evaluate(() => window.calls);
-  expect(c[0][0]).toBe('apple'); expect(c.at(-1)[1]).toBeLessThan(c[0][1]);
+  expect(c[0][0]).toBe('apple'); expect(c.at(-1)[1]).toBeLessThanOrEqual(c[0][1] / 2);
   await page.evaluate(() => { speechSynthesis.mode = 'fail'; });
   await li.getByRole('button', {name: '聞く'}).click();
   await expect(msg).toContainText('再生できませんでした');

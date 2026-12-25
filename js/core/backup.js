@@ -40,7 +40,7 @@ const KEY = {profiles: 'profileId', sessions: 'sessionId', attempts: 'attemptId'
 
 export function parseBackup(text) {
   let j;
-  try { j = JSON.parse(text); } catch (e) { throw new Error('ファイルの中身を読み取れませんでした'); }
+  try { j = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (e) { throw new Error('ファイルの中身を読み取れませんでした'); }
   if (!j || j.format !== FORMAT) throw new Error('まなび道場の記録ファイルではありません');
   if (!Number.isInteger(j.schemaVersion) || j.schemaVersion < 1) throw new Error('ファイルがこわれています');
   if (j.schemaVersion > SCHEMA) throw new Error('新しい版で書き出したファイルです。先にアプリを最新にしてください');
