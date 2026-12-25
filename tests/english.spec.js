@@ -85,21 +85,28 @@ test('スペルパズル：間違い → やり直し、ヒント、答えを見
   expect(d.mastery.filter(m => m.stage === 1)).toHaveLength(2);
 });
 
-test('スペルパズル：手が止まると、最初以外の文字が1つずつうっすら出る。やり直しても残り、ヒントありになる', async ({page}) => {
+test('スペルパズル：手が止まると、次に入れる文字がうっすら出る。入れるたびにまた使え、やり直しても残り、ヒントありになる', async ({page}) => {
   await page.clock.install(); await ready(page); await start(page, 'spelling');
-  const w = await answerOf(page), max = Math.ceil((w.length - 1) / 2), ghosts = page.locator('.ghost');
-  // 出ている文字は、場所も文字も正しく、最初の文字は出ない
-  const okay = async n => { await expect(ghosts).toHaveCount(n); const at = await page.locator('.slot').evaluateAll(xs => xs.map(x => x.classList.contains('ghost') ? x.textContent : null)); expect(at[0]).toBeNull(); at.forEach((t, i) => { if (t !== null) expect(t).toBe(w[i]); }); };
-  await page.clock.runFor(4000); await okay(0);
-  await put(page, [w[0]]); await page.clock.runFor(4000); await okay(0); // さわったら数え直し
-  await page.clock.runFor(4500); await okay(1); await expect(page.locator('[data-check]')).toBeDisabled(); await fits(page);
-  await page.clock.runFor(5000); await okay(2);
-  await page.clock.runFor(60000); await okay(max); await expect(page.locator('[data-hint]')).toBeDisabled(); // 半分までしか出ない
-  await page.locator('[data-reset]').click(); await put(page, [...w].reverse()); await check(page);
-  await expect(fb(page)).toContainText('うっすら'); await fb(page).getByRole('button', {name: 'もう一度'}).click(); await okay(max);
+  const w = await answerOf(page), hint = page.locator('[data-hint]');
+  // 空いているところに出ている文字を、場所ごとに見る
+  const shown = want => expect.poll(() => page.locator('.slot').evaluateAll(xs => xs.map((x, i) => x.classList.contains('ghost') ? `${i}${x.textContent}` : '').join(''))).toBe(want);
+  await page.clock.runFor(2500); await shown('');
+  await page.locator('#q .big').click(); await page.clock.runFor(2500); await shown(''); // さわったら数え直し
+  await page.clock.runFor(3000); await shown(`1${w[1]}`); await expect(hint).toBeDisabled(); await fits(page); // 何も入れていないときは2文字目
+  await page.clock.runFor(30000); await shown(`1${w[1]}`); // 待ち続けても、その先は出ない
+  await put(page, [w[0]]); await shown(`1${w[1]}`); await put(page, [w[1]]); await shown('');
+  for (let i = 2; i < w.length; i++) { // 1文字入れるたびに、最後の文字までまた使える
+    await expect(hint).toBeEnabled();
+    if (i % 2) await hint.click(); else await page.clock.runFor(5500);
+    await shown(`${i}${w[i]}`); await expect(hint).toBeDisabled(); await put(page, [w[i]]);
+  }
+  await expect(hint).toBeDisabled(); // 全部入れたあとは出すところがない
+  const all = w.slice(1).map((t, i) => `${i + 1}${t}`).join('');
+  await page.locator('[data-reset]').click(); await shown(all); await put(page, [...w].reverse()); await check(page);
+  await expect(fb(page)).toContainText('うっすら'); await fb(page).getByRole('button', {name: 'もう一度'}).click(); await shown(all);
   await put(page, w); await check(page); await next(page);
-  await okay(0); // 次の問題には残らない
-  const v = await answerOf(page); await put(page, v); await page.clock.runFor(60000); await page.locator('[data-reset]').click(); await expect(ghosts).toHaveCount(0); // 全部置いたあとは出ない
+  await shown(''); // 次の問題には残らない
+  const v = await answerOf(page); await put(page, v); await page.clock.runFor(30000); await page.locator('[data-reset]').click(); await shown('');
   await put(page, v); await check(page); await next(page);
   const d = await dump(page); expect(d.attempts.map(a => `${a.first}${a.result}${a.hintUsed}`).sort()).toEqual(['falsecorrecttrue', 'truecorrectfalse', 'trueincorrecttrue']);
 });

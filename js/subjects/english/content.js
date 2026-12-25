@@ -8,7 +8,7 @@ export function expand(unit, {words = [], questions = []}) {
   for (const w of words) {
     const base = {lang: 'en', conceptId: w.conceptId, en: w.en, ja: w.ja, image: w.image, sayText: w.en, answerText: w.en, label: `${w.en}（${w.ja}）`, explanationJa: `${w.en} は「${w.ja}」という意味だよ。`};
     if (has('flashcards')) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.card`, modeId: 'flashcards', skill: 'look', prompt: w.en});
-    if (has('spelling') && w.spell !== false && SPELLABLE.test(w.en)) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.spell`, modeId: 'spelling', skill: 'spell', prompt: w.ja, kind: 'letters', acceptedOrders: [[...w.en]], hint: '待っていると、とちゅうの文字が うっすら出てくるよ'});
+    if (has('spelling') && w.spell !== false && SPELLABLE.test(w.en)) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.spell`, modeId: 'spelling', skill: 'spell', prompt: w.ja, kind: 'letters', acceptedOrders: [[...w.en]], hint: '待っていると、つぎの文字が うっすら出てくるよ'});
   }
   for (const q of questions) {
     if (q.modeId === 'sentence-order') {

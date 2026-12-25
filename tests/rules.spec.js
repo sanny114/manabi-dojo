@@ -4,7 +4,7 @@ import {applyAttempt, rebuild, progress, pickItems} from '../js/core/mastery.js'
 import {addDays, localDate} from '../js/core/util.js';
 import {checkSubject} from '../tools/check-content.mjs';
 import {chunks} from '../js/core/speech.js';
-import {jumble, isRight, ghostOrder} from '../js/subjects/tiles.js';
+import {jumble, isRight, nextSlot} from '../js/subjects/tiles.js';
 import {expand} from '../js/subjects/english/content.js';
 
 let n = 0;
@@ -77,11 +77,10 @@ test('文字のタイル：同じ文字の順番は問わず、最初から正�
   expect(jumble({acceptedOrders: [['a', 'a']]})).toEqual(['a', 'a']); // 混ぜようがない語でも止まらない
   expect(jumble({acceptedOrders: [['a', 'b'], ['b', 'a']]})).toHaveLength(2);
 });
-test('うっすら出す文字は、最初の文字をのぞいた半分まで。まん中の文字から先に出す', () => {
-  for (let i = 0; i < 50; i++) {
-    expect(ghostOrder(3)).toEqual([1]); expect(ghostOrder(2)).toEqual([1]); expect(ghostOrder(1)).toEqual([]);
-    const six = ghostOrder(6); expect(new Set(six).size).toBe(3); expect(six.every(x => x >= 1 && x <= 4)).toBe(true);
-  }
+test('うっすら出す文字は、次に入れるところ。最初の文字は出さない', () => {
+  const _ = null;
+  expect(nextSlot([_, _, _])).toBe(1); expect(nextSlot([0, _, _])).toBe(1); expect(nextSlot([0, 1, _])).toBe(2);
+  expect(nextSlot([0, _, 1])).toBe(1); expect(nextSlot([_, 0, 1])).toBe(-1); expect(nextSlot([0, 1, 2])).toBe(-1);
 });
 test('ことばの一覧からカードとスペルパズルを作る。空白のある語は綴りに出さない。単元にないモードは作らない', () => {
   const words = [{conceptId: 'c1', en: 'apple', ja: 'りんご'}, {conceptId: 'c2', en: 'ice cream', ja: 'アイス'}];
