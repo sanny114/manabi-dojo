@@ -61,6 +61,8 @@ export const dump = page => page.evaluate(() => new Promise((res, rej) => {
 }));
 
 /* ---------- 英語のモード ---------- */
+// 公開している単元 [名前, 単元ID, 図鑑でしぼる仲間, その数]
+export const UNITS = [['好きなもの', 'en-g5-likes', 'くだもの', 3], ['食べ物と注文', 'en-g5-order', '飲みもの', 4], ['一日の生活と時刻', 'en-g5-routine', '食事', 3]];
 // 仮の読み上げ。呼ばれた文と、止めた回数を残す
 export const fakeVoice = page => page.addInitScript(() => {
   const spoken = window.spoken = []; let cur = null;

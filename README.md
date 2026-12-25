@@ -47,4 +47,4 @@ npm run serve                            # http://localhost:4174
 npm test
 ```
 
-公開するたびに `js/version.js` の版を上げてください。フォントは Google Fonts の Klee One・Yomogi・Andika（SIL Open Font License）を読み込んでいます。`assets/english/` の絵は、このアプリのために画像生成AI（OpenAI）で作ったものです。
+公開するたびに `js/version.js` の版を上げてください。フォントは Google Fonts の Klee One・Yomogi・Andika（SIL Open Font License）を読み込んでいます。`assets/english/` の絵（`.webp`）は、このアプリのために画像生成AI（OpenAI）で作ったものです。時計と数字（`.svg`）はプログラムで描いたものです。

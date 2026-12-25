@@ -103,14 +103,14 @@ test('準備中の教科・単元・モードは開かない。1〜6年を切り
   await ready(page);
   for (const s of ['kanji', 'math', 'science', 'social']) await expect(page.locator(`div[data-subject=${s}]`)).toBeVisible();
   await page.locator('[data-go=english]').click();
-  for (const [g, n] of [[1, 8], [2, 8], [3, 8], [4, 9], [5, 8], [6, 9]]) {
+  for (const [g, n] of [[1, 8], [2, 8], [3, 8], [4, 9], [5, 6], [6, 9]]) {
     await page.locator(`[data-g="${g}"]`).click();
     await expect(page.locator(`[data-g="${g}"]`)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('div.unit.coming')).toHaveCount(n);
     if (g === 5) await expect(page.locator('.units')).toContainText('好きなものを伝えよう');
     expect(await page.locator('.units').textContent()).not.toContain('\uFFFD'); // 文字化けがない
   }
-  for (const h of ['#/play/english/en-g5-order/spelling', '#/u/english/en-g5-order', '#/play/english/en-g5-order/listening', '#/s/math/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9']) {
+  for (const h of ['#/play/english/en-g5-can/spelling', '#/u/english/en-g5-can', '#/play/english/en-g5-can/listening', '#/s/math/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9']) {
     await page.evaluate(x => { location.hash = x; }, h);
     await expect(page.getByText('まだ準備中だよ'), h).toBeVisible();
     await page.getByRole('button', {name: 'ホームへ', exact: true}).last().click();

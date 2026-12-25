@@ -2,7 +2,7 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {chunks} from '../js/core/speech.js';
-import {pick, switchTo, playQuiz, stats, dump, ready, start, fb, next, put, check, fits} from './helpers.js';
+import {pick, switchTo, playQuiz, stats, dump, ready, start, fb, next, put, check, fits, UNITS} from './helpers.js';
 
 const WORDS = {'りんご': 'apple', 'バナナ': 'banana', 'サッカー': 'soccer', 'バスケットボール': 'basketball', '音楽': 'music'};
 const ORDERS = {'わたしは サッカーが 好きです。': ['I', 'like', 'soccer'], 'あなたは 音楽が 好きですか？': ['Do', 'you', 'like', 'music'], 'わたしは 毎日 ピアノを ひきます。': ['every day', 'I', 'play', 'the piano'],
@@ -223,9 +223,9 @@ test('英語の本番の単元も、教材ファイルを足すだけで動く�
   expect((await dump(page)).mastery.map(m => m.subjectId)).toEqual(['english', 'english']);
 });
 
-test('「好きなもの」の単元：絵が出て、4モードとも最後までできる', async ({page}) => {
-  const log = await ready(page), data = JSON.parse(fs.readFileSync('content/english/en-g5-likes.json', 'utf8'));
-  const begin = async mode => { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator('[data-u=en-g5-likes]').click(); await page.locator(`button[data-mode="${mode}"]`).click(); };
+for (const [name, id] of UNITS) test(`「${name}」の単元：絵が出て、4モードとも最後までできる`, async ({page}) => {
+  const log = await ready(page), data = JSON.parse(fs.readFileSync(`content/english/${id}.json`, 'utf8'));
+  const begin = async mode => { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator(`[data-u=${id}]`).click(); await page.locator(`button[data-mode="${mode}"]`).click(); };
   const pics = async n => { await expect(page.locator('#q .pic')).toHaveCount(n); if (n) await expect.poll(() => page.locator('#q .pic').evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(300); };
   await begin('flashcards');
   for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await pics(1); await fits(page); await page.getByRole('button', {name: '覚えた'}).click(); }

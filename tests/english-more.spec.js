@@ -1,11 +1,11 @@
 // 英語のあとの4モード（リスニング・発音チャレンジ・復習・単語図鑑）
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
-import {pick, switchTo, stats, dump, ready, start, fb, next, put, check, fits} from './helpers.js';
+import {pick, switchTo, stats, dump, ready, start, fb, next, put, check, fits, UNITS} from './helpers.js';
 
 const JA = {apple: 'りんご', banana: 'バナナ', soccer: 'サッカー', basketball: 'バスケットボール', music: '音楽', 'ice cream': 'アイスクリーム'};
 const EN = Object.fromEntries(Object.entries(JA).map(([a, b]) => [b, a]));
-const hear = async page => { await page.locator('#q').getByRole('button', {name: '聞く'}).click(); return page.evaluate(() => window.spoken.at(-1)); };
+const hear = async page => { await page.locator('#q').getByRole('button', {name: '聞く', exact: true}).click(); return page.evaluate(() => window.spoken.at(-1)); };
 const choice = (page, label) => page.locator('.choices button').getByText(label, {exact: true});
 const unit = async (page, id = 'sample-g5-english') => { await page.locator('#homeBtn').click(); await page.locator(`[data-go=${id.startsWith('en-') ? 'english' : 'sample'}]`).click(); await page.locator(`[data-u=${id}]`).click(); await expect(page.locator('button[data-mode=review]')).toBeVisible(); };
 // 仮のマイク。live：使っている数、made・freed：作った音と捨てた音の数、played：再生した回数
@@ -144,9 +144,9 @@ test('図鑑：出会ったことばだけ見られる。見ても記録は増�
   await switchTo(page, 'テストB'); await unit(page); await expect(tile).toContainText('0 / 6');
 });
 
-test('「好きなもの」の単元：リスニング・発音・図鑑に絵と例文が出る', async ({page}) => {
-  test.setTimeout(90_000); await fakeMic(page); const log = await ready(page), data = JSON.parse(fs.readFileSync('content/english/en-g5-likes.json', 'utf8'));
-  const begin = async mode => { await unit(page, 'en-g5-likes'); await page.locator(`button[data-mode="${mode}"]`).click(); };
+for (const [name, id, theme, count] of UNITS) test(`「${name}」の単元：リスニング・発音・図鑑に絵と例文が出る`, async ({page}) => {
+  test.setTimeout(90_000); await fakeMic(page); const log = await ready(page), data = JSON.parse(fs.readFileSync(`content/english/${id}.json`, 'utf8'));
+  const begin = async mode => { await unit(page, id); await page.locator(`button[data-mode="${mode}"]`).click(); };
   const loaded = sel => expect.poll(() => page.locator(sel).evaluateAll(xs => xs.every(i => i.complete && i.naturalWidth > 300))).toBe(true);
   for (let n = 0; n < 2; n++) {
     await begin('listening');
@@ -159,10 +159,10 @@ test('「好きなもの」の単元：リスニング・発音・図鑑に絵�
     await expect(page.locator('.score')).toHaveText('5 / 5');
   }
   await begin('pronunciation'); for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); await fits(page); await page.locator('[data-done]').click(); }
-  await begin('flashcards'); for (let i = 1; i <= 10; i++) { await page.locator('[data-flip]').click(); await page.getByRole('button', {name: '覚えた'}).click(); }
-  await begin('collection'); await expect(page.locator('.zukan')).toBeVisible(); expect(await page.locator('.zukan button').count()).toBeGreaterThanOrEqual(10); await loaded('.zukan .pic');
-  await page.getByRole('button', {name: 'くだもの'}).click(); await expect(page.locator('.zukan > *')).toHaveCount(3);
-  await page.locator('.zukan button').first().click(); await expect(page.locator('dialog .line')).toContainText('like'); await loaded('dialog .pic');
+  for (let seen = 0; seen < data.words.length; seen += 10) { await begin('flashcards'); for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await page.getByRole('button', {name: '覚えた'}).click(); } } // 2回で全部のことばに出会う
+  await begin('collection'); await expect(page.locator('.zukan')).toBeVisible(); await expect(page.locator('.zukan button')).toHaveCount(data.words.length); await loaded('.zukan .pic');
+  await page.getByRole('button', {name: theme}).click(); await expect(page.locator('.zukan > *')).toHaveCount(count);
+  await page.locator('.zukan button').first().click(); const w = data.words.find(x => x.theme === theme); await expect(page.locator('dialog .word')).toHaveText(w.en); await expect(page.locator('dialog .line')).toHaveText(w.ex); await loaded('dialog .pic');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   expect(log).toEqual({errors: [], outside: []});
 });

@@ -74,7 +74,7 @@ button.unit{box-shadow:4px 4px 0 var(--ink)}
 .phead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}
 #quit,#pos{flex:none;white-space:nowrap}
 .big,.ask,.line,.fb p,h2{text-wrap:balance}
-.big,.ask,h2,.rec p,.bubble p,.zukan small{word-break:keep-all;overflow-wrap:anywhere} /* 日本語は、文の切れ目の空白で折り返す */
+.big,.ask,h2,.rec p,.bubble p,.choices button,.zukan span,.zukan small{word-break:keep-all;overflow-wrap:anywhere} /* 日本語は、文の切れ目の空白で折り返す */
 .bar{height:12px;background:var(--card);border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin:12px 0 18px}
 .bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
 .q{text-align:center}
