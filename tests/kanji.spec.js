@@ -85,19 +85,36 @@ const pending = async page => { const {v, queue} = await local(page); return Obj
 const stat = (page, label) => page.locator('.stat', {hasText: label}).locator('b');
 const kanjiStore = page => page.evaluate(() => Object.fromEntries(Object.entries({...localStorage}).filter(([k]) => k.startsWith('kanji-dojo-'))));
 
-test('漢字のカードは、保護者メニューで出すまで押せない。出すと、ログインの案内になる', async ({page}) => {
+test('漢字のカードは、はじめから押せる。ログインがまだなら、その案内になる', async ({page}) => {
   const {fake} = account();
   await start(page, fake);
-  await expect(page.locator('div[data-subject=kanji]')).toContainText('いつものかんじ道場のアイコンから');
-  await openParent(page);
-  await page.locator('#showKanji').check();
-  await page.locator('#homeBtn').click();
+  await expect(page.locator('button[data-subject=kanji]')).toContainText('かく・よむ');
   await page.locator('button[data-subject=kanji]').click();
   await expect(page.getByText('漢字をつかうには、おうちの人のログインが必要です')).toBeVisible();
   expect(fake.writes()).toEqual([]);
   // まなび道場へもどれる
   await page.locator('#toPortal').click();
   await expect(page.locator('#stDays')).toBeVisible();
+});
+
+test('保護者メニューでチェックを外すと、漢字のカードは押せなくなる。入れ直すと、もどる', async ({page}) => {
+  const {fake} = account();
+  await start(page, fake);
+  await openParent(page);
+  await expect(page.locator('#showKanji')).toBeChecked();
+  await page.locator('#showKanji').uncheck();
+  await page.locator('#homeBtn').click();
+  await expect(page.locator('div[data-subject=kanji]')).toContainText('いまは、かんじ道場のアイコンからひらいてね');
+  await expect(page.locator('button[data-subject=kanji]')).toHaveCount(0);
+  // 開き直しても、外したまま
+  await page.reload();
+  await expect(page.locator('div[data-subject=kanji]')).toBeVisible();
+  await openParent(page);
+  await expect(page.locator('#showKanji')).not.toBeChecked();
+  await page.locator('#showKanji').check();
+  await page.locator('#homeBtn').click();
+  await expect(page.locator('button[data-subject=kanji]')).toBeVisible();
+  expect(fake.requests).toEqual([]);
 });
 
 test('だれも選んでいないときに漢字のページを開くと、まなび道場のホームにもどる', async ({page}) => {
@@ -111,8 +128,6 @@ test('だれも選んでいないときに漢字のページを開くと、ま�
 test('ログインして対応づけるだけでは何も書かない。遊ぶと、その子の記録にだけ足される', async ({page}) => {
   const {fake, a, b} = account();
   const log = await start(page, fake);
-  await openParent(page);
-  await page.locator('#showKanji').check();
   await openSettings(page);
   // まちがったパスワード
   await login(page, 'wrong-pass');

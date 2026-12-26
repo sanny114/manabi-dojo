@@ -101,7 +101,7 @@ test('ほかの子の結果のアドレスを開いても見えない', async ({
 
 test('準備中の教科・単元・モードは開かない。1〜6年を切り替えられる', async ({page}) => {
   await ready(page);
-  for (const s of ['kanji', 'math', 'science', 'social']) await expect(page.locator(`div[data-subject=${s}]`)).toBeVisible();
+  for (const s of ['math', 'science', 'social']) await expect(page.locator(`div[data-subject=${s}]`)).toBeVisible();
   await page.locator('[data-go=english]').click(); await page.locator('#toUnits').click();
   for (const [g, n] of [[1, 8], [2, 8], [3, 8], [4, 9], [5, 6], [6, 9]]) {
     await page.locator(`[data-g="${g}"]`).click();

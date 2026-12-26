@@ -12,7 +12,7 @@ export async function homeScreen(el) {
   drawWho();
   const [s, st, showTest, showKanji] = await Promise.all([summary(p.profileId), stamps(p.profileId), getMeta('showTest'), getMeta('showKanji')]);
   const card = x => {
-    if (x.href && showKanji) return `<button class="tile" data-href="${x.href}" data-subject="${x.id}" style="--tint:${x.tint}"><span class="ic" aria-hidden="true">${esc(x.icon)}</span><b>${esc(x.title)}</b><small>${esc(x.hrefNote)}</small></button>`;
+    if (x.href && showKanji !== false) return `<button class="tile" data-href="${x.href}" data-subject="${x.id}" style="--tint:${x.tint}"><span class="ic" aria-hidden="true">${esc(x.icon)}</span><b>${esc(x.title)}</b><small>${esc(x.hrefNote)}</small></button>`;
     const inner = `<span class="ic" aria-hidden="true">${esc(x.icon)}</span><b>${esc(x.title)}</b><small>${x.status === 'coming' ? '準備中' : esc(x.note)}</small>`;
     return x.status === 'open' || x.status === 'test'
       ? `<button class="tile" data-go="${x.id}" style="--tint:${x.tint}">${inner}</button>`

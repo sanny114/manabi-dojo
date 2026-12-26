@@ -43,7 +43,7 @@ export async function parentScreen(el) {
     <div class="row"><button class="btn" id="exp">書き出す</button><button class="btn s" id="imp">読み込む</button></div></section>
   <section class="card"><h3>漢字</h3>
     <p>漢字は、かんじ道場と同じ記録（保護者のアカウント）を使います。ログインと、子どもの対応づけは「漢字の設定」で行います。</p>
-    <label class="check"><input type="checkbox" id="showKanji" ${showKanji ? 'checked' : ''}> 漢字のカードを、ホームで押せるようにする（この端末だけ）</label>
+    <label class="check"><input type="checkbox" id="showKanji" ${showKanji !== false ? 'checked' : ''}> 漢字を、まなび道場で使う（この端末だけ。外すと、かんじ道場のアイコンで遊ぶ形にもどります）</label>
     <div class="row"><button class="btn s" id="kanjiSet">漢字の設定をひらく</button></div></section>
   <section class="card" id="voice"><h3>お手本の音声をためす</h3><div></div></section>
   <section class="card"><h3>アプリ</h3>
