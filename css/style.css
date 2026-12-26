@@ -151,3 +151,26 @@ dialog>.btn{margin:6px}
  .brand{font-size:18px;padding:4px 10px}.who{padding:4px 10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* マスキングテープ（漢字のページと同じ見た目） */
+.tile,.unit,.zukan>*{--r:0deg;position:relative;border-radius:8px;transform:rotate(var(--r))}
+:is(.tile,.unit,.zukan>*)::before,.hero::before{content:"";position:absolute;top:-10px;left:18px;width:64px;height:20px;background:var(--tape,rgba(200,190,175,.8));transform:rotate(-4deg);pointer-events:none}
+:is(.tile,.unit,.zukan>*):nth-child(odd)::before{left:auto;right:20px;transform:rotate(4deg)}
+:is(.tile,.unit,.zukan>*):nth-child(6n+1){--tape:rgba(255,143,163,.75)}
+:is(.tile,.unit,.zukan>*):nth-child(6n+2){--tape:rgba(255,180,90,.75);--r:-.8deg}
+:is(.tile,.unit,.zukan>*):nth-child(6n+3){--tape:rgba(160,140,255,.7);--r:.7deg}
+:is(.tile,.unit,.zukan>*):nth-child(6n+4){--tape:rgba(126,200,227,.75);--r:.5deg}
+:is(.tile,.unit,.zukan>*):nth-child(6n+5){--tape:rgba(120,210,170,.75);--r:-.6deg}
+:is(.tile,.unit,.zukan>*):nth-child(6n){--tape:rgba(255,214,60,.75);--r:.8deg}
+.unit,.zukan>*{--r:0deg!important}
+:is(.coming,.yet)::before{background:rgba(200,190,175,.8)}
+button.tile:active{transform:rotate(var(--r)) translate(2px,2px)}
+:is(button.unit,.zukan button):active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.tiles{gap:22px 18px}.units{gap:20px 14px}.zukan{gap:20px 14px}
+.hero{position:relative;border-radius:10px}
+.hero::before{left:40%;width:90px;height:22px;top:-12px;background:rgba(126,200,227,.75)}
+.stats div{padding:12px 14px;transform:rotate(-1.5deg);box-shadow:2px 4px 0 rgba(0,0,0,.12);border-radius:0}
+.stats div:nth-child(2){background:#ffd6de;transform:rotate(1deg)}
+.stats div:nth-child(3){background:#cdefe0;transform:rotate(-.5deg)}
+.stats div:nth-child(4){background:#dbe7fb;transform:rotate(1.2deg)}
+.card,.fcard,.fb,.bubble,dialog{border-radius:10px}
