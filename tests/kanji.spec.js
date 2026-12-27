@@ -3,7 +3,7 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {FakeSupabase} from './fake-supabase.js';
-import {KANJI, open, register, pick, openParent} from './helpers.js';
+import {KANJI, open, register, pick, switchTo, openParent, showSample, playQuiz} from './helpers.js';
 
 const EMAIL = 'parent@example.com', PW = 'secret123';
 const SEED = {correct: 10, chars: ['fude', 'usa'], days: {'2026-12-01': {c: 10, w: 2}}, passed: {圧: 1, 確: 1}, srs: {圧: {b: 2, ok: 2, ng: 0, due: '2026-12-08'}}, settings: {grades: [5]}};
@@ -187,6 +187,85 @@ test('ログインして対応づけるだけでは何も書かない。遊ぶ�
   expect(await kanjiStore(page)).toEqual(KANJI);
   expect(log.outside.every(u => new URL(u).hostname === 'ejtgwrslbhuqlywipenw.supabase.co')).toBe(true);
   expect(log.errors).toEqual([]);
+});
+
+// まなび道場のホームに出ている数 [べんきょうした日, こたえた問題, 正解, スタンプ]
+const totals = async page => {
+  await expect(page.locator('#stDays')).toBeVisible();
+  return Promise.all(['#stDays', '#stAnswered', '#stCorrect', '#stStamps'].map(async s => Number(await page.locator(s).textContent())));
+};
+const STAMP = 'きょうのスタンプをゲット！';
+
+test('漢字を先にやった日：ホームの数に漢字の分が足される。英語をやってもスタンプは増えない', async ({page}) => {
+  const {fake, a, b} = account();
+  fake.state(a).srs.確 = {b: 0, ok: 1, ng: 4, due: '2026-12-08'}; // まちがえた4問も「こたえた問題」に入る
+  const log = await start(page, fake);
+  expect(await totals(page)).toEqual([0, 0, 0, 0]); // ログインするまでは、漢字の分はない
+  await openSettings(page);
+  await login(page);
+  await link(page, {テストA: '架空の姉', テストB: '架空の妹'});
+  await page.locator('#pmDone').click();
+  await page.locator('#portalBtn').click();
+  expect(await totals(page)).toEqual([1, 14, 10, 1]); // これまでの漢字の分
+  await page.locator('button[data-subject=kanji]').click();
+  await page.locator('[data-go=okuri]').click();
+  await page.locator('.ch button').first().click();
+  await expect(page.locator('.toast', {hasText: STAMP})).toBeVisible();
+  await page.locator('#nx').click();
+  await answer(page, 2, {begin: false});
+  await flush(page);
+  await page.locator('#portalBtn').click();
+  const correct = fake.state(a).correct;
+  expect(await totals(page)).toEqual([2, 17, correct, 2]);
+  // 同じ日に、ほかの教科を最後までやる：問題は増え、日数とスタンプは増えない
+  await showSample(page);
+  const before = structuredClone(fake.db), n = fake.requests.length;
+  await playQuiz(page);
+  await expect(page.locator('.sheet')).toContainText('きょうのスタンプは もうもらったよ（ぜんぶで 2こ）');
+  await page.locator('#homeBtn').click();
+  expect(await totals(page)).toEqual([2, 22, correct + 5, 2]);
+  // 妹には、妹の分だけ
+  await switchTo(page, 'テストB');
+  expect(await totals(page)).toEqual([0, 3, 3, 0]);
+  // ホームでは漢字の保存場所と通信せず、漢字の記録も変わらない
+  expect(fake.requests).toHaveLength(n);
+  expect(fake.db).toEqual(before);
+  expect(fake.state(b).correct).toBe(3);
+  expect(await kanjiStore(page)).toEqual(KANJI);
+  expect(log.errors).toEqual([]);
+});
+
+test('英語などを先にやった日：漢字をやると問題は増えるが、スタンプは増えず「ゲット」も出ない', async ({page}) => {
+  const {fake, a} = account();
+  await setup(page, fake);
+  await page.locator('#portalBtn').click();
+  await showSample(page);
+  await playQuiz(page);
+  await expect(page.locator('.sheet')).toContainText('スタンプ +1（ぜんぶで 2こ）');
+  await page.locator('#homeBtn').click();
+  expect(await totals(page)).toEqual([2, 15, 15, 2]);
+  await page.locator('button[data-subject=kanji]').click();
+  await expect(page.locator('[data-go=okuri]')).toBeVisible(); // .hero はまなび道場のホームにもあるので、漢字のページだけにあるもので待つ
+  // 出たお知らせを全部ためておく（すぐ消えるため）
+  await page.evaluate(() => { window.toasts = []; new MutationObserver(ms => { for (const m of ms) for (const x of m.addedNodes) if (x.className === 'toast') window.toasts.push(x.textContent); }).observe(document.body, {childList: true}); });
+  await answer(page, 3);
+  await flush(page);
+  expect(await page.evaluate(() => window.toasts)).not.toContain(STAMP);
+  expect(Object.keys(fake.state(a).days)).toHaveLength(2); // 漢字の記録には、これまでどおり日付が入る
+  await page.locator('#portalBtn').click();
+  expect(await totals(page)).toEqual([2, 18, fake.state(a).correct + 5, 2]);
+});
+
+test('画面の写しからホームにもどったときも、漢字の分が最新になる。写しがこわれていても、ホームは開く', async ({page}) => {
+  const {fake, a} = account();
+  await setup(page, fake);
+  await page.locator('#portalBtn').click();
+  expect(await totals(page)).toEqual([1, 10, 10, 1]);
+  await page.evaluate(id => { const j = JSON.parse(localStorage.getItem('manabi-kanji-v1')); j.state[id].correct = 12; localStorage.setItem('manabi-kanji-v1', JSON.stringify(j)); window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true})); }, a);
+  await expect(page.locator('#stCorrect')).toHaveText('12');
+  await page.evaluate(() => localStorage.setItem('manabi-kanji-v1', '{こわれた'));
+  await page.reload();
+  expect(await totals(page)).toEqual([0, 0, 0, 0]);
 });
 
 test('ほかの端末（かんじ道場）で進んだ分を、古い内容で上書きしない', async ({page}) => {

@@ -1,7 +1,7 @@
 // 学習の進行（出題 → 回答の保存 → 正誤の表示 → つぎへ）と結果。どの教科も同じ画面を使う
 import {esc} from '../../core/util.js';
 import {current} from '../../core/profiles.js';
-import {startSession, endSession, saveAttempt, getSession, attemptsOf, tally, stamps} from '../../core/records.js';
+import {startSession, endSession, saveAttempt, getSession, attemptsOf, tally, allStamps} from '../../core/records.js';
 import {isGraded, pickUnit} from '../../core/mastery.js';
 import {stop} from '../../core/speech.js';
 import {loadSubject} from '../../subjects/index.js';
@@ -116,7 +116,7 @@ export async function resultScreen(el, sessionId, place) {
   const kid = current(), r = kid && await getSession(sessionId);
   if (!r || r.session.profileId !== kid.profileId) return go('#/', {replace: true}); // ほかの子の結果は見せない
   const {session: s, attempts} = r, t = tally(attempts), start = isWhole(place) ? place : s.unitId, back = backTo(s.subjectId, start);
-  const [subject, all] = await Promise.all([loadSubject(s.subjectId), stamps(kid.profileId)]);
+  const [subject, all] = await Promise.all([loadSubject(s.subjectId), allStamps(kid)]);
   const unit = await subject?.getUnit(s.unitId);
   const questions = unit ? await subject.getQuestions(unit).catch(e => { console.error(e); return []; }) : []; // 読めなくても点数は出す
   // 問題ごとに、採点は最初の答え、練習は最後の答えで分ける

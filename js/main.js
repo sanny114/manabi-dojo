@@ -2,7 +2,7 @@ import {loadProfiles} from './core/profiles.js';
 import {getMeta} from './core/db.js';
 import {useVoice} from './core/speech.js';
 import {VERSION} from './version.js';
-import {route, startRouter, go} from './app/router.js';
+import {route, startRouter, go, render} from './app/router.js';
 import {toast} from './app/ui.js';
 import {homeScreen} from './app/screens/home.js';
 import {whoScreen, switchKid} from './app/screens/profiles.js';
@@ -23,6 +23,8 @@ route('/parent', parentScreen);
 const view = document.querySelector('#view');
 document.querySelector('#homeBtn').onclick = () => go('#/');
 document.querySelector('#whoBtn').onclick = switchKid;
+// 漢字のページから画面の横スワイプなどでもどると、前のホームがそのまま出ることがあるので、数を作り直す
+window.addEventListener('pageshow', e => { if (e.persisted && ['', '#/'].includes(location.hash)) render(); });
 
 try {
   await loadProfiles();

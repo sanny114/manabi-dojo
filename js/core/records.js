@@ -2,6 +2,7 @@
 import {tx, wait} from './db.js';
 import {applyAttempt, isGraded} from './mastery.js';
 import {localDate} from './util.js';
+import {kanjiCounts} from './kanji-copy.js';
 
 export async function startSession({profileId, subjectId, unitId, modeId, contentVersion}) {
   const s = {sessionId: crypto.randomUUID(), profileId, subjectId, unitId, modeId, contentVersion, startedAt: new Date().toISOString(), endedAt: null, status: 'active'};
@@ -55,6 +56,13 @@ export function tally(attempts) {
 }
 export const summary = async profileId => tally(await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(profileId))));
 
+// ホームに出す、漢字も合わせた数（p：プロフィール）。同じ日に両方やっても、べんきょうした日は1日
+export async function totals(p) {
+  const all = await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(p.profileId)));
+  const t = tally(all), k = kanjiCounts(p.kanjiKidId);
+  return {answered: t.answered + k.answered, correct: t.correct + k.correct, days: new Set([...all.map(a => a.localDate), ...k.dates]).size};
+}
+
 // その教科の回答を、古い順に全部
 export async function attemptsOf(profileId, subjectId) {
   const all = await tx(['attempts'], 'readonly', t => wait(t.objectStore('attempts').index('profileId').getAll(profileId)));
@@ -74,4 +82,10 @@ export async function stamps(profileId) {
     if (!days.has(date)) days.set(date, {date, sessionId: s.sessionId});
   }
   return [...days.values()];
+}
+// 漢字も合わせたスタンプ（日付の順）。全部あわせて1日1こなので、漢字をやった日は漢字でもらったことにする（sessionId は null）
+export async function allStamps(p) {
+  const days = new Map((await stamps(p.profileId)).map(s => [s.date, s]));
+  for (const date of kanjiCounts(p.kanjiKidId).dates) days.set(date, {date, sessionId: null});
+  return [...days.values()].sort((a, b) => a.date < b.date ? -1 : 1);
 }

@@ -7,6 +7,7 @@ import {CH,NEEDTXT,charSVG,loadCharImages} from './characters.js';
 import {kids,kidInfo,curId,setCur,kid,stateOf,act} from './store.js';
 import * as sync from './sync.js';
 import {loadProfiles,profiles,current,setKanjiKids} from '../../js/core/profiles.js';
+import {stamps} from '../../js/core/records.js';
 
 const NS='http://www.w3.org/2000/svg';
 const $=s=>document.querySelector(s);
@@ -58,11 +59,16 @@ function checkUnlock(){
     modal(`${charSVG(c)}<h2>なかまがふえた！</h2><p style="font-size:24px;font-weight:900;margin:0">${c.name}</p><p>${c.say}</p><button class="btn" data-close>やったー！</button>`);return}}
 }
 /* ---------- activity ---------- */
+// スタンプは全部あわせて1日1こ。きょう、ほかの教科でもうもらっていたら出さない
+async function stampToast(t){
+  const had=await stamps(me.profileId).then(a=>a.some(s=>s.date===t),()=>false);
+  if(!had)toast('きょうのスタンプをゲット！');
+}
 function mark(good,k,mode){
   sync.logAnswer(curId(),mode,k,good);
   const t=today(),first=!kid().days[t];
   act({o:'mark',d:t,good:!!good});
-  if(first)toast('きょうのスタンプをゲット！');
+  if(first)stampToast(t);
   checkUnlock();
 }
 const srs=(k,good)=>act({o:'srs',d:today(),k,good:!!good});
