@@ -5,9 +5,10 @@ const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 export class FakeSupabase {
   constructor() {
     this.users = [];          // {id, email, password}
-    this.db = {kids: [], kid_state: [], activity_log: []};
+    this.db = {kids: [], kid_state: [], activity_log: [], study_log: []};
     this.down = false;        // true のあいだは通信できない（機内モード）
     this.dropActivityResponse = 0; // activity_log を保存したあと、返事を届けない回数
+    this.dropStudyResponse = 0;    // study_log を保存したあと、返事を届けない回数
     this.dropStateResponse = 0;    // kid_state を書きかえたあと、返事を届けない回数
     this.requests = [];
   }
@@ -89,6 +90,8 @@ export class FakeSupabase {
         if (inm) { const set = new Set(inm[1].split(',').map(s => s.replace(/^"|"$/g, ''))); rows = rows.filter(r => set.has(String(r[k]))); }
         const eq = v.match(/^eq\.(.*)$/);
         if (eq) rows = rows.filter(r => String(r[k]) === eq[1]);
+        const gt = v.match(/^gt\.(\d+)$/);
+        if (gt) rows = rows.filter(r => Number(r[k]) > Number(gt[1]));
       }
       const off = Number(url.searchParams.get('offset') || 0), lim = url.searchParams.get('limit');
       rows = rows.slice(off, lim === null ? undefined : off + Number(lim));
@@ -97,20 +100,22 @@ export class FakeSupabase {
     }
     if (req.method() === 'POST') {
       const prefer = req.headers()['prefer'] || '';
-      const key = url.searchParams.get('on_conflict') || 'id';
+      const keys = (url.searchParams.get('on_conflict') || 'id').split(','), same = (r, row) => keys.every(k => r[k] === row[k]);
+      if (table === 'study_log' && !prefer.includes('ignore-duplicates')) return deny(); // 書きかえはできない表
       const list = [].concat(body() || []);
       const ownsKid = id => this.db.kids.some(k => k.id === id && k.owner === u.id);
       for (const row of list) {
         if (table !== 'kids' && !ownsKid(row.kid_id)) return deny();
-        const old = this.db[table].find(r => r[key] === row[key]);
+        const old = this.db[table].find(r => same(r, row));
         if (old && old.owner !== u.id) return deny();
       }
       for (const row of list) {
-        const old = this.db[table].find(r => r[key] === row[key]);
+        const old = this.db[table].find(r => same(r, row));
         if (old) { if (!prefer.includes('ignore-duplicates')) Object.assign(old, row); }
-        else this.db[table].push({...row, owner: u.id, ...(table === 'activity_log' ? {id: this.db[table].length + 1} : {})});
+        else this.db[table].push({...row, owner: u.id, ...(table === 'activity_log' ? {id: this.db[table].length + 1} : table === 'study_log' ? {seq: this.db[table].length + 1} : {})});
       }
       if (table === 'activity_log' && this.dropActivityResponse > 0) { this.dropActivityResponse--; return route.abort('connectionreset'); }
+      if (table === 'study_log' && this.dropStudyResponse > 0) { this.dropStudyResponse--; return route.abort('connectionreset'); }
       return route.fulfill({status: 201, body: ''});
     }
     if (req.method() === 'PATCH') {

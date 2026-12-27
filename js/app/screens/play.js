@@ -4,6 +4,7 @@ import {current} from '../../core/profiles.js';
 import {startSession, endSession, saveAttempt, getSession, attemptsOf, tally, allStamps} from '../../core/records.js';
 import {isGraded, pickUnit} from '../../core/mastery.js';
 import {stop} from '../../core/speech.js';
+import {syncNow} from '../../core/cloud.js';
 import {loadSubject} from '../../subjects/index.js';
 import {listen} from '../../subjects/listen.js';
 import {isWhole} from '../../subjects/catalog.js';
@@ -99,6 +100,7 @@ export async function playScreen(el, subjectId, place, modeId) {
       fb.className = 'fb ng'; fb.innerHTML = `<b>${esc(saveError(e))}</b>`; fb.append(button('もう一度 保存する', next));
       return;
     }
+    syncNow();
     if (alive) go(`#/result/${session.sessionId}${from.parts ? `/${place}` : ''}`, {replace: true, force: true});
   };
   setTimeout(() => { // 画面が出てから始める
@@ -107,7 +109,7 @@ export async function playScreen(el, subjectId, place, modeId) {
   });
   el.querySelector('#quit').onclick = () => go(back.hash);
   show();
-  return () => { alive = false; clean?.(); endSession(session.sessionId, 'quit').catch(console.error); };
+  return () => { alive = false; clean?.(); endSession(session.sessionId, 'quit').then(syncNow).catch(console.error); };
 }
 
 // 結果は保存した記録から作るので、読み込み直しても数は増えない

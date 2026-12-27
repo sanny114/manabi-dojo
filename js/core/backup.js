@@ -36,6 +36,15 @@ const SHAPE = {
     result: oneOf('correct', 'incorrect', 'practiced', 'skipped'), first: bool, hintUsed: bool, occurredAt: time, localDate: date, contentVersion: id,
   },
 };
+// 1件を確かめて、決まった項目だけにして返す。おかしければエラー
+export function cleanRow(name, row) {
+  const clean = {};
+  for (const [k, ok] of Object.entries(SHAPE[name])) {
+    if (!row || !ok(row[k])) throw new Error(`ファイルがこわれています（${name}・${k}）`);
+    clean[k] = row[k];
+  }
+  return clean;
+}
 const KEY = {profiles: 'profileId', sessions: 'sessionId', attempts: 'attemptId'};
 
 export function parseBackup(text) {
@@ -45,15 +54,11 @@ export function parseBackup(text) {
   if (!Number.isInteger(j.schemaVersion) || j.schemaVersion < 1) throw new Error('ファイルがこわれています');
   if (j.schemaVersion > SCHEMA) throw new Error('新しい版で書き出したファイルです。先にアプリを最新にしてください');
   const out = {exportedAt: time(j.exportedAt) ? j.exportedAt : null};
-  for (const [name, shape] of Object.entries(SHAPE)) {
+  for (const name of Object.keys(SHAPE)) {
     if (!Array.isArray(j[name])) throw new Error('ファイルがこわれています');
     const seen = new Set();
     out[name] = j[name].map(row => {
-      const clean = {};
-      for (const [k, ok] of Object.entries(shape)) {
-        if (!row || !ok(row[k])) throw new Error(`ファイルがこわれています（${name}・${k}）`);
-        clean[k] = row[k];
-      }
+      const clean = cleanRow(name, row);
       if (seen.has(clean[KEY[name]])) throw new Error('ファイルがこわれています（同じ記録が2つあります）');
       seen.add(clean[KEY[name]]);
       return clean;

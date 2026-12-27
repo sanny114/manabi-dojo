@@ -65,8 +65,10 @@ export async function setKanjiKids(map) {
 }
 // 子どもと、その子の記録をすべて消す
 export async function removeProfile(id) {
-  await tx(['profiles', 'sessions', 'attempts', 'mastery'], 'readwrite', async t => {
+  await tx(['profiles', 'sessions', 'attempts', 'mastery', 'meta'], 'readwrite', async t => {
     await wait(t.objectStore('profiles').delete(id));
+    const meta = t.objectStore('meta'), cloud = await wait(meta.get('cloud')); // 端末どうしでそろえる設定も消す（残すと、同じ子を読み込み直したときに、受け取りもれが出る）
+    if (cloud?.value[id]) { delete cloud.value[id]; await wait(meta.put(cloud)); }
     for (const s of ['sessions', 'attempts', 'mastery']) {
       const st = t.objectStore(s);
       for (const key of await wait(st.index('profileId').getAllKeys(id))) await wait(st.delete(key));

@@ -9,6 +9,8 @@ import {go, render} from '../router.js';
 import {dialog, toast, busy, saveError} from '../ui.js';
 import {gradeOptions, kidForm, wireKidForm, drawWho} from './profiles.js';
 import {openExport, openImport, isStandalone} from './backup-ui.js';
+import {drawShare} from './share-ui.js';
+import {cloudLinks, isOn} from '../../core/cloud.js';
 
 const HOLD = 2000;
 let unlocked = false;
@@ -38,13 +40,14 @@ export async function parentScreen(el) {
       <p class="note">べんきょうした日 ${sums[i].days}日・こたえた問題 ${sums[i].answered}問（正解 ${sums[i].correct}）・練習 ${sums[i].practiced}回</p><p class="msg ng" role="alert"></p></form>`).join('')}
     <h3>子どもを追加</h3><div id="add">${kidForm('追加')}</div></section>
   <section class="card"><h3>記録の書き出し・読み込み</h3>
-    <p>英語などの記録は、この端末の中だけにあります。端末の故障やアイコンの削除にそなえて、ときどき書き出してください（漢字の記録は保護者のアカウントにあり、このファイルには入りません）。</p>
+    <p>英語などの記録は、この端末の中にあります。端末の故障やアイコンの削除にそなえて、ときどき書き出してください（漢字の記録は保護者のアカウントにあり、このファイルには入りません）。</p>
     <p>最後に書き出した日：<b id="lastExport">${last ? esc(new Date(last).toLocaleString('ja-JP')) : 'まだありません'}</b></p>
     <div class="row"><button class="btn" id="exp">書き出す</button><button class="btn s" id="imp">読み込む</button></div></section>
   <section class="card"><h3>漢字</h3>
     <p>漢字は、かんじ道場と同じ記録（保護者のアカウント）を使います。ログインと、子どもの対応づけは「漢字の設定」で行います。</p>
     <label class="check"><input type="checkbox" id="showKanji" ${showKanji !== false ? 'checked' : ''}> 漢字を、まなび道場で使う（この端末だけ。外すと、かんじ道場のアイコンで遊ぶ形にもどります）</label>
     <div class="row"><button class="btn s" id="kanjiSet">漢字の設定をひらく</button></div></section>
+  <section class="card"><h3>端末どうしで記録をそろえる</h3><div id="share"></div></section>
   <section class="card" id="voice"><h3>お手本の音声をためす</h3><div></div></section>
   <section class="card"><h3>アプリ</h3>
     <ul class="plain"><li>版：<b id="ver">${VERSION}</b></li><li>開き方：<b id="mode">${isStandalone() ? 'ホーム画面のアイコン' : 'ブラウザ'}</b></li><li>記録の保護：<b>${persisted ? '有効（自動では消されません）' : '確認できません（書き出しをおすすめします）'}</b></li></ul>
@@ -63,7 +66,8 @@ export async function parentScreen(el) {
     });
     f.querySelector('[data-del]').onclick = async () => {
       const k = kids.find(x => x.profileId === f.dataset.id);
-      if (await dialog(`<h2>「${esc(k.displayName)}」を消しますか？</h2><p>この子の学習記録も、すべて消えます。書き出したファイルがなければ、もとにもどせません。</p><button class="btn y" data-close="yes">消す</button><button class="btn s" data-close="">やめる</button>`) !== 'yes') return;
+      const shared = isOn(k, await cloudLinks());
+      if (await dialog(`<h2>「${esc(k.displayName)}」を消しますか？</h2><p>この子の学習記録も、${shared ? 'この端末から' : ''}すべて消えます。${shared ? '保護者のアカウントに送った分と、ほかの端末の記録は消えません。' : '書き出したファイルがなければ、もとにもどせません。'}</p><button class="btn y" data-close="yes">消す</button><button class="btn s" data-close="">やめる</button>`) !== 'yes') return;
       try { await removeProfile(k.profileId); } catch (e) { f.querySelector('.msg').textContent = saveError(e); return; }
       drawWho(); toast('消しました'); current() ? render() : go('#/');
     };
@@ -74,6 +78,7 @@ export async function parentScreen(el) {
   el.querySelector('#showKanji').onchange = async e => { try { await setMeta('showKanji', e.target.checked); } catch (err) { toast(saveError(err)); } };
   el.querySelector('#kanjiSet').onclick = () => { try { sessionStorage.setItem('manabi-kanji-parent', '1'); } catch (e) {} location.href = 'kanji/#parent'; };
   el.querySelector('#update').onclick = e => busy(e.target, updateApp);
+  drawShare(el.querySelector('#share')).catch(console.error);
   drawVoice(el.querySelector('#voice > div'));
   return () => { if (!location.hash.startsWith('#/parent')) unlocked = false; };
 }

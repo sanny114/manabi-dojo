@@ -1,6 +1,7 @@
-import {loadProfiles} from './core/profiles.js';
+import {loadProfiles, current} from './core/profiles.js';
 import {getMeta} from './core/db.js';
 import {useVoice} from './core/speech.js';
+import {syncAuto, onSync} from './core/cloud.js';
 import {VERSION} from './version.js';
 import {route, startRouter, go, render} from './app/router.js';
 import {toast} from './app/ui.js';
@@ -24,12 +25,18 @@ const view = document.querySelector('#view');
 document.querySelector('#homeBtn').onclick = () => go('#/');
 document.querySelector('#whoBtn').onclick = switchKid;
 // 漢字のページから画面の横スワイプなどでもどると、前のホームがそのまま出ることがあるので、数を作り直す
-window.addEventListener('pageshow', e => { if (e.persisted && ['', '#/'].includes(location.hash)) render(); });
+const atHome = () => ['', '#/'].includes(location.hash);
+window.addEventListener('pageshow', e => { if (e.persisted && atHome()) render(); });
+// 端末どうしで記録をそろえる（始めた子だけ）。ほかの端末の分が入ったら、ホームの数を作り直す
+onSync((state, added) => { if (added && atHome() && current() && !document.querySelector('dialog')) render(); });
+window.addEventListener('online', syncAuto);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncAuto(); });
 
 try {
   await loadProfiles();
   useVoice(await getMeta('voiceURI'));
   await startRouter(view);
+  syncAuto();
   const done = sessionStorage.getItem('manabi-dojo-updated');
   if (done) { sessionStorage.removeItem('manabi-dojo-updated'); toast(done === VERSION ? `最新の版（${VERSION}）です` : '最新にできませんでした。少し待ってからもう一度ためしてください'); }
 } catch (e) {
