@@ -51,6 +51,16 @@ input:not([type=checkbox]),select{display:block;width:100%;min-height:48px;paddi
 .check{display:flex;align-items:center;gap:10px;margin-top:16px;min-height:44px}.check input{width:24px;height:24px;flex:none}
 
 .hero{border-left:12px solid var(--kc)}
+/* 仲間（キャラクター） */
+.mas{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:16px}
+.mas button{display:grid;justify-items:center;background:none;border:0;padding:0;color:inherit;font:inherit;line-height:1.3;cursor:pointer}.mas button small{color:var(--sub)}
+.mas .chimg{width:130px;height:130px}.mas .bubble,.mas h2,.mas p{margin:0}.mas p{margin-top:4px}
+.chimg{display:block;object-fit:contain;aspect-ratio:1;-webkit-user-drag:none}.chimg.lock{filter:brightness(0) invert(.8);opacity:.75}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.chr{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px;text-align:center}.chr .chimg{width:100%;max-width:120px;margin:0 auto}
+.chr b,.chr small{display:block;line-height:1.35}.chr small{color:var(--sub);font-size:14px}
+.pb{height:10px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;margin-top:6px}.pb i{display:block;height:100%;background:var(--sun)}
+.joined{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.joined .chimg{width:110px;flex:none}.joined span{display:inline-block}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
 .stats div{background:#fff3a8;border-radius:4px;padding:8px 12px;box-shadow:2px 3px 0 rgba(0,0,0,.12)}
 .stats dt{font-size:14px;color:var(--sub);line-height:1.3}.stats dd{margin:0;font-family:var(--hand);font-size:32px;line-height:1.2}
@@ -147,6 +157,8 @@ dialog>.btn{margin:6px}
  .themes{flex-wrap:nowrap;overflow-x:auto;padding:0 4px 6px 0}.themes .btn{flex:none}
  .zukan{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.zukan>*{min-height:150px}dialog{padding:16px}dialog .pic{max-height:130px}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mas{gap:12px}.mas .chimg{width:92px;height:92px}.mas button{font-size:15px}.mas button small{font-size:13px}.mas .bubble{padding:8px 12px}.mas h2{font-size:20px}.mas p{font-size:15px;line-height:1.5}
+ .chars{grid-template-columns:repeat(2,minmax(0,1fr))}
  .q{padding:16px 12px}.slot,.tray button{min-width:44px;min-height:50px;font-size:25px}.slots,.tray{gap:6px}
  .seg button{padding:4px 10px}
  .phead{font-size:16px;gap:8px}#quit{font-size:17px;padding:6px 12px}

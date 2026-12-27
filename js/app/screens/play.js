@@ -9,6 +9,8 @@ import {loadSubject} from '../../subjects/index.js';
 import {listen} from '../../subjects/listen.js';
 import {isWhole} from '../../subjects/catalog.js';
 import {rangeUnit, lapOf, startLap} from '../../subjects/range.js';
+import {nakama} from '../../core/nakama.js';
+import {face} from './nakama.js';
 import {go, render, setGuard} from '../router.js';
 import {dialog, toast, saveError} from '../ui.js';
 import {notFound} from './subject.js';
@@ -133,6 +135,7 @@ export async function resultScreen(el, sessionId, place) {
   if (!r || r.session.profileId !== kid.profileId) return go('#/', {replace: true}); // ほかの子の結果は見せない
   const {session: s, attempts} = r, t = tally(attempts), start = isWhole(place) ? place : s.unitId, back = backTo(s.subjectId, start);
   const [subject, all] = await Promise.all([loadSubject(s.subjectId), allStamps(kid)]);
+  const {friends, order} = await nakama(kid, sessionId), joined = friends.filter(c => order.some(x => x.id === c.id && x.by === sessionId)); // この学習でふえた仲間
   const unit = await subject?.getUnit(s.unitId);
   const questions = unit ? await subject.getQuestions(unit).catch(e => { console.error(e); return []; }) : []; // 読めなくても点数は出す
   // 問題ごとに、採点は最初の答え、練習は最後の答えで分ける
@@ -147,7 +150,7 @@ export async function resultScreen(el, sessionId, place) {
   el.innerHTML = `<section class="card center"><h2>おつかれさま！</h2>${unit ? `<p class="note">${unit.parts ? '' : `${esc(unit.title)}・`}${esc(subject.modes[s.modeId]?.title)}</p>` : ''}
     ${t.answered ? `<p class="score"><b>${t.correct}</b> / ${t.answered}</p><p>はじめの答えで 正解した数だよ</p>${t.hinted ? `<p>ヒントを使った問題 ${t.hinted}</p>` : ''}` : ''}
     ${t.practiced ? `<p class="score"><b>${t.practiced}</b></p><p>${practiced}数</p>` : ''}
-    ${s.status === 'done' ? sheet(all, s.sessionId) : ''}
+    ${s.status === 'done' ? sheet(all, s.sessionId) : ''}${joined.map(c => `<div class="joined">${face(c)}<p><b>なかまが ふえたよ！ <span>${c.name}</span></b><br>「${c.say}」</p></div>`).join('')}
     ${list('できた', good)}${list('もう一度 やってみよう', again)}${list(practiced, seen)}${list(skipped, more)}
     <div class="row"><button class="btn" data-go="#/play/${s.subjectId}/${start}/${s.modeId}">${start === 'range' && !subject?.modes[s.modeId]?.all ? 'つづきを やる' : 'もう一度'}</button><button class="btn s" data-go="${back.hash}">${back.name}へ</button><button class="btn s" data-go="#/">ホーム</button></div></section>`;
   el.querySelector('.row').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });

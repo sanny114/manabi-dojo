@@ -1,0 +1,20 @@
+// なかまの一覧。まだの子は影だけ見せて、あとどれくらいかを出す
+import {current} from '../../core/profiles.js';
+import {nakama} from '../../core/nakama.js';
+import {CH, charImg} from '../../../kanji/js/characters.js';
+import {go} from '../router.js';
+
+const NEED = {days: n => `スタンプ ${n}こ`, correct: n => `正解 ${n}問`, passed: n => `漢字で 書けた字 ${n}字`, all: () => '漢字で えらんだ学年の字を ぜんぶ書く'};
+export const face = (c, lock) => `<img class="chimg${lock ? ' lock' : ''}" src="${charImg(c.id)}" alt="${lock ? 'まだひみつ' : c.name}" draggable="false">`;
+
+export async function nakamaScreen(el) {
+  const p = current();
+  if (!p) return go('#/', {replace: true});
+  const {stats, friends} = await nakama(p);
+  el.innerHTML = `<nav><button class="btn s" id="back">← ホーム</button></nav><h2>なかま ${friends.length} / ${CH.length}</h2><p>どの教科でも、スタンプや正解が ふえると、なかまが ふえるよ。</p>
+    <div class="chars">${CH.map(c => {
+      const has = friends.includes(c), [kind, max] = c.need || [], bar = !has && kind !== 'all', v = bar && Math.min(stats[kind], max);
+      return `<div class="chr" data-c="${c.id}">${face(c, !has)}<b>${has ? c.name : '？？？'}</b><small>${kind ? NEED[kind](max) : 'さいしょのなかま'}</small>${bar ? `<div class="pb"><i style="width:${v / max * 100}%"></i></div><small>${v} / ${max}</small>` : ''}</div>`;
+    }).join('')}</div>`;
+  el.querySelector('#back').onclick = () => go('#/');
+}

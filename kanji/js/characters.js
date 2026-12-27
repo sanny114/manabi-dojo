@@ -15,7 +15,7 @@ export const CH=[
 export const NEEDTXT={days:'スタンプ',correct:'正解',passed:'書けた字',all:'えらんだ学年の字をぜんぶ書く'};
 // assets/characters/{id}.png を置くと、その画像に差し替わる（ない子は下のSVGで描く）。
 // まだ仲間になっていない子は、画像をCSSでシルエットにする（.chimg.lock）
-const charImg=id=>`assets/characters/${id}.png`;
+export const charImg=id=>new URL(`../assets/characters/${id}.png`,import.meta.url).href; // まなび道場のホームからも使うので、このファイルからの場所で書く
 const HAS=new Set();
 export function loadCharImages(timeout=2000){
   const probe=c=>new Promise(res=>{const i=new Image();i.onload=()=>{HAS.add(c.id);res()};i.onerror=()=>res();i.src=charImg(c.id)});

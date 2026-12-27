@@ -1,6 +1,6 @@
 // かんじ道場の画面と操作を、まなび道場の中の「漢字のページ」として使う。
 // 練習の画面（かきとり・クイズ・いちらん・なかま）は、かんじ道場のものをそのまま使っている。
-// ちがうところ：だれがやるかは まなび道場で選んだ子で決まる／記録は「やったこと」として store.js に渡す／子どもの追加・名前の変更はしない
+// ちがうところ：だれがやるかは まなび道場で選んだ子で決まる／なかまとスタンプは、まなび道場の全教科の合計で数える／記録は「やったこと」として store.js に渡す／子どもの追加・名前の変更はしない
 import {K,GL,GR,QD,RADN,GRADES,QUIZ_GRADES,loadGrades,gradeLabel} from './data.js';
 import {expected,judge} from './judge.js';
 import {CH,NEEDTXT,charSVG,loadCharImages} from './characters.js';
@@ -8,6 +8,7 @@ import {kids,kidInfo,curId,setCur,kid,stateOf,act} from './store.js';
 import * as sync from './sync.js';
 import {loadProfiles,profiles,current,setKanjiKids} from '../../js/core/profiles.js';
 import {stamps} from '../../js/core/records.js';
+import {otherCounts,friendStats,isFriend,noteFriends,newest} from '../../js/core/nakama.js';
 import {shareToSave} from '../../js/core/util.js';
 
 const NS='http://www.w3.org/2000/svg';
@@ -54,9 +55,21 @@ const sOk=()=>tone([660,880]),sNg=()=>tone([220,180],.15,'triangle'),sFan=()=>to
 // all: 選んでいる学年の字をぜんぶ書けたら1（きらりん）
 const statOf=k=>({days:Object.keys(k.days).length,correct:k.correct,passed:Object.keys(k.passed).length,all:KL.length&&KL.every(c=>k.passed[c])?1:0});
 const unlocked=(c,st)=>!c.need||st[c.need[0]]>=c.need[1];
+// 全教科の合計（なかまとスタンプ）。other：漢字以外の分 / order：なかまになった順。ホームとなかまの画面を出すときに読み直す
+let other={correct:0,dates:[]},order=[];
+const totalOf=k=>friendStats({correct:k.correct,dates:Object.keys(k.days),passed:Object.keys(k.passed).length,chars:k.chars},other);
+const friends=()=>{const s=totalOf(kid());return CH.filter(c=>isFriend(c,s))};
+async function useOthers(){
+  try{[other,order]=await Promise.all([otherCounts(me),noteFriends(me.profileId,['fude',...kid().chars])])}catch(e){console.error(e)} // 読めなくても、漢字はできる
+}
 function checkUnlock(){
   const k=kid(),st=statOf(k);
-  for(const c of CH){if(!k.chars.includes(c.id)&&unlocked(c,st)){act({o:'char',id:c.id});sFan();
+  for(const c of CH){
+    const had=k.chars.includes(c.id);
+    if(!had&&unlocked(c,st))act({o:'char',id:c.id}); // 漢字の記録に書くのは、漢字だけで条件をみたした仲間（かんじ道場と同じ）
+    if(order.some(x=>x.id===c.id)||!isFriend(c,totalOf(k)))continue;
+    order.push({id:c.id});noteFriends(me.profileId,had?[c.id]:[],[c.id]).catch(e=>console.error(e));
+    if(!had){sFan();
     modal(`${charSVG(c)}<h2>なかまがふえた！</h2><p style="font-size:24px;font-weight:900;margin:0">${c.name}</p><p>${c.say}</p><button class="btn" data-close>やったー！</button>`);return}}
 }
 /* ---------- activity ---------- */
@@ -330,7 +343,7 @@ async function go(v,arg){
   }
   renderGrade();
   if(grades().some(g=>!GL[g]))V.innerHTML='<p>よみこみ中…</p>';
-  try{await useGrades()}
+  try{await Promise.all([useGrades(),v==='home'||v==='zukan'?useOthers():0])}
   catch(e){if(seq!==goSeq)return;V.innerHTML='<div class="setup"><h2>漢字のデータを読みこめませんでした</h2><p>インターネットにつながっているか確かめてね。</p><button class="btn" id="retry">もう一度</button></div>';$('#retry').onclick=()=>go(v,arg);return}
   if(seq!==goSeq)return; // 読みこみ中に別の画面へ移った
   window.scrollTo(0,0);
@@ -339,9 +352,9 @@ async function go(v,arg){
 
 /* ---------- home ---------- */
 function home(){
-  const k=kid(),st=statOf(k),due=dueList().length;
-  const last=CH.filter(c=>k.chars.includes(c.id)).pop()||CH[0];
-  const tdone=!!k.days[today()];
+  const k=kid(),st=statOf(k),due=dueList().length,all=friends(),days=totalOf(k).days;
+  const last=newest(order,all);
+  const tdone=!!k.days[today()]||other.dates.includes(today());
   const name=esc(kidInfo(curId()).name);
   const noQ=!QL.length,NOQ='4年か5年をえらぶとあそべるよ'; // 4択クイズは4年・5年だけ
   const T=[
@@ -352,9 +365,9 @@ function home(){
    ['okuri','送','送りがな','「確かめる」？「確める」？','#1d7a5c',false,noQ],
    ['douon','同','使い分け','同じ読みの言葉を正しく使おう','#b02f6e',false,noQ],
    ['list','字','漢字いちらん',`${KL.length}字の書き順と読みを見る`,'#4f4a44'],
-   ['zukan','星','なかま・スタンプ',`なかま ${k.chars.length}/${CH.length}・スタンプ ${st.days}こ`,'#8a6a00']];
+   ['zukan','星','なかま・スタンプ',`なかま ${all.length}/${CH.length}・スタンプ ${days}こ`,'#8a6a00']];
   V.innerHTML=`<section class="hero"><div class="mas">${charSVG(last)}<div class="bubble">${name}ちゃん、${tdone?'きょうもよくがんばってるね！':'きょうのスタンプをもらおう！'}<br><small style="color:var(--sub)">${last.name}</small></div></div>
-  <div class="stats"><div class="stat"><b>${KL.filter(c=>k.passed[c]).length}<small>/${KL.length}</small></b><small>書けた字</small></div><div class="stat"><b>${st.correct}</b><small>正解した数</small></div><div class="stat"><b>${st.days}</b><small>スタンプ</small></div></div></section>
+  <div class="stats"><div class="stat"><b>${KL.filter(c=>k.passed[c]).length}<small>/${KL.length}</small></b><small>書けた字</small></div><div class="stat"><b>${st.correct}</b><small>正解した数</small></div><div class="stat"><b>${days}</b><small>スタンプ</small></div></div></section>
   <section class="tiles">${T.map(t=>`<button class="tile${t[5]?' big':''}${t[6]?' off':''}" data-go="${t[0]}" style="--tc:${t[4]}" ${t[6]?'aria-disabled="true"':''}><span class="ic kj">${t[1]}</span><b>${t[2]}</b><small>${t[6]?NOQ:t[3]}</small></button>`).join('')}</section>`;
   V.querySelector('.tiles').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
     if(b.classList.contains('off')){toast(NOQ);return}
@@ -582,12 +595,12 @@ function detail(k){
 
 /* ---------- zukan ---------- */
 function zukan(){
-  const k=kid(),st=statOf(k);
+  const k=kid(),st=totalOf(k),mine=friends();
   const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
   const cells=[...'日月火水木金土'].map(d=>`<div class="hd">${d}</div>`).join('')+Array(first).fill('<div class="hd"></div>').join('')+
-    Array.from({length:dim},(_,i)=>{const ds=fmt(new Date(y,m,i+1));return `<div class="${k.days[ds]?'st':''} ${ds===today()?'td':''}"><span>${i+1}</span></div>`}).join('');
-  V.innerHTML=`<h2>なかま ${k.chars.length} / ${CH.length}</h2>
-  <div class="chars">${CH.map(c=>{const has=k.chars.includes(c.id);const need=c.need,all=need&&need[0]==='all';
+    Array.from({length:dim},(_,i)=>{const ds=fmt(new Date(y,m,i+1));return `<div class="${k.days[ds]||other.dates.includes(ds)?'st':''} ${ds===today()?'td':''}"><span>${i+1}</span></div>`}).join('');
+  V.innerHTML=`<h2>なかま ${mine.length} / ${CH.length}</h2>
+  <div class="chars">${CH.map(c=>{const has=mine.includes(c);const need=c.need,all=need&&need[0]==='all';
     const v=!need?1:all?KL.filter(x=>k.passed[x]).length:Math.min(st[need[0]],need[1]),max=!need?1:all?KL.length:need[1];
     return `<div class="chr">${charSVG(c,!has)}<b>${has?c.name:'？？？'}</b><small>${!need?'さいしょのなかま':all?NEEDTXT.all:`${NEEDTXT[need[0]]} ${need[1]}${need[0]==='days'?'こ':need[0]==='passed'?'字':'問'}`}</small>${need&&!has?`<div class="pb"><i style="width:${v/max*100}%"></i></div><small>${v} / ${max}</small>`:''}</div>`}).join('')}</div>
   <h3>${m+1}月のスタンプ（ぜんぶで ${st.days}こ）</h3><div class="cal">${cells}</div>`;

@@ -6,8 +6,9 @@ import {VERSION} from './version.js';
 import {route, startRouter, go, render} from './app/router.js';
 import {toast} from './app/ui.js';
 import {homeScreen} from './app/screens/home.js';
-import {whoScreen, switchKid} from './app/screens/profiles.js';
+import {whoScreen, switchKid, drawWho} from './app/screens/profiles.js';
 import {subjectScreen, rangeScreen, unitsScreen, unitScreen} from './app/screens/subject.js';
+import {nakamaScreen} from './app/screens/nakama.js';
 import {playScreen, resultScreen} from './app/screens/play.js';
 import {parentScreen} from './app/screens/parent.js';
 
@@ -20,6 +21,7 @@ route('/u/:subject/:unit', unitScreen);
 route('/play/:subject/:unit/:mode', playScreen);
 route('/result/:session', resultScreen);
 route('/result/:session/:place', resultScreen);
+route('/nakama', nakamaScreen);
 route('/parent', parentScreen);
 
 const view = document.querySelector('#view');
@@ -35,6 +37,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 try {
   await loadProfiles();
+  drawWho(); // ホーム以外の画面を読み込み直したときも、「きりかえ」を出す
   useVoice(await getMeta('voiceURI'));
   await startRouter(view);
   syncAuto();

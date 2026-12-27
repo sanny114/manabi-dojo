@@ -3,7 +3,7 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {FakeSupabase} from './fake-supabase.js';
-import {KANJI, open, register, pick, switchTo, openParent, showSample, playQuiz} from './helpers.js';
+import {KANJI, open, register, pick, switchTo, openParent, showSample, playQuiz, addCorrect} from './helpers.js';
 
 const EMAIL = 'parent@example.com', PW = 'secret123';
 const SEED = {correct: 10, chars: ['fude', 'usa'], days: {'2026-12-01': {c: 10, w: 2}}, passed: {圧: 1, 確: 1}, srs: {圧: {b: 2, ok: 2, ng: 0, due: '2026-12-08'}}, settings: {grades: [5]}};
@@ -254,6 +254,35 @@ test('英語などを先にやった日：漢字をやると問題は増える�
   expect(Object.keys(fake.state(a).days)).toHaveLength(2); // 漢字の記録には、これまでどおり日付が入る
   await page.locator('#portalBtn').click();
   expect(await totals(page)).toEqual([2, 18, fake.state(a).correct + 5, 2]);
+});
+
+test('仲間は全教科の合計で増え、ホームと漢字のページに同じ仲間が出る。漢字の記録には、英語で増えた仲間を書かない', async ({page}) => {
+  const {fake, a, b} = account();
+  await setup(page, fake);
+  const mas = page.locator('#nakamaBtn');
+  await page.locator('#portalBtn').click();
+  await expect(mas).toContainText('すずぴょん'); await expect(mas).toContainText('なかま 2 / 10'); // 漢字の仲間が、そのままホームにもいる
+  await expect(page.locator('.bubble')).not.toContainText('ふえた'); // 前からいた仲間は、知らせない
+  await addCorrect(page, 20); // 漢字の10問と合わせて30問
+  await page.reload();
+  await expect(mas).toContainText('もじにゃん'); await expect(mas).toContainText('なかま 3 / 10');
+  await page.locator('button[data-subject=kanji]').click();
+  await expect(page.locator('[data-go=zukan]')).toContainText('なかま 3/10'); await expect(page.locator('.mas')).toContainText('もじにゃん');
+  await page.locator('[data-go=zukan]').click(); await expect(page.locator('h2')).toHaveText('なかま 3 / 10'); await expect(page.locator('.chr', {hasText: 'もじにゃん'})).toBeVisible();
+  await page.locator('#homeBtn').click(); await answer(page, 2); await expect(page.locator('.modal')).toHaveCount(0); await flush(page);
+  expect(fake.state(a).chars).toEqual(SEED.chars);
+  // 妹：前の日に英語でスタンプを1こ。きょう漢字をやると2こ目で、漢字のページで仲間がふえる
+  await page.locator('#portalBtn').click(); await switchTo(page, 'テストB'); await expect(mas).toContainText('なかま 1 / 10');
+  await page.evaluate(async () => {
+    const {tx, wait} = await import('/js/core/db.js'), {current} = await import('/js/core/profiles.js'), at = new Date(Date.now() - 864e5).toISOString();
+    await tx(['sessions'], 'readwrite', t => wait(t.objectStore('sessions').add({sessionId: crypto.randomUUID(), profileId: current().profileId, subjectId: 'english', unitId: 'all', modeId: 'spelling', contentVersion: 'mix', startedAt: at, endedAt: at, status: 'done'})));
+  });
+  await page.locator('button[data-subject=kanji]').click(); await expect(page.locator('.mas')).toContainText('ふでまる');
+  await page.locator('[data-go=okuri]').click(); await page.locator('.ch button').first().click();
+  await expect(page.locator('.modal')).toContainText('すずぴょん'); await page.locator('.modal [data-close]').click(); await flush(page);
+  expect(fake.state(b).chars).toEqual(['fude']); expect(Object.keys(fake.state(b).days)).toHaveLength(1);
+  await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('すずぴょん');
+  await page.locator('#portalBtn').click(); await expect(mas).toContainText('すずぴょん'); await expect(mas).toContainText('なかま 2 / 10');
 });
 
 test('画面の写しからホームにもどったときも、漢字の分が最新になる。写しがこわれていても、ホームは開く', async ({page}) => {

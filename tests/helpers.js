@@ -69,6 +69,13 @@ export async function setRange(page, ids) {
   await page.locator('#rangeOk').click(); await expect(page.locator('#range')).toBeVisible();
 }
 export const openUnit = (page, id) => setRange(page, [id]);
+// 英語で n 問 正解したことにする（画面を通さない）。学習はとちゅうでやめたことにするので、スタンプは増えない
+export const addCorrect = (page, n) => page.evaluate(async n => {
+  const R = await import('/js/core/records.js'), {current} = await import('/js/core/profiles.js');
+  const s = await R.startSession({profileId: current().profileId, subjectId: 'english', unitId: 'all', modeId: 'spelling', contentVersion: 'mix'});
+  for (let i = 0; i < n; i++) await R.saveAttempt(s, {index: i, attemptNo: 0, item: {questionId: `t${i}`, conceptId: `t${i}`, skill: 'spell'}, result: 'correct', hintUsed: false});
+  await R.endSession(s.sessionId, 'quit');
+}, n);
 // 公開している単元 [名前, 単元ID, 図鑑でしぼる仲間, その数]
 export const UNITS = [['好きなもの', 'en-g5-likes', 'くだもの', 3], ['食べ物と注文', 'en-g5-order', '飲みもの', 4], ['一日の生活と時刻', 'en-g5-routine', '食事', 3]];
 // 仮の読み上げ。呼ばれた文と、止めた回数を残す
