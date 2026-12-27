@@ -10,8 +10,13 @@ export function loadJSON(path) {
 }
 
 const uniq = (list, key) => [...new Map(list.map(x => [key(x), x])).values()];
-// 学年ぜんぶ：公開中の単元をまとめて、1つの大きな単元のように扱う。IDは g5 のように書く。parts に中の単元が入る
-export const isWhole = id => /^g[1-6]$/.test(id);
+// 公開中の単元をいくつかまとめて、1つの大きな単元のように扱う。parts に中の単元が入る。
+//   ID … range：子どもが選んだ「出すはんい」（range.js） / all：公開中の全部 / g5 など：学年ぜんぶ
+export const isWhole = id => /^(g[1-6]|all|range)$/.test(id);
+export const bundle = (unitId, title, parts) => parts.length ? {
+  unitId, title, status: 'open', parts, contentVersion: 'mix',
+  modeIds: [...new Set(parts.flatMap(u => u.modeIds))], targets: uniq(parts.flatMap(u => u.targets), t => `${t.conceptId}\n${t.skill}`),
+} : null;
 
 // expand(単元, ファイルの中身)：教材ファイルから問題の一覧を作る
 export function catalog(dir, expand) {
@@ -19,16 +24,11 @@ export function catalog(dir, expand) {
   const load = unit => loadJSON(`content/${dir}/${unit.unitId}.json`);
   const each = async (unit, fn) => (await Promise.all((unit.parts || [unit]).map(async u => fn(u, await load(u))))).flat();
   const listUnits = async grade => (await all()).filter(u => u.grade === grade).sort((a, b) => a.order - b.order);
-  const whole = async grade => {
-    const parts = (await listUnits(grade)).filter(u => u.status === 'open');
-    return parts.length ? {
-      unitId: `g${grade}`, grade, title: `${grade}年生`, status: 'open', parts, contentVersion: 'mix',
-      modeIds: [...new Set(parts.flatMap(u => u.modeIds))], targets: uniq(parts.flatMap(u => u.targets), t => `${t.conceptId}\n${t.skill}`),
-    } : null;
-  };
+  const openUnits = async () => (await all()).filter(u => u.status === 'open').sort((a, b) => a.grade - b.grade || a.order - b.order);
+  const whole = async id => bundle(id, id === 'all' ? 'ぜんぶ' : `${id[1]}年生`, (await openUnits()).filter(u => id === 'all' || u.grade === Number(id[1])));
   return {
-    listUnits,
-    getUnit: async unitId => isWhole(unitId) ? whole(Number(unitId[1])) : (await all()).find(u => u.unitId === unitId) || null,
+    listUnits, openUnits,
+    getUnit: async unitId => unitId !== 'range' && isWhole(unitId) ? whole(unitId) : (await all()).find(u => u.unitId === unitId) || null,
     getQuestions: unit => each(unit, (u, j) => expand(u, j).map(q => ({...q, unitId: u.unitId, contentVersion: u.contentVersion}))),
     getWords: async unit => uniq(await each(unit, (u, j) => j.words || []), w => w.conceptId),
   };

@@ -210,7 +210,7 @@ test('英語の本番の単元も、教材ファイルを足すだけで動く�
   await page.route('**/content/english/units.json', r => r.fulfill({json: {units: [unit]}}));
   await page.route('**/content/english/en-test.json', r => r.fulfill({json: {words: [{conceptId: 'w1', en: 'book', ja: '本', image: 'assets/icons/icon-192.png'}, {conceptId: 'w2', en: 'pen', ja: 'ペン', image: 'assets/none.png'}]}}));
   await ready(page); await openUnit(page, 'en-test');
-  await expect(page.locator('div[data-mode=dialogue]')).toContainText('この単元には ありません');
+  await expect(page.locator('div[data-mode=dialogue]')).toContainText('いまの はんいには ありません');
   await page.locator('button[data-mode=spelling]').click();
   for (let i = 1; i <= 2; i++) { // 2問しかない単元は、2問で終わる
     await expect(page.locator('#pos')).toHaveText(`${i} / 2`);
@@ -219,7 +219,7 @@ test('英語の本番の単元も、教材ファイルを足すだけで動く�
     await put(page, book ? [...'book'] : [...'pen']); await check(page); await next(page);
   }
   await expect(page.locator('.score')).toHaveText('2 / 2');
-  await page.getByRole('button', {name: '単元へ'}).click(); await expect(page.locator('.state').first()).toContainText('練習中 2');
+  await page.getByRole('button', {name: 'メニューへ'}).click(); await expect(page.locator('.state').first()).toContainText('練習中 2');
   expect((await dump(page)).mastery.map(m => m.subjectId)).toEqual(['english', 'english']);
 });
 

@@ -68,18 +68,33 @@ export function pickItems(items, subjectId, mastery, n, rank, tried = new Set())
   return shuffle(items).sort((a, b) => rank(a) - rank(b) || tried.has(a.questionId) - tried.has(b.questionId)).slice(0, n);
 }
 
-// 単元をアプリがえらぶとき。やりかけの単元 → まだの単元（並び順）→ 全部ひと通りやったら、いちばん長くやっていない単元
-//   list：[{unit, questions: その単元の、そのモードの問題}]（並び順）、attempts：回答（古い順）
-//   「やりかけ」は、まだ出していない問題か、最後が「覚えてない」の問題が残っている単元。いくつもあれば、最後にやったもの
-export function pickUnit(list, attempts) {
-  const last = new Map(attempts.map(a => [a.questionId, a]));
-  const units = list.map(({unit, questions}) => {
-    const mine = questions.map(q => last.get(q.questionId));
-    return {unit, left: mine.some(a => !a || a.result === 'skipped'), at: mine.reduce((t, a) => a && a.occurredAt > t ? a.occurredAt : t, '')};
-  });
-  const left = units.filter(u => u.left), begun = left.filter(u => u.at);
-  if (begun.length) return begun.reduce((x, y) => y.at > x.at ? y : x).unit;
-  return (left[0] || units.reduce((x, y) => y.at < x.at ? y : x)).unit;
+// まだ解いていない問題（同じ問題をくり返し出さないため。まちがえた問題も「解いた」とし、また出すのは復習だけ）。attempts：回答（古い順）
+//   解いた回数は、そのモードで解いた学習の数。はじめて解いたのが復習だったときは、それも1回と数える
+//   lap：「もう1周」のしるし（何回ずつ解いたあとの周か）。全部解いたあとは、しるしが合うときだけ、いちばん少ない回数の問題を出す
+//   単語カードの「覚えてない」（skipped）は、「覚えた」になるまで何度でも出す
+// 返すもの：{left: 出してよい問題, min: いちばん少ない回数, at: 問題ごとの最後に解いた時刻（Map）}
+export function leftQuestions(questions, attempts, modeId, lap = 0) {
+  const done = new Map();
+  for (const a of attempts) {
+    const d = done.get(a.questionId) || {times: new Set(), at: '', again: false};
+    if (a.modeId === modeId) { d.times.add(a.sessionId); d.at = a.occurredAt; d.again = a.result === 'skipped'; }
+    else if (!d.times.size) d.times.add('other');
+    done.set(a.questionId, d);
+  }
+  const of = q => done.get(q.questionId), times = q => of(q)?.times.size || 0;
+  const rest = questions.filter(q => !of(q)?.again), min = rest.length ? Math.min(...rest.map(times)) : 0;
+  return {
+    left: questions.filter(q => of(q)?.again || ((!min || min === lap) && times(q) === min)), min,
+    at: new Map(questions.map(q => [q.questionId, of(q)?.at || ''])),
+  };
+}
+// 単元をアプリがえらぶとき。やりかけの単元（いくつもあれば、最後にやったもの） → まだの単元（並び順）
+//   list：[{unit, questions: その単元の、そのモードの問題}]（並び順）、left・at：leftQuestions の結果
+export function pickUnit(list, {left, at}) {
+  const ids = new Set(left.map(q => q.questionId));
+  const units = list.map(({unit, questions}) => ({unit, all: questions.length, n: questions.filter(q => ids.has(q.questionId)).length, at: questions.reduce((t, q) => at.get(q.questionId) > t ? at.get(q.questionId) : t, '')})).filter(u => u.n);
+  const begun = units.filter(u => u.n < u.all);
+  return (begun.length ? begun.reduce((x, y) => y.at > x.at ? y : x) : units[0])?.unit;
 }
 
 // 復習に出す問題。復習日が来たもの（覚えること × 技能）ごとに1問、古いものから n 問。今日もう確かめたものは出さない。

@@ -1,12 +1,12 @@
-// 英語のメニュー（単元をえらばずに始める）。本物の教材で確かめる
+// 英語のメニューと「出すはんい」。本物の教材で確かめる
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {parseBackup} from '../js/core/backup.js';
-import {switchTo, dump, ready, next, put, check, fits, openUnit, UNITS} from './helpers.js';
+import {switchTo, dump, ready, next, put, check, fits, setRange, openUnit, UNITS} from './helpers.js';
 
 const WORDS = UNITS.flatMap(([, id]) => JSON.parse(fs.readFileSync(`content/english/${id}.json`, 'utf8')).words);
 const TITLES = ['好きなものを伝えよう', '食べ物と注文', '一日の生活と時刻'];
-const menu = async page => { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await expect(page.locator('#toUnits')).toBeVisible(); };
+const menu = async page => { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await expect(page.locator('#range')).toBeVisible(); };
 const big = page => page.locator('#q .big').textContent();
 const solve = async (page, miss = false) => { // スペルパズルを1問。miss：間違えてから答えを見る
   const ja = await big(page), w = [...WORDS.find(x => x.ja === ja).en];
@@ -16,35 +16,80 @@ const solve = async (page, miss = false) => { // スペルパズルを1問。mis
 };
 const leave = async page => { await page.locator('#quit').click(); await page.locator('dialog [data-close=yes]').click(); await expect(page.locator('#back')).toBeVisible(); };
 
-test('英語をえらぶと、すぐモードが並ぶ。単元はアプリがえらび、問題の画面に名前が出る。ひと通りやると次の単元へ進む', async ({page}) => {
-  const log = await ready(page); await menu(page);
-  await expect(page.locator('button.tile')).toHaveCount(8); await expect(page.locator('.tile.coming')).toHaveCount(0); await expect(page.locator('#grade')).toHaveValue('5');
-  await expect(page.locator('[data-mode=collection]')).toContainText(`0 / ${WORDS.length}`); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
+// スペルパズルを1回分やる。出た問題の日本語を返す
+const round = async (page, n) => {
   const seen = [];
+  for (let i = 1; i <= n; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / ${n}`); seen.push(await big(page)); await solve(page); }
+  await expect(page.locator('.score')).toHaveText(`${n} / ${n}`);
+  return seen;
+};
+// 解いたことにする（画面を通さずに記録する）。ids：問題のID。返すもの：数
+const mark = (page, ids, modeId = 'spelling') => page.evaluate(async ([ids, modeId]) => {
+  const R = await import('/js/core/records.js'), {current} = await import('/js/core/profiles.js'), {loadSubject} = await import('/js/subjects/index.js');
+  const subject = await loadSubject('english'), qs = (await subject.getQuestions(await subject.getUnit('all'))).filter(q => q.modeId === modeId && (!ids || ids.includes(q.unitId)));
+  const s = await R.startSession({profileId: current().profileId, subjectId: 'english', unitId: 'all', modeId, contentVersion: 'mix'});
+  for (const [index, item] of qs.entries()) await R.saveAttempt(s, {index, attemptNo: 0, item, result: 'correct', hintUsed: false});
+  await R.endSession(s.sessionId, 'done');
+  return qs.length;
+}, [ids, modeId]);
+
+test('英語をえらぶと、すぐモードが並ぶ。解いた問題は出ず、残りが少なければその数で終わり、次の単元へ進む', async ({page}) => {
+  const log = await ready(page); await menu(page);
+  await expect(page.locator('button.tile')).toHaveCount(8); await expect(page.locator('.tile.coming')).toHaveCount(0); await expect(page.locator('#range')).toContainText('5年生（3単元）');
+  await expect(page.locator('[data-mode=collection]')).toContainText(`0 / ${WORDS.length}`); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
   await page.locator('[data-mode=spelling]').click();
-  for (let n = 0; n < 3; n++) { // 1つ目の単元は8語なので、2回でひと通り終わる
-    await expect(page.locator('#unit')).toHaveText(TITLES[n < 2 ? 0 : 1]); await fits(page);
-    for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); seen.push(await big(page)); await solve(page); }
-    await expect(page.locator('.score')).toHaveText('5 / 5'); await expect(page.locator('.note')).toContainText(TITLES[n < 2 ? 0 : 1]);
-    await page.reload(); await expect(page.locator('.score')).toHaveText('5 / 5'); // 結果を読み込み直しても同じ
-    await page.getByRole('button', {name: 'もう一度', exact: true}).click();
+  const seen = [];
+  for (const [n, title] of [[5, TITLES[0]], [3, TITLES[0]], [5, TITLES[1]]]) { // 1つ目の単元は8問なので、5問と3問
+    await expect(page.locator('#unit')).toHaveText(title); await fits(page);
+    seen.push(...await round(page, n)); await expect(page.locator('.note')).toContainText(title);
+    await page.reload(); await expect(page.locator('.score')).toHaveText(`${n} / ${n}`); // 結果を読み込み直しても同じ
+    await page.getByRole('button', {name: 'つづきを やる', exact: true}).click();
   }
-  expect(new Set(seen.slice(0, 10)).size).toBe(8);
-  await leave(page); await expect(page.locator('#toUnits')).toBeVisible(); // メニューにもどる
+  expect(new Set(seen).size).toBe(13); // 同じ問題は1つもない
+  await leave(page); await expect(page.locator('#range')).toBeVisible(); // メニューにもどる
   await page.locator('[data-mode=dialogue]').click(); await expect(page.locator('#unit')).toHaveText(TITLES[0]); // 進み方はモードごと
   expect(log).toEqual({errors: [], outside: []});
 });
 
-test('自分で単元をえらぶと、次からのおまかせも、その続きになる。2人は別々', async ({page}) => {
-  await ready(page); await openUnit(page, 'en-g5-routine'); await page.locator('button[data-mode=spelling]').click(); await expect(page.locator('#unit')).toHaveText(TITLES[2]);
-  for (let i = 1; i <= 5; i++) await solve(page);
-  await page.getByRole('button', {name: '単元へ'}).click(); await expect(page.locator('h2')).toHaveText(TITLES[2]);
-  await page.locator('#back').click(); await expect(page.locator('h2')).toHaveText('単元をえらぶ'); await page.locator('#back').click(); await expect(page.locator('#toUnits')).toBeVisible();
-  await expect(page.locator('.state')).toContainText('練習中 5');
-  await page.locator('[data-mode=spelling]').click(); await expect(page.locator('#unit')).toHaveText(TITLES[2]);
-  await leave(page);
-  await switchTo(page, 'テストB'); await menu(page); await expect(page.locator('.state')).toContainText('練習中 0');
-  await page.locator('[data-mode=spelling]').click(); await expect(page.locator('#unit')).toHaveText(TITLES[0]);
+test('日が変わっても、解いた問題はふつうのモードに出ない。まちがえた問題も、復習だけに出る', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T10:00:00')); await ready(page); await openUnit(page, 'en-g5-likes');
+  await page.locator('[data-mode=spelling]').click(); const first = await big(page); await solve(page, true);
+  const day1 = [first]; for (let i = 0; i < 4; i++) { day1.push(await big(page)); await solve(page); }
+  await page.clock.setFixedTime(new Date('2026-12-31T10:00:00')); await menu(page); await expect(page.locator('[data-mode=review]')).toContainText('5もん');
+  await page.locator('[data-mode=spelling]').click(); const day2 = await round(page, 3);
+  expect(day2.filter(x => day1.includes(x))).toEqual([]);
+});
+
+test('出すはんい：学年も単元もいくつでも選べる。1つは選ぶ。子どもごとに覚え、復習ははんいに関係なく出る', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T10:00:00')); await ready(page); await menu(page);
+  await page.locator('[data-mode=spelling]').click(); await solve(page, true); await leave(page); // 1つ目の単元で1問まちがえる
+  await page.locator('#range').click(); const g5 = page.locator('[data-g="5"]'), unit = id => page.locator(`[data-u=${id}]`);
+  await expect(g5).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(3);
+  await g5.click(); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(0); await expect(g5).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#rangeOk').click(); await expect(page.locator('.msg')).toHaveText('1つは えらんでね');
+  await unit('en-g5-order').click(); await unit('en-g5-routine').click(); await expect(g5).toHaveAttribute('aria-pressed', 'mixed');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await page.locator('#rangeOk').click(); await expect(page.locator('#range')).toContainText('5年生（2単元）');
+  await page.locator('[data-mode=spelling]').click(); await expect(page.locator('#unit')).toHaveText(TITLES[1]); await leave(page);
+  await page.reload(); await expect(page.locator('#range')).toContainText('5年生（2単元）');
+  // 「これにする」を押さずにもどると、変わらない
+  await page.locator('#range').click(); await unit('en-g5-order').click(); await page.locator('#back').click(); await expect(page.locator('#range')).toContainText('5年生（2単元）');
+  await page.locator('#homeBtn').click(); await switchTo(page, 'テストB'); await menu(page); await expect(page.locator('#range')).toContainText('5年生（3単元）');
+  await switchTo(page, 'テストA'); await page.clock.setFixedTime(new Date('2026-12-31T10:00:00')); await menu(page);
+  await page.locator('[data-mode=review]').click(); await expect(page.locator('#unit')).toHaveText(TITLES[0]); await expect(page.locator('#pos')).toHaveText('1 / 1');
+});
+
+test('全部解くと知らせて、もう1周するか、はんいをふやせる。新しい単元を足すと、そちらが先に出る', async ({page}) => {
+  await ready(page); await openUnit(page, 'en-g5-routine'); const n = await mark(page, ['en-g5-routine']); expect(n).toBe(7);
+  const spelling = page.locator('[data-mode=spelling]'), done = page.getByRole('heading', {name: 'ぜんぶ といたよ！'});
+  await spelling.click(); await expect(done).toBeVisible(); expect((await dump(page)).sessions).toHaveLength(1); // 出す問題がないときは、記録を付けない
+  await page.locator('#lap').click(); const lap = await round(page, 5);
+  await page.getByRole('button', {name: 'つづきを やる'}).click(); lap.push(...await round(page, 2)); expect(new Set(lap).size).toBe(7);
+  await page.getByRole('button', {name: 'つづきを やる'}).click(); await expect(done).toBeVisible(); // 2周目が終わったら、また聞く
+  await page.locator('#more').click(); await page.locator('[data-u=en-g5-order]').click(); await page.locator('#rangeOk').click();
+  await spelling.click(); await expect(page.locator('#unit')).toHaveText(TITLES[1]); await leave(page);
+  await mark(page, ['en-g5-order']); await spelling.click(); await expect(done).toBeVisible(); // だまって前の問題にもどらない
+  await page.locator('#menu').click(); await expect(page.locator('#range')).toContainText('5年生（2単元）');
 });
 
 test('復習と図鑑は、全部の単元をまとめる。記録には、問題ごとの本当の単元が残る', async ({page}) => {
@@ -53,7 +98,7 @@ test('復習と図鑑は、全部の単元をまとめる。記録には、問�
     await openUnit(page, id); await page.locator('button[data-mode=spelling]').click(); await expect(page.locator('#pos')).toHaveText('1 / 5');
     await solve(page, true); await leave(page);
   }
-  await page.clock.setFixedTime(new Date('2026-12-31T10:00:00')); await menu(page);
+  await setRange(page, UNITS.map(u => u[1])); await page.clock.setFixedTime(new Date('2026-12-31T10:00:00')); await menu(page);
   await expect(page.locator('[data-mode=review]')).toContainText('3もん'); await expect(page.locator('[data-mode=collection]')).toContainText(`3 / ${WORDS.length}`);
   await page.locator('[data-mode=review]').click(); const titles = [];
   for (let i = 1; i <= 3; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 3`); titles.push(await page.locator('#unit').textContent()); await fits(page); await solve(page); }
@@ -66,13 +111,5 @@ test('復習と図鑑は、全部の単元をまとめる。記録には、問�
   await page.locator('[data-mode=review]').click(); await page.getByRole('button', {name: 'メニューへ'}).click();
   await page.locator('[data-mode=collection]').click(); await expect(page.locator('.zukan button')).toHaveCount(3); await expect(page.locator('.zukan > *')).toHaveCount(WORDS.length);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-  await page.locator('#back').click(); await expect(page.locator('#toUnits')).toBeVisible();
-});
-
-test('学年を変えると、その学年のメニューになる。問題がない学年は準備中と出る', async ({page}) => {
-  await ready(page); await menu(page);
-  await page.locator('#grade').selectOption('6'); await expect(page.locator('.card')).toContainText('この学年は まだ準備中だよ'); await expect(page.locator('.tile')).toHaveCount(0);
-  await page.locator('#toUnits').click(); await expect(page.locator('[data-g="6"]')).toHaveAttribute('aria-pressed', 'true'); await page.locator('#back').click();
-  await page.locator('#grade').selectOption('5'); await expect(page.locator('button.tile')).toHaveCount(8);
-  await menu(page); await expect(page.locator('#grade')).toHaveValue('5');
+  await page.locator('#back').click(); await expect(page.locator('#range')).toBeVisible();
 });

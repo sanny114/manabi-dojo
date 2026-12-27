@@ -274,15 +274,15 @@ test('ほかの端末（かんじ道場）で進んだ分を、古い内容で�
   await answer(page, 2);
   await flush(page);
   expect(answered(fake.state(a))).toBe(answered(SEED) + 2);
-  // かんじ道場のほうで5問進み、新しい字も書けた（まなび道場は開いたまま）
-  fake.otherDevice(a, r => { r.correct += 5; r.passed.久 = 1; r.srs.久 = {b: 1, ok: 1, ng: 0, due: '2027-01-01'}; r.days['2026-12-02'] = {c: 5, w: 1}; });
+  // かんじ道場のほうで5問進み、新しい字も書けた（まなび道場は開いたまま。「液」は送りがなの問題に出ないので、下の3問とは重ならない）
+  fake.otherDevice(a, r => { r.correct += 5; r.passed.液 = 1; r.srs.液 = {b: 1, ok: 1, ng: 0, due: '2027-01-01'}; r.days['2026-12-02'] = {c: 5, w: 1}; });
   // まなび道場で、開き直さずに続けて3問
   await answer(page, 3);
   await flush(page);
   const st = fake.state(a);
   expect(answered(st)).toBe(answered(SEED) + 2 + 5 + 3);
-  expect(st.passed.久).toBe(1);
-  expect(st.srs.久).toEqual({b: 1, ok: 1, ng: 0, due: '2027-01-01'});
+  expect(st.passed.液).toBe(1);
+  expect(st.srs.液).toEqual({b: 1, ok: 1, ng: 0, due: '2027-01-01'});
   expect(st.days['2026-12-02']).toEqual({c: 5, w: 1});
   expect(fake.db.activity_log).toHaveLength(5);
   // 画面も、合わせたあとの数になる

@@ -8,5 +8,5 @@ export default {
   ...data,
   modes, expand, required, renderItem,
   buildSession: async x => buildSession(await data.getQuestions(x.unit), x),
-  tileNotes: async x => tileNotes(await data.getQuestions(x.unit), await data.getWords(x.unit), x),
+  tileNotes: async x => tileNotes(await data.getQuestions(x.all || x.unit), await data.getWords(x.unit), x), // 復習は、はんいに関係なく全部の単元から
 };

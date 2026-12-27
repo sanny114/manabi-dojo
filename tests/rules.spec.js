@@ -1,6 +1,6 @@
 // 計算だけの部分（習熟度のルール・教材チェック）
 import {test, expect} from '@playwright/test';
-import {applyAttempt, rebuild, progress, pickItems, pickReview, pickUnit, masteryKey} from '../js/core/mastery.js';
+import {applyAttempt, rebuild, progress, pickItems, pickReview, pickUnit, leftQuestions, masteryKey} from '../js/core/mastery.js';
 import {addDays, localDate} from '../js/core/util.js';
 import {checkSubject} from '../tools/check-content.mjs';
 import {chunks} from '../js/core/speech.js';
@@ -97,17 +97,31 @@ test('同じ順位の中では、まだ出していない問題を先に出す',
   const q = ['a', 'b', 'c', 'd'].map(x => ({questionId: x, conceptId: 'k', skill: 'k'}));
   for (let i = 0; i < 20; i++) expect(pickItems(q, 's', [], 2, undefined, new Set(['a', 'c'])).map(x => x.questionId).sort()).toEqual(['b', 'd']);
 });
-test('単元のおまかせ：やりかけ → まだの単元（並び順） → ひと通りやったら、長くやっていない単元', () => {
-  const list = ['u1', 'u2', 'u3'].map(unitId => ({unit: {unitId}, questions: [1, 2].map(n => ({questionId: `${unitId}.${n}`}))}));
-  const pick = (...xs) => pickUnit(list, xs.map(([questionId, result = 'correct'], i) => ({questionId, result, occurredAt: `2026-01-0${i + 1}T00:00:00.000Z`}))).unitId;
-  expect(pick()).toBe('u1');
-  expect(pick(['u1.1'])).toBe('u1');
-  expect(pick(['u1.1'], ['u1.2', 'incorrect'])).toBe('u2'); // まちがえた問題は、復習で出る
-  expect(pick(['u2.1'])).toBe('u2'); // 自分でえらんだ単元が、やりかけのとき
-  expect(pick(['u2.1'], ['u1.1'])).toBe('u1');
-  expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'])).toBe('u1'); // 「覚えてない」が残っている
-  expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'], ['u1.1', 'practiced'])).toBe('u2');
-  expect(pick(['u2.1'], ['u2.2'], ['u3.1'], ['u3.2'], ['u1.1'], ['u1.2'])).toBe('u2');
+test('単元のおまかせ：やりかけ → まだの単元（並び順）。解いた問題は、まちがえていても出さない', () => {
+  const list = ['u1', 'u2', 'u3'].map(unitId => ({unit: {unitId}, questions: [1, 2].map(n => ({questionId: `${unitId}.${n}`}))})), all = list.flatMap(u => u.questions);
+  const pick = (...xs) => { const r = leftQuestions(all, xs.map(([questionId, result = 'correct'], i) => ({questionId, result, modeId: 'm', sessionId: `s${i}`, occurredAt: `2026-01-0${i + 1}T00:00:00.000Z`})), 'm'); return [pickUnit(list, r)?.unitId, r.left.length]; };
+  expect(pick()).toEqual(['u1', 6]);
+  expect(pick(['u1.1'])).toEqual(['u1', 5]);
+  expect(pick(['u1.1'], ['u1.2', 'incorrect'])).toEqual(['u2', 4]); // まちがえた問題は、復習で出る
+  expect(pick(['u2.1'])).toEqual(['u2', 5]);
+  expect(pick(['u2.1'], ['u1.1'])).toEqual(['u1', 4]);
+  expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'])).toEqual(['u1', 5]); // 「覚えてない」が残っている
+  expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'], ['u1.1', 'practiced'])).toEqual(['u2', 4]);
+  expect(pick(['u2.1'], ['u2.2'], ['u3.1'], ['u3.2'], ['u1.1'], ['u1.2'])).toEqual([undefined, 0]);
+});
+test('まだ解いていない問題：もう1周は、しるしがあるときだけ、解いた回数の少ないものから', () => {
+  const qs = ['a', 'b', 'c'].map(questionId => ({questionId})), t = n => `2026-01-0${n}T00:00:00.000Z`;
+  const did = (questionId, sessionId, modeId = 'm', result = 'correct') => ({questionId, sessionId, modeId, result, occurredAt: t(1)});
+  const left = (as, lap) => leftQuestions(qs, as, 'm', lap).left.map(q => q.questionId);
+  const once = [did('a', 's1'), did('b', 's1'), did('c', 's1')];
+  expect(left(once)).toEqual([]); expect(leftQuestions(qs, once, 'm').min).toBe(1);
+  expect(left(once, 1)).toEqual(['a', 'b', 'c']);
+  expect(left([...once, did('a', 's2')], 1)).toEqual(['b', 'c']);
+  expect(left([...once, did('a', 's2')])).toEqual([]);
+  expect(left([...once, ...once.map(x => ({...x, sessionId: 's2'}))], 1)).toEqual([]); // 2周目も終わったら、また聞く
+  expect(left([did('a', 's1'), did('a', 's1'), did('b', 's1')])).toEqual(['c']); // やり直しは、同じ1回
+  expect(left([did('a', 'r1', 'review'), did('b', 's1')])).toEqual(['c']); // 復習ではじめて解いた問題も「解いた」
+  expect(left([...once, did('a', 'r1', 'review')], 1)).toEqual(['a', 'b', 'c']); // 復習で解いても、もう1周からは抜けない
 });
 test('「ゆっくり」は、ことばごとに区切る', () => {
   expect(chunks('I like soccer.')).toEqual(['i', 'like', 'soccer.']);

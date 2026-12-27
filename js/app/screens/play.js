@@ -2,33 +2,38 @@
 import {esc} from '../../core/util.js';
 import {current} from '../../core/profiles.js';
 import {startSession, endSession, saveAttempt, getSession, attemptsOf, tally, allStamps} from '../../core/records.js';
-import {isGraded, pickUnit} from '../../core/mastery.js';
+import {isGraded, leftQuestions, pickUnit} from '../../core/mastery.js';
 import {stop} from '../../core/speech.js';
 import {syncNow} from '../../core/cloud.js';
 import {loadSubject} from '../../subjects/index.js';
 import {listen} from '../../subjects/listen.js';
 import {isWhole} from '../../subjects/catalog.js';
-import {go, setGuard} from '../router.js';
-import {dialog, saveError} from '../ui.js';
+import {rangeUnit, lapOf, startLap} from '../../subjects/range.js';
+import {go, render, setGuard} from '../router.js';
+import {dialog, toast, saveError} from '../ui.js';
 import {notFound} from './subject.js';
 
-// もどる先：学年ぜんぶ（g5 など）から始めたら教科のメニュー、単元から始めたらその単元
-const backTo = (subjectId, place) => isWhole(place) ? {hash: `#/s/${subjectId}/${place[1]}`, name: 'メニュー'} : {hash: `#/u/${subjectId}/${place}`, name: '単元'};
+// もどる先：出すはんい（range）や学年ぜんぶ（g5 など）から始めたら教科のメニュー、単元から始めたらその単元
+const backTo = (subjectId, place) => isWhole(place) ? {hash: `#/s/${subjectId}/${/^g/.test(place) ? place[1] : current().grade}`, name: 'メニュー'} : {hash: `#/u/${subjectId}/${place}`, name: '単元'};
 
-// place：単元のIDか、学年ぜんぶ（g5 など）。学年ぜんぶのときは、出す単元をアプリがえらぶ（復習や図鑑のように all のモードは、まとめて出す）
+// place：単元のIDか、出すはんい（range）。はんいのときは、その中のまだ解いていない問題だけを出し、どの単元からにするかはアプリがえらぶ。
+// 復習（all のモード）は、はんいに関係なく全部の単元から出す
 export async function playScreen(el, subjectId, place, modeId) {
   const kid = current(), subject = kid && await loadSubject(subjectId);
   if (!kid) return go('#/', {replace: true});
-  const from = subject && await subject.getUnit(place), mode = subject?.modes[modeId];
+  const from = subject && (place === 'range' ? subject.direct && await rangeUnit(subject, subjectId, kid) : await subject.getUnit(place)), mode = subject?.modes[modeId];
   if (!from || from.status !== 'open' || !from.modeIds.includes(modeId) || mode?.status !== 'open') return notFound(el);
   const back = backTo(subjectId, place);
   if (mode.screen) return mode.screen(el, {subject, subjectId, unit: from, profileId: kid.profileId, back}); // 問題を出さないモード（記録も付けない）
-  let unit = from;
+  let unit = from.parts && mode.all ? await subject.getUnit('all') : from, only;
   if (from.parts && !mode.all) {
     const questions = (await subject.getQuestions(from)).filter(q => q.modeId === modeId);
-    unit = pickUnit(from.parts.filter(u => u.modeIds.includes(modeId)).map(u => ({unit: u, questions: questions.filter(q => q.unitId === u.unitId)})), await attemptsOf(kid.profileId, subjectId));
+    const rest = leftQuestions(questions, await attemptsOf(kid.profileId, subjectId), modeId, await lapOf(kid, subjectId, modeId, from));
+    if (questions.length && !rest.left.length) return allDone(el, {kid, subjectId, modeId, mode, unit: from, back, min: rest.min, graded: questions.some(q => q.options || q.acceptedOrders)});
+    unit = pickUnit(from.parts.map(u => ({unit: u, questions: questions.filter(q => q.unitId === u.unitId)})), rest) || from;
+    only = new Set(rest.left.map(q => q.questionId));
   }
-  const items = await subject.buildSession({subjectId, unit, modeId, profileId: kid.profileId});
+  const items = await subject.buildSession({subjectId, unit, modeId, profileId: kid.profileId, only});
   if (!items.length && mode.empty) {
     el.innerHTML = `<section class="card center"><h2>${esc(mode.empty.title)}</h2><p>${esc(mode.empty.text)}</p><button class="btn">${back.name}へ</button></section>`;
     el.querySelector('button').onclick = () => go(back.hash);
@@ -50,7 +55,7 @@ export async function playScreen(el, subjectId, place, modeId) {
     clean?.(); clean = null; stop();
     fb.className = ''; fb.replaceChildren(); q.inert = false;
     const item = items[index];
-    el.querySelector('#unit').textContent = (from.parts?.find(u => u.unitId === item.unitId) || unit).title;
+    el.querySelector('#unit').textContent = (unit.parts?.find(u => u.unitId === item.unitId) || unit).title;
     el.querySelector('#pos').textContent = `${index + 1} / ${items.length}`;
     el.querySelector('.bar i').style.width = `${index / items.length * 100}%`;
     prev.hidden = !mode.back || !index; prev.disabled = false;
@@ -112,8 +117,17 @@ export async function playScreen(el, subjectId, place, modeId) {
   return () => { alive = false; clean?.(); endSession(session.sessionId, 'quit').then(syncNow).catch(console.error); };
 }
 
+// はんいの問題を全部解いたとき
+function allDone(el, {kid, subjectId, modeId, mode, unit, back, min, graded}) {
+  el.innerHTML = `<section class="card center"><h2>ぜんぶ といたよ！</h2><p>いまの はんいの「${esc(mode.title)}」は、ぜんぶ おわったよ。${graded ? 'まちがえた問題は、「復習」に出てくるよ。' : ''}</p>
+    <div class="row"><button class="btn" id="lap">もう1周する</button><button class="btn s" id="more">はんいを ふやす</button><button class="btn s" id="menu">${back.name}へ</button></div></section>`;
+  el.querySelector('#lap').onclick = async () => { try { await startLap(kid, subjectId, modeId, unit, min); } catch (e) { toast(saveError(e)); return; } render(); };
+  el.querySelector('#more').onclick = () => go(`#/range/${subjectId}`);
+  el.querySelector('#menu').onclick = () => go(back.hash);
+}
+
 // 結果は保存した記録から作るので、読み込み直しても数は増えない
-// place：学年ぜんぶから始めたときだけ付く（もどる先と、「もう一度」の始め方が変わる）
+// place：出すはんいから始めたときだけ付く（もどる先と、「もう一度」の始め方が変わる）
 export async function resultScreen(el, sessionId, place) {
   const kid = current(), r = kid && await getSession(sessionId);
   if (!r || r.session.profileId !== kid.profileId) return go('#/', {replace: true}); // ほかの子の結果は見せない
@@ -135,7 +149,7 @@ export async function resultScreen(el, sessionId, place) {
     ${t.practiced ? `<p class="score"><b>${t.practiced}</b></p><p>${practiced}数</p>` : ''}
     ${s.status === 'done' ? sheet(all, s.sessionId) : ''}
     ${list('できた', good)}${list('もう一度 やってみよう', again)}${list(practiced, seen)}${list(skipped, more)}
-    <div class="row"><button class="btn" data-go="#/play/${s.subjectId}/${start}/${s.modeId}">もう一度</button><button class="btn s" data-go="${back.hash}">${back.name}へ</button><button class="btn s" data-go="#/">ホーム</button></div></section>`;
+    <div class="row"><button class="btn" data-go="#/play/${s.subjectId}/${start}/${s.modeId}">${start === 'range' && !subject?.modes[s.modeId]?.all ? 'つづきを やる' : 'もう一度'}</button><button class="btn s" data-go="${back.hash}">${back.name}へ</button><button class="btn s" data-go="#/">ホーム</button></div></section>`;
   el.querySelector('.row').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 }
 // スタンプの台紙（10こで1枚）。この学習でもらったときだけ、最後の1つが動く

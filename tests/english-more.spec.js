@@ -159,7 +159,7 @@ for (const [name, id, theme, count] of UNITS) test(`「${name}」の単元：リ
     await expect(page.locator('.score')).toHaveText('5 / 5');
   }
   await begin('pronunciation'); for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); await fits(page); await page.locator('[data-done]').click(); }
-  for (let seen = 0; seen < data.words.length; seen += 10) { await begin('flashcards'); for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await page.getByRole('button', {name: '覚えた'}).click(); } } // 2回で全部のことばに出会う
+  for (let seen = 0; seen < data.words.length; seen += 10) { await begin('flashcards'); for (let i = 1, n = Math.min(10, data.words.length - seen); i <= n; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / ${n}`); await page.locator('[data-flip]').click(); await page.getByRole('button', {name: '覚えた'}).click(); } } // 2回で全部のことばに出会う
   await begin('collection'); await expect(page.locator('.zukan')).toBeVisible(); await expect(page.locator('.zukan button')).toHaveCount(data.words.length); await loaded('.zukan .pic');
   await page.getByRole('button', {name: theme}).click(); await expect(page.locator('.zukan > *')).toHaveCount(count);
   await page.locator('.zukan button').first().click(); const w = data.words.find(x => x.theme === theme); await expect(page.locator('dialog .word')).toHaveText(w.en); await expect(page.locator('dialog .line')).toHaveText(w.ex); await loaded('dialog .pic');

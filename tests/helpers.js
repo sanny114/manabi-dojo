@@ -61,8 +61,14 @@ export const dump = page => page.evaluate(() => new Promise((res, rej) => {
 }));
 
 /* ---------- 英語のモード ---------- */
-// 英語のメニューから「単元をえらぶ」を通って、その単元を開く
-export async function openUnit(page, id) { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator('#toUnits').click(); await page.locator(`[data-u=${id}]`).click(); await expect(page.locator('#back')).toContainText('年の単元'); }
+// 英語の「出すはんい」で、書いた単元だけを選び、メニューにもどる
+export async function setRange(page, ids) {
+  await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator('#range').click();
+  await expect(page.locator('#rangeOk')).toBeVisible();
+  for (const b of await page.locator('[data-u]').all()) if ((await b.getAttribute('aria-pressed') === 'true') !== ids.includes(await b.getAttribute('data-u'))) await b.click();
+  await page.locator('#rangeOk').click(); await expect(page.locator('#range')).toBeVisible();
+}
+export const openUnit = (page, id) => setRange(page, [id]);
 // 公開している単元 [名前, 単元ID, 図鑑でしぼる仲間, その数]
 export const UNITS = [['好きなもの', 'en-g5-likes', 'くだもの', 3], ['食べ物と注文', 'en-g5-order', '飲みもの', 4], ['一日の生活と時刻', 'en-g5-routine', '食事', 3]];
 // 仮の読み上げ。呼ばれた文と、止めた回数を残す

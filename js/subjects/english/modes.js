@@ -24,13 +24,15 @@ export const modes = {
 export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint'], listening: ['sayText'], pronunciation: ['en', 'ja', 'sayText']};
 
 let hide = 'ja'; // 単語カードの表でかくすほう。始めるたびに日本語に戻す
-export async function buildSession(questions, {subjectId, modeId, profileId}) {
+// only：出してよい問題（Set：questionId）。まだ解いていない問題だけを出すとき（core/mastery.js の leftQuestions）に渡す
+export async function buildSession(questions, {subjectId, modeId, profileId, only}) {
   if (modeId === 'review') {
     const asked = new Map((await attemptsOf(profileId, subjectId)).map(a => [masteryKey(a), a.questionId]));
     return pickReview(questions, subjectId, await getMastery(profileId), 5, asked);
   }
-  const list = questions.filter(q => q.modeId === modeId);
+  const list = questions.filter(q => q.modeId === modeId && (!only || only.has(q.questionId)));
   if (modeId !== 'flashcards') {
+    if (only) return pickItems(list, subjectId, [], 5, () => 0);
     const tried = new Set((await attemptsOf(profileId, subjectId)).map(a => a.questionId));
     return pickItems(list, subjectId, await getMastery(profileId), 5, modeId === 'pronunciation' ? () => 0 : undefined, tried); // 発音は採点しないので、まだ言っていないものから
   }
