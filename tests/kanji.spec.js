@@ -358,6 +358,31 @@ test('送ったのに返事が届かなかったときも、二重に足さな�
   expect(answered(fake.state(a))).toBe(answered(SEED) + 6);
 });
 
+test('Windowsのように、共有はできても保存ができない端末では、ダウンロードで保存して対応づけできる', async ({page}, info) => {
+  test.skip(info.project.name !== 'chromium', 'iPhone・iPadは共有メニューを使う');
+  await page.addInitScript(() => { navigator.canShare = () => true; navigator.share = async () => { throw new DOMException('x', 'AbortError'); }; });
+  const {fake, a} = account();
+  await start(page, fake);
+  await openSettings(page);
+  await login(page);
+  await selectFor(page, 'テストA').selectOption({index: 1});
+  await page.locator('#lkBtn').click();
+  await page.locator('#cfBk').click();
+  await expect(page.locator('#bkBox')).toContainText('ダウンロードフォルダに保存します');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#bkGo').click()]);
+  expect(d.suggestedFilename()).toMatch(/\.json$/);
+  await page.locator('.modal:has(#bkBox) [data-close]').click();
+  await page.locator('#cfOk').click();
+  await expect(page.locator('.toast', {hasText: '対応づけを保存しました'})).toBeVisible();
+  expect(await page.evaluate(async () => (await import('/js/core/profiles.js')).current().kanjiKidId)).toBe(a);
+  // まなび道場の書き出しも同じ
+  await page.locator('#pmPortal').click();
+  await openParent(page);
+  await page.locator('#exp').click();
+  await Promise.all([page.waitForEvent('download'), page.locator('#saveFile').click()]);
+  await expect(page.locator('#lastExport')).not.toHaveText('まだありません');
+});
+
 test('同じ子を2人につなげない。つないでいない子には、設定の案内が出る', async ({page}) => {
   const {fake} = account();
   await start(page, fake);

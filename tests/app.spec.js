@@ -167,7 +167,8 @@ test('こわれたファイル・別のファイルは読み込まず、今の�
   expect(await dump(page)).toEqual(before);
 });
 
-test('共有メニューで書き出せる。途中でやめたら、書き出した日は変わらない', async ({page}) => {
+test('iPhone・iPadは、共有メニューで書き出せる。途中でやめたら、書き出した日は変わらない', async ({page}) => {
+  await page.addInitScript(() => { if (!/iP(hone|ad)/.test(navigator.userAgent)) { Object.defineProperty(navigator, 'platform', {get: () => 'MacIntel'}); Object.defineProperty(navigator, 'maxTouchPoints', {get: () => 5}); } }); // iPadのSafariは、Macと名乗る
   await ready(page); await openParent(page);
   await page.evaluate(() => { navigator.canShare = () => true; navigator.share = async () => { throw new DOMException('x', 'AbortError'); }; });
   await page.locator('#exp').click(); await page.locator('#saveFile').click();

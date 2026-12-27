@@ -8,4 +8,7 @@ export function shuffle(list) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+// ファイルの保存に共有メニューを使うか。使うのは iPhone・iPad だけ（「“ファイル”に保存」がある。アイコンから開くと、ふつうのダウンロードが動かないことがある）。
+// Windows などの共有メニューには保存がないので、共有できる端末でもダウンロードにする
+export const shareToSave = files => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? files.find(f => navigator.canShare?.({files: [f]})) : undefined;
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));

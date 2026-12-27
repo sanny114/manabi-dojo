@@ -1,5 +1,5 @@
 // 記録の書き出し・読み込みの画面
-import {esc, localDate} from '../../core/util.js';
+import {esc, localDate, shareToSave} from '../../core/util.js';
 import {setMeta} from '../../core/db.js';
 import {buildBackup, parseBackup, previewImport, importBackup} from '../../core/backup.js';
 import {loadProfiles} from '../../core/profiles.js';
@@ -16,7 +16,7 @@ export async function openExport() {
     // 先頭の目印（BOM）がないと、iPad・iPhoneの「ファイル」で開いたときに日本語が文字化けする
     const text = '\uFEFF' + JSON.stringify(b), name = `manabi-dojo_${localDate()}`;
     const files = [new File([text], `${name}.json`, {type: 'application/json'}), new File([text], `${name}.txt`, {type: 'text/plain'})];
-    file = {share: files.find(f => navigator.canShare?.({files: [f]})), save: files[0]};
+    file = {share: shareToSave(files), save: files[0]};
   } catch (e) { console.error(e); await dialog('<h2>書き出せませんでした</h2><p>記録を読み取れませんでした。</p><button class="btn" data-close="">とじる</button>'); return false; }
   const r = await dialog(`<h2>書き出しの準備ができました</h2><p>${n}</p>
     <p>${file.share ? '「保存する」を押して、出てきたメニューから「“ファイル”に保存」を選んでください。' : '「保存する」を押すと、ダウンロードフォルダに保存します。'}</p>

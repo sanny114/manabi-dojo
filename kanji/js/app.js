@@ -8,6 +8,7 @@ import {kids,kidInfo,curId,setCur,kid,stateOf,act} from './store.js';
 import * as sync from './sync.js';
 import {loadProfiles,profiles,current,setKanjiKids} from '../../js/core/profiles.js';
 import {stamps} from '../../js/core/records.js';
+import {shareToSave} from '../../js/core/util.js';
 
 const NS='http://www.w3.org/2000/svg';
 const $=s=>document.querySelector(s);
@@ -256,7 +257,7 @@ function backupFlow(){
     sync.fetchBackup().then(b=>{
       const text='\uFEFF'+JSON.stringify(b),name=`manabi-kanji-backup_${today()}`; // 先頭の目印（BOM）がないと、iPad・iPhoneの「ファイル」で文字化けする
       const files=[new File([text],`${name}.json`,{type:'application/json'}),new File([text],`${name}.txt`,{type:'text/plain'})];
-      const share=files.find(f=>navigator.canShare&&navigator.canShare({files:[f]}));
+      const share=shareToSave(files);
       box.innerHTML=`<p>子ども ${b.kids.length}人・1問ごとの記録 ${b.activity_log.length}件</p>
       <p>${share?'「保存する」を押して、出てきたメニューから「“ファイル”に保存」を選んでください。':'「保存する」を押すと、ダウンロードフォルダに保存します。'}</p>
       <p class="note">子どもの名前と学習の記録が入っています。人に送らないように気をつけてください。</p>
