@@ -390,18 +390,20 @@ function write(opt){
       <div class="word kj">${wordHTML(k,trace)}</div>
       <div style="color:var(--sub)">読み：${esc(K[k].w[1])}　／　<b>${n}画</b></div>
       <div class="msg" id="msg">${trace?'うすい字をなぞってね':'□に入る漢字を書こう'}</div>
-      <div class="row"><button class="btn y" id="hint">1画ヒント</button><button class="btn s" id="anim">書き順を見る</button><button class="btn s" id="redo">さいしょから</button><button class="btn s" id="skip">わからない</button>${nyOK?'<button class="btn s" id="notyet">習ってない</button>':''}</div>
-      <p id="cnt" style="color:var(--sub);font-weight:700"></p></div>
+      </div>
       <div class="padbox"><svg id="pad" viewBox="0 0 109 109">
         <line class="g" x1="54.5" y1="0" x2="54.5" y2="109"/><line class="g" x1="0" y1="54.5" x2="109" y2="54.5"/>
         <g id="tr" stroke="#e3e3e8" stroke-width="5">${trace?K[k].p.map(d=>`<path d="${d}"/>`).join(''):''}</g>
         <g id="hn" stroke="#ff5d73" stroke-width="5" opacity=".45"></g>
         <g id="dn" stroke="#1d2238" stroke-width="5.5"></g>
         <polyline id="live" stroke="#3a5bff" stroke-width="5.5" points=""/></svg>
-        <div class="big-ok kj" id="bigok">◯</div></div></div>`;
+        <div class="big-ok kj" id="bigok">◯</div></div>
+      <div class="tools"><div class="row"><button class="btn y" id="hint">1画ヒント</button><button class="btn s" id="anim">書き順を見る</button><button class="btn s" id="redo">さいしょから</button><button class="btn s" id="skip">わからない</button>${nyOK?'<button class="btn s" id="notyet">習ってない</button>':''}</div>
+      <p id="cnt" style="color:var(--sub);font-weight:700"></p></div></div>`;
     const pad=$('#pad'),live=$('#live'),dn=$('#dn'),hn=$('#hn'),msg=$('#msg');
     const setMsg=(t,c)=>{msg.textContent=t;msg.className='msg '+(c||'')};
     const cnt=()=>{$('#cnt').textContent=`${cur} / ${n} 画　まちがい ${total}`};cnt();
+    $('.wr').scrollIntoView({block:'nearest'}); // せまい画面でも、問題からボタンまでがなるべく1画面に入るところから始める
     const P=e=>{const r=pad.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*109,y:(e.clientY-r.top)/r.height*109}};
     const animStroke=(g,d,dur=500)=>new Promise(res=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);g.append(p);const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;const a=p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:dur,fill:'forwards',easing:'ease-in-out'});a.onfinish=()=>res(p);a.oncancel=()=>res(p)});
     pad.addEventListener('pointerdown',e=>{if(busy||pid!==null||cur>=n)return;pid=e.pointerId;pad.setPointerCapture(pid);pts=[P(e)];live.setAttribute('points','');e.preventDefault()});

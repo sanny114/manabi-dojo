@@ -448,6 +448,39 @@ test('ログアウトすると、まなび道場の漢字の写しだけが消�
   expect(answered(fake.state(a))).toBe(answered(SEED) + 1); // アカウントの記録は残っている
 });
 
+test('かきとり：せまい画面では、書く場所の下にボタンがあり、スクロールしないで全部使える。広い画面では横に並ぶ', async ({page}) => {
+  const {fake} = account();
+  await setup(page, fake);
+  const box = s => page.locator(s).evaluate(e => { const b = e.getBoundingClientRect(); return {top: b.top, bottom: b.bottom, left: b.left, right: b.right}; });
+  const inOrder = async () => {
+    const [p, pad, first, last] = await Promise.all(['.prompt', '#pad', '#hint', '#notyet'].map(box));
+    expect(pad.top).toBeGreaterThanOrEqual(p.bottom);
+    expect(first.top).toBeGreaterThan(pad.bottom + 20); // 書いていて、うっかりさわらないだけのすきま
+    return {top: p.top, bottom: last.bottom};
+  };
+  await page.setViewportSize({width: 375, height: 667});
+  await page.locator('[data-go=write]').click();
+  for (let i = 0; i < 2; i++) { // 1問目も、「わからない」のあとの2問目も
+    await expect(page.locator('.prog')).toContainText(`${i + 1} / 5`);
+    const r = await inOrder();
+    expect(r.top).toBeGreaterThanOrEqual(-1);
+    expect(r.bottom).toBeLessThanOrEqual(668);
+    await page.locator('#skip').click();
+    await page.locator('#nx').click();
+  }
+  // いちばん小さい画面でも、横にはみ出さず、ボタンの字は1行におさまる
+  await page.setViewportSize({width: 320, height: 568});
+  await inOrder();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(await page.locator('.tools .btn').evaluateAll(bs => bs.filter(b => { const r = document.createRange(); r.selectNodeContents(b); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1; }).map(b => b.textContent))).toEqual([]);
+  // 広い画面：左に問題とボタン、右に書く場所
+  await page.setViewportSize({width: 1080, height: 810});
+  const [p, t, pad] = await Promise.all(['.prompt', '.tools', '#pad'].map(box));
+  expect(t.top).toBeCloseTo(p.bottom, 0);
+  expect(pad.left).toBeGreaterThan(t.right);
+  expect(pad.top).toBeCloseTo(p.top, 0);
+});
+
 test('かきとり・学年・「習ってない」・なかまが、かんじ道場と同じように記録される', async ({page}) => {
   const {fake, a} = account();
   await setup(page, fake);
