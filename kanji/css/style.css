@@ -67,7 +67,7 @@ main.wrap{padding-block:26px 60px}
 /* かきとり */
 /* 広い画面：左に問題とボタン（1枚のカードに見せる）、右に書く場所。せまい画面：問題 → 書く場所 → ボタンの順（書く場所にさわらずに押せるように） */
 .wr{display:grid;grid-template:"p pad" auto "t pad" 1fr/minmax(0,1fr) minmax(0,auto);gap:0 24px;align-items:start}
-.wr .padbox{grid-area:pad}
+.wr .padbox{grid-area:pad;touch-action:none}
 .prompt,.tools{background:var(--card);border:2px solid var(--pen);padding:20px}
 .prompt{grid-area:p;border-bottom:0;border-radius:10px 10px 0 0;padding-bottom:0}
 .tools{grid-area:t;border-top:0;border-radius:0 0 10px 10px;padding-top:0}

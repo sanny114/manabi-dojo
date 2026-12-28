@@ -535,6 +535,46 @@ test('かきとり：せまい画面では、書く場所の下にボタンが�
   expect(pad.top).toBeCloseTo(p.top, 0);
 });
 
+test('かきとり：手のひら・ちょんとさわっただけ・途中で打ち切られた線は、まちがいに数えない。書く場所ではスクロールしない', async ({page}) => {
+  const {fake} = account();
+  await page.addInitScript(() => { Element.prototype.setPointerCapture = () => {}; }); // 作りものの指やペンは、つかまえられないため
+  await setup(page, fake);
+  const open = async k => {
+    await page.locator('#homeBtn').click(); await page.locator('[data-go=list]').click();
+    await page.locator('.klist button', {hasText: k}).click(); await page.locator('#ts').click(); await expect(page.locator('#pad')).toBeVisible();
+  };
+  // list：[合図, 番号, 場所, 種類]。場所は、いまの画の道のりの割合（0〜1）か、書く場所の中の [x, y]（幅が109）
+  const act = (k, i, list) => page.evaluate(async ([k, i, list]) => {
+    const {K} = await import('/kanji/data/g5.js'), NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', K[k].p[i]); s.append(p); document.body.append(s); const L = p.getTotalLength(), pad = document.querySelector('#pad'), b = pad.getBoundingClientRect();
+    const xy = v => { if (Array.isArray(v)) return v; const q = p.getPointAtLength(L * v); return [q.x, q.y]; };
+    for (const [type, id, v, kind = 'touch'] of list) { const [x, y] = xy(v); pad.dispatchEvent(new PointerEvent('pointer' + type, {pointerId: id, pointerType: kind, clientX: b.left + x / 109 * b.width, clientY: b.top + y / 109 * b.height, bubbles: true, cancelable: true})); }
+    s.remove();
+  }, [k, i, list]);
+  const stroke = (id, kind, from = 1) => [...(from ? [['down', id, 0, kind]] : []), ...Array.from({length: 20}, (_, i) => ['move', id, (i + 1) / 20, kind]), ['up', id, 1, kind]];
+  const is = (done, miss) => expect(page.locator('#cnt')).toHaveText(`${done} / 3 画　まちがい ${miss}`), PALM = [85, 98];
+
+  await open('久');
+  await act('久', 0, [['down', 1, 0], ['move', 1, .2], ['move', 1, .4], ['cancel', 1, .4]]); await is(0, 0); // 途中で打ち切られた
+  await expect(page.locator('#msg')).toHaveText('もう一度 書いてね'); await expect(page.locator('#live')).toHaveAttribute('points', '');
+  await act('久', 0, [['down', 2, PALM], ['up', 2, PALM]]); await is(0, 0); // ちょんとさわっただけ
+  await act('久', 0, [['down', 3, PALM], ...stroke(4), ['move', 3, [80, 60]], ['up', 3, [80, 60]]]); await is(1, 0); // 手のひら → 指。あとから手のひらが動いても数えない
+  await act('久', 1, [['down', 5, 0], ['down', 6, PALM], ['move', 5, .3], ['up', 6, PALM], ...stroke(5, 'touch', 0)]); await is(2, 0); // 指 → 手のひら
+  await act('久', 2, [['down', 7, [20, 90]], ['move', 7, [60, 92]], ['move', 7, [95, 90]], ['up', 7, [95, 90]]]); await is(2, 1); // ちがう線は、今までどおり まちがい
+  await page.locator('#redo').click(); await is(0, 1);
+  await act('久', 0, [['down', 8, PALM], ['move', 8, [70, 90]], ...stroke(9, 'pen'), ['up', 8, PALM]]); await is(1, 1); // 手のひら → ペン
+  await act('久', 1, [['down', 10, PALM], ['move', 10, [40, 95]], ['up', 10, [40, 95]]]); await is(1, 1); // ペンで書いたすぐあとの手のひら
+  await page.waitForTimeout(1600); await act('久', 1, stroke(11)); await is(2, 1); // 少したてば、指でも書ける
+
+  // 「、」のような短い画は、短く書いても正解になる
+  await open('永'); await act('永', 0, [['down', 12, .4], ['move', 12, .5], ['up', 12, .6]]); await expect(page.locator('#cnt')).toHaveText('1 / 5 画　まちがい 0');
+
+  // 書く場所の中だけ、スクロールを止める
+  const stopped = s => page.locator(s).evaluate(e => ['touchstart', 'touchmove'].map(t => !e.dispatchEvent(new Event(t, {bubbles: true, cancelable: true}))));
+  expect(await stopped('#pad')).toEqual([true, true]); expect(await stopped('.prompt')).toEqual([false, false]);
+  expect(await page.locator('.padbox').evaluate(e => getComputedStyle(e).touchAction)).toBe('none');
+});
+
 test('かきとり・学年・「習ってない」・なかまが、かんじ道場と同じように記録される', async ({page}) => {
   const {fake, a} = account();
   await setup(page, fake);

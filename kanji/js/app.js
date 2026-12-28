@@ -1,8 +1,8 @@
 // かんじ道場の画面と操作を、まなび道場の中の「漢字のページ」として使う。
 // 練習の画面（かきとり・クイズ・いちらん・なかま）は、かんじ道場のものをそのまま使っている。
-// ちがうところ：だれがやるかは まなび道場で選んだ子で決まる／なかまとスタンプは、まなび道場の全教科の合計で数える／記録は「やったこと」として store.js に渡す／子どもの追加・名前の変更はしない
+// ちがうところ：だれがやるかは まなび道場で選んだ子で決まる／なかまとスタンプは、まなび道場の全教科の合計で数える／記録は「やったこと」として store.js に渡す／子どもの追加・名前の変更はしない／かきとりで、手のひら・ちょんとさわっただけの線・途中で打ち切られた線を、まちがいに数えない
 import {K,GL,GR,QD,RADN,GRADES,QUIZ_GRADES,loadGrades,gradeLabel} from './data.js';
-import {expected,judge} from './judge.js';
+import {expected,judge,plen} from './judge.js';
 import {CH,NEEDTXT,charSVG,loadCharImages} from './characters.js';
 import {kids,kidInfo,curId,setCur,kid,stateOf,act} from './store.js';
 import * as sync from './sync.js';
@@ -391,6 +391,8 @@ function wordHTML(k,trace){
   const [w,,kr]=K[k].w;
   return [...w].map(c=>c===k?(trace?`<span style="color:var(--acc)">${c}</span>`:`<span class="hole">${esc(kr)}</span>`):esc(c)).join('');
 }
+const TAP=4,PEN_WAIT=1500; // TAP：これより短い線は、まちがいに数えない（書く場所の幅が109） / PEN_WAIT：ペンのあと、指や手のひらを受け付けない時間（ミリ秒）
+let penAt=0; // 最後にペンで書いた時刻
 function write(opt){
   const list=opt.list,trace=!!opt.trace;let idx=0,results=[];
   const mode=trace?'trace':opt.title==='ふくしゅう'?'review':'write';
@@ -398,7 +400,7 @@ function write(opt){
   const step=()=>{
     if(idx>=list.length){if(!results.length){go('home');return}return writeDone(list,results,opt)}
     const k=list[idx],EX=expected(k),n=EX.length;
-    let cur=0,miss=Array(n).fill(0),total=0,helped=false,busy=false,pts=null,pid=null;
+    let cur=0,miss=Array(n).fill(0),total=0,helped=false,busy=false;
     V.innerHTML=`<div class="wr"><div class="prompt">
       <div class="prog">${esc(opt.title||'かきとり')}　${idx+1} / ${list.length}</div>
       <div class="word kj">${wordHTML(k,trace)}</div>
@@ -420,16 +422,30 @@ function write(opt){
     $('.wr').scrollIntoView({block:'nearest'}); // せまい画面でも、問題からボタンまでがなるべく1画面に入るところから始める
     const P=e=>{const r=pad.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*109,y:(e.clientY-r.top)/r.height*109}};
     const animStroke=(g,d,dur=500)=>new Promise(res=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);g.append(p);const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;const a=p.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:dur,fill:'forwards',easing:'ease-in-out'});a.onfinish=()=>res(p);a.oncancel=()=>res(p)});
-    pad.addEventListener('pointerdown',e=>{if(busy||pid!==null||cur>=n)return;pid=e.pointerId;pad.setPointerCapture(pid);pts=[P(e)];live.setAttribute('points','');e.preventDefault()});
-    pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e]))pts.push(P(ev));live.setAttribute('points',pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '))});
-    const up=e=>{if(e.pointerId!==pid)return;pid=null;const raw=pts;pts=null;live.setAttribute('points','');
-      if(!raw||!raw.length)return;
-      const r=judge(EX,cur,raw,miss[cur]>=3);
+    // さわっているものごとに線を持つ。手のひらが先にさわっていても、書いている指やペンの線で判定するため
+    const on=new Map(),len=s=>plen(s.pts);
+    const top=()=>[...on.values()].reduce((a,b)=>a&&len(a)>=len(b)?a:b,null);
+    const draw=()=>{const s=top();live.setAttribute('points',s?s.pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' '):'')};
+    // iPadのSafariは、SVGの touch-action:none を守らないことがある。外側の枠でも、スクロールを止める
+    for(const t of ['touchstart','touchmove'])pad.parentElement.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+    pad.addEventListener('pointerdown',e=>{if(busy||cur>=n)return;
+      const pen=e.pointerType==='pen';
+      if(pen){penAt=Date.now();for(const [id,s] of on)if(!s.pen)on.delete(id)} // ペンがさわったら、手のひらや指の線は使わない
+      else if([...on.values()].some(s=>s.pen)||Date.now()-penAt<PEN_WAIT)return;
+      if(e.isPrimary)on.clear(); // 1本目の指なら、ほかにさわっているものはないはず。離した合図が届かなかった線を残さない
+      on.set(e.pointerId,{pen,pts:[P(e)]});pad.setPointerCapture(e.pointerId);draw();e.preventDefault()});
+    pad.addEventListener('pointermove',e=>{const s=on.get(e.pointerId);if(!s)return;const c=e.getCoalescedEvents?.();for(const ev of c?.length?c:[e])s.pts.push(P(ev));draw()});
+    // 途中で打ち切られた線（スクロールや、iPadのほかの操作に変わったとき）は、判定しないで消す
+    pad.addEventListener('pointercancel',e=>{if(!on.delete(e.pointerId))return;draw();if(!on.size)setMsg('もう一度 書いてね','')});
+    pad.addEventListener('pointerup',e=>{const s=on.get(e.pointerId);if(!s)return;on.delete(e.pointerId);draw();if(s.pen)penAt=Date.now();
+      if(cur>=n||[...on.values()].some(o=>len(o)>len(s)))return; // ほかに書いている線があれば、そちらを待つ
+      const r=judge(EX,cur,s.pts,miss[cur]>=3);
+      if(!r.ok&&len(s)<TAP)return; // ちょんとさわっただけ（「、」のような短い画は、場所が合っていれば上で正解になる）
+      on.clear();draw();
       if(r.ok){const p=document.createElementNS(NS,'path');p.setAttribute('d',K[k].p[cur]);dn.append(p);hn.innerHTML='';cur++;setMsg(cur<n?'いいね！':'できた！','ok');tone([520+cur*30],.08);cnt();if(cur>=n)finish()}
       else{miss[cur]++;total++;sNg();setMsg(r.msg,'ng');pad.classList.remove('shake');void pad.offsetWidth;pad.classList.add('shake');cnt();
         if(miss[cur]===3){setMsg('お手本の赤い線をなぞってね','ng');helped=true;hn.innerHTML='';animStroke(hn,K[k].p[cur],600)}}
-    };
-    pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
+    });
     $('#hint').onclick=()=>{if(busy||cur>=n)return;helped=true;hn.innerHTML='';animStroke(hn,K[k].p[cur],600);setMsg(`${cur+1}画目はここから`,'')};
     $('#anim').onclick=async()=>{if(busy)return;busy=true;helped=true;const g=document.createElementNS(NS,'g');g.setAttribute('stroke','#ff5d73');g.setAttribute('stroke-width','5');g.setAttribute('opacity','.6');pad.append(g);
       for(let i=0;i<n;i++)await animStroke(g,K[k].p[i],Math.min(700,250+EX[i].L*6));await new Promise(r=>setTimeout(r,700));g.remove();busy=false;setMsg(`つづきの${cur+1}画目から書いてね`,'')};
