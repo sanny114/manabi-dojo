@@ -106,6 +106,7 @@ test('2台の記録を足し合わせる。二重にならず、2人は混ざら
 });
 
 test('学習が終わるか、途中でやめると送る。ほかの端末は、開いたときに受け取り、ホームの数が変わる', async ({page, browser}, info) => {
+  test.setTimeout(120_000); // 2台分を動かすので、長めに待つ
   const {fake, a} = account();
   await device(page, fake, {テストA: a}); await begin(page);
   const ctx = await browser.newContext(info.project.use), p2 = await ctx.newPage();

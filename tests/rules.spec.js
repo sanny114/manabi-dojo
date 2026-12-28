@@ -108,6 +108,9 @@ test('単元のおまかせ：やりかけ → まだの単元（並び順）。
   expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'])).toEqual(['u1', 5]); // 「覚えてない」が残っている
   expect(pick(['u1.1', 'skipped'], ['u1.2', 'practiced'], ['u1.1', 'practiced'])).toEqual(['u2', 4]);
   expect(pick(['u2.1'], ['u2.2'], ['u3.1'], ['u3.2'], ['u1.1'], ['u1.2'])).toEqual([undefined, 0]);
+  list.forEach(({unit}, i) => { unit.grade = i ? 5 : 3; }); // u1 だけ3年生：やさしい学年が、やりかけより先
+  expect(pick(['u3.1'])).toEqual(['u1', 5]);
+  expect(pick(['u3.1'], ['u1.1'], ['u1.2'])).toEqual(['u3', 3]);
 });
 test('まだ解いていない問題：もう1周は、しるしがあるときだけ、解いた回数の少ないものから', () => {
   const qs = ['a', 'b', 'c'].map(questionId => ({questionId})), t = n => `2026-01-0${n}T00:00:00.000Z`;

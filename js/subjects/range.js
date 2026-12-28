@@ -2,14 +2,14 @@
 import {getMeta, setMeta} from '../core/db.js';
 import {bundle} from './catalog.js';
 
-// 選んだ単元だけを1つにまとめたもの（unitId は range）。まだ選んでいなければ、その子の学年の全部（問題がない学年なら、公開中の全部）。
+// 選んだ単元だけを1つにまとめたもの（unitId は range）。まだ選んでいなければ、その子の学年までの全部（1つもなければ、公開中の全部）。
 // 全部を選んだときは「選んでいない」のと同じに覚えるので、あとから足した単元も自動で入る
 export async function rangeUnit(subject, subjectId, kid) {
   const open = await subject.openUnits(), ids = (await getMeta('range'))?.[kid.profileId]?.[subjectId] || [];
   const mine = open.filter(u => ids.includes(u.unitId));
   return bundle('range', 'はんい', mine.length ? mine : standard(open, kid));
 }
-const standard = (open, kid) => { const own = open.filter(u => u.grade === kid.grade); return own.length ? own : open; };
+const standard = (open, kid) => { const own = open.filter(u => u.grade <= kid.grade); return own.length ? own : open; };
 export async function saveRange(subject, subjectId, kid, ids) {
   const base = standard(await subject.openUnits(), kid), all = (await getMeta('range')) || {};
   const same = base.length === ids.length && base.every(u => ids.includes(u.unitId));

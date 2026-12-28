@@ -9,7 +9,8 @@ export function loadJSON(path) {
   return files.get(path);
 }
 
-const uniq = (list, key) => [...new Map(list.map(x => [key(x), x])).values()];
+// 同じものが2つあれば、先のもの（やさしい学年のほう）を残す
+const uniq = (list, key) => [...new Map(list.map(x => [key(x), x]).reverse()).values()].reverse();
 // 公開中の単元をいくつかまとめて、1つの大きな単元のように扱う。parts に中の単元が入る。
 //   ID … range：子どもが選んだ「出すはんい」（range.js） / all：公開中の全部 / g5 など：学年ぜんぶ
 export const isWhole = id => /^(g[1-6]|all|range)$/.test(id);

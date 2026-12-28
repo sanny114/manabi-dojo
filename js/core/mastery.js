@@ -88,12 +88,12 @@ export function leftQuestions(questions, attempts, modeId, lap = 0) {
     at: new Map(questions.map(q => [q.questionId, of(q)?.at || ''])),
   };
 }
-// 単元をアプリがえらぶとき。やりかけの単元（いくつもあれば、最後にやったもの） → まだの単元（並び順）
-//   list：[{unit, questions: その単元の、そのモードの問題}]（並び順）、left・at：leftQuestions の結果
+// 単元をアプリがえらぶとき。まだの問題がある、いちばん前の学年の中で、やりかけの単元（いくつもあれば、最後にやったもの） → まだの単元（並び順）
+//   list：[{unit, questions: その単元の、そのモードの問題}]（学年、並び順）、left・at：leftQuestions の結果
 export function pickUnit(list, {left, at}) {
   const ids = new Set(left.map(q => q.questionId));
   const units = list.map(({unit, questions}) => ({unit, all: questions.length, n: questions.filter(q => ids.has(q.questionId)).length, at: questions.reduce((t, q) => at.get(q.questionId) > t ? at.get(q.questionId) : t, '')})).filter(u => u.n);
-  const begun = units.filter(u => u.n < u.all);
+  const begun = units.filter(u => u.n < u.all && u.unit.grade === units[0].unit.grade);
   return (begun.length ? begun.reduce((x, y) => y.at > x.at ? y : x) : units[0])?.unit;
 }
 
