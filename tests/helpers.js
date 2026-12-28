@@ -77,7 +77,7 @@ export const addCorrect = (page, n) => page.evaluate(async n => {
   await R.endSession(s.sessionId, 'quit');
 }, n);
 // 公開している単元 [名前, 単元ID, 図鑑でしぼる仲間, その数]
-export const UNITS = [['自己紹介', 'en-g5-intro', 'じぶんのこと', 3], ['好きなもの', 'en-g5-likes', 'くだもの', 3], ['誕生日', 'en-g5-birthday', '日にち', 4], ['できること', 'en-g5-can', 'うごき', 4], ['時間割', 'en-g5-subjects', '教科', 9], ['食べ物と注文', 'en-g5-order', '飲みもの', 4], ['一日の生活と時刻', 'en-g5-routine', '食事', 3]];
+export const UNITS = [['自己紹介', 'en-g5-intro', 'じぶんのこと', 3], ['好きなもの', 'en-g5-likes', 'くだもの', 3], ['誕生日', 'en-g5-birthday', '日にち', 4], ['できること', 'en-g5-can', 'うごき', 4], ['時間割', 'en-g5-subjects', '教科', 9], ['道案内', 'en-g5-directions', '道案内', 3], ['食べ物と注文', 'en-g5-order', '飲みもの', 4], ['一日の生活と時刻', 'en-g5-routine', '食事', 3], ['季節と行事', 'en-g5-seasons-events', '季節', 4]];
 // 仮の読み上げ。呼ばれた文と、止めた回数を残す
 export const fakeVoice = page => page.addInitScript(() => {
   const spoken = window.spoken = []; let cur = null;

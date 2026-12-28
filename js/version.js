@@ -1,2 +1,2 @@
 // アプリの版。公開するたびに上げる（保護者メニューの「最新にする」が、この値を見くらべる）
-export const VERSION = '0.13.0';
+export const VERSION = '0.14.0';

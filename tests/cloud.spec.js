@@ -72,6 +72,7 @@ test('始めるまでは、英語などの記録を送らない。ログイン�
 });
 
 test('2台の記録を足し合わせる。二重にならず、2人は混ざらず、漢字の表は変わらない', async ({page, browser}, info) => {
+  test.setTimeout(120_000); // 2台分の画面を動かすので、長めに待つ
   const {fake, a, b} = account();
   const log = await device(page, fake, {テストA: a, テストB: b});
   expect(await study(page, 'テストA', [1])).toBe(5); // 5問（1問まちがい）
