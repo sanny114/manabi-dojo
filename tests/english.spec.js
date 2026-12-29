@@ -230,8 +230,9 @@ for (const [name, id] of UNITS) test(`「${name}」の単元：絵が出て、4�
   await begin('flashcards');
   for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await pics(1); await fits(page); await page.getByRole('button', {name: '覚えた'}).click(); }
   await begin('spelling');
-  for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); await pics(1); const ja = await page.locator('#q .big').textContent(); await put(page, [...data.words.find(w => w.ja === ja).en]); await fits(page); await check(page); await next(page); }
-  await expect(page.locator('.score')).toHaveText('5 / 5'); await begin('sentence-order');
+  const n = Math.min(5, data.words.filter(w => w.spell !== false && /^[a-z]+$/i.test(w.en)).length); // 短いことばが4つしかない単元は、4問で終わる
+  for (let i = 1; i <= n; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / ${n}`); await pics(1); const ja = await page.locator('#q .big').textContent(); await put(page, [...data.words.find(w => w.ja === ja).en]); await fits(page); await check(page); await next(page); }
+  await expect(page.locator('.score')).toHaveText(`${n} / ${n}`); await begin('sentence-order');
   for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); const ja = await page.locator('#q .big').textContent(), q = data.questions.find(x => x.prompt === ja); await pics(q.image ? 1 : 0); await put(page, q.acceptedOrders.at(-1)); await fits(page); await check(page); await next(page); }
   await expect(page.locator('.score')).toHaveText('5 / 5'); await begin('dialogue');
   for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); await fits(page); await page.locator('.choices [data-id=a]').click(); await next(page); }
