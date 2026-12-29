@@ -1,0 +1,31 @@
+{
+  "kind": "pair",
+  "letters": [
+    {"letter":"A","name":"エー","others":["o","e","d"],"explanationJa":"大文字の A と 小文字の a は、どちらも「エー」だよ。"},
+    {"letter":"B","name":"ビー","others":["d","p","h"],"explanationJa":"大文字の B と 小文字の b は、どちらも「ビー」だよ。b は、まるい ところが 右がわに あるよ。"},
+    {"letter":"C","name":"スィー","others":["o","e","s"],"explanationJa":"大文字の C と 小文字の c は、どちらも「スィー」だよ。"},
+    {"letter":"D","name":"ディー","others":["b","q","a"],"explanationJa":"大文字の D と 小文字の d は、どちらも「ディー」だよ。d は、まるい ところが 左がわに あるよ。"},
+    {"letter":"E","name":"イー","others":["c","a","o"],"explanationJa":"大文字の E と 小文字の e は、どちらも「イー」だよ。"},
+    {"letter":"F","name":"エフ","others":["t","j","k"],"explanationJa":"大文字の F と 小文字の f は、どちらも「エフ」だよ。"},
+    {"letter":"G","name":"ジー","others":["q","y","p"],"explanationJa":"大文字の G と 小文字の g は、どちらも「ジー」だよ。"},
+    {"letter":"H","name":"エイチ","others":["n","b","k"],"explanationJa":"大文字の H と 小文字の h は、どちらも「エイチ」だよ。h は、n の 左の ぼうが 上に 長く のびた 形だよ。"},
+    {"letter":"I","name":"アイ","others":["j","t","f"],"explanationJa":"大文字の I と 小文字の i は、どちらも「アイ」だよ。i は、上に 点が あるよ。"},
+    {"letter":"J","name":"ジェイ","others":["i","g","y"],"explanationJa":"大文字の J と 小文字の j は、どちらも「ジェイ」だよ。j は、上に 点が あって、下が 左に まがるよ。"},
+    {"letter":"K","name":"ケイ","others":["h","x","t"],"explanationJa":"大文字の K と 小文字の k は、どちらも「ケイ」だよ。"},
+    {"letter":"L","name":"エル","others":["i","t","f"],"explanationJa":"大文字の L と 小文字の l は、どちらも「エル」だよ。"},
+    {"letter":"M","name":"エム","others":["n","w","u"],"explanationJa":"大文字の M と 小文字の m は、どちらも「エム」だよ。m は、山が 2つだよ。"},
+    {"letter":"N","name":"エヌ","others":["m","h","u"],"explanationJa":"大文字の N と 小文字の n は、どちらも「エヌ」だよ。n は、山が 1つだよ。"},
+    {"letter":"O","name":"オー","others":["c","e","a"],"explanationJa":"大文字の O と 小文字の o は、どちらも「オー」だよ。"},
+    {"letter":"P","name":"ピー","others":["q","b","g"],"explanationJa":"大文字の P と 小文字の p は、どちらも「ピー」だよ。p は、ぼうが 下に のびて、まるい ところが 右がわだよ。"},
+    {"letter":"Q","name":"キュー","others":["p","g","d"],"explanationJa":"大文字の Q と 小文字の q は、どちらも「キュー」だよ。q は、ぼうが 下に のびて、まるい ところが 左がわだよ。"},
+    {"letter":"R","name":"アール","others":["n","f","v"],"explanationJa":"大文字の R と 小文字の r は、どちらも「アール」だよ。"},
+    {"letter":"S","name":"エス","others":["z","c","a"],"explanationJa":"大文字の S と 小文字の s は、どちらも「エス」だよ。"},
+    {"letter":"T","name":"ティー","others":["f","l","i"],"explanationJa":"大文字の T と 小文字の t は、どちらも「ティー」だよ。"},
+    {"letter":"U","name":"ユー","others":["n","v","w"],"explanationJa":"大文字の U と 小文字の u は、どちらも「ユー」だよ。u は、下が まるいよ。"},
+    {"letter":"V","name":"ヴィー","others":["u","w","y"],"explanationJa":"大文字の V と 小文字の v は、どちらも「ヴィー」だよ。v は、下が とがって いるよ。"},
+    {"letter":"W","name":"ダブリュー","others":["m","v","u"],"explanationJa":"大文字の W と 小文字の w は、どちらも「ダブリュー」だよ。"},
+    {"letter":"X","name":"エックス","others":["k","z","y"],"explanationJa":"大文字の X と 小文字の x は、どちらも「エックス」だよ。"},
+    {"letter":"Y","name":"ワイ","others":["v","g","j"],"explanationJa":"大文字の Y と 小文字の y は、どちらも「ワイ」だよ。"},
+    {"letter":"Z","name":"ズィー","others":["s","x","n"],"explanationJa":"大文字の Z と 小文字の z は、どちらも「ズィー」だよ。"}
+  ]
+}

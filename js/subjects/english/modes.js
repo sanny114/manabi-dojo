@@ -8,6 +8,7 @@ import {listen} from '../listen.js';
 import {picHTML, wirePic} from '../pic.js';
 import {renderListening} from './listening.js';
 import {renderSpeaking} from './speaking.js';
+import {renderLetters} from './letters.js';
 import {collectionScreen, found} from './collection.js';
 
 export const modes = {
@@ -17,11 +18,12 @@ export const modes = {
   dialogue: {title: '英会話チャレンジ', icon: '話', desc: 'ぴったりの返事をえらぼう', status: 'open'},
   listening: {title: 'リスニング', icon: '聞', desc: '英語をきいて えらぼう', status: 'open'},
   pronunciation: {title: '発音チャレンジ', icon: '声', desc: 'お手本をきいて 言ってみよう', status: 'open'},
+  letters: {title: 'アルファベット', icon: 'Aa', desc: '文字の 形と 名前を おぼえよう', status: 'open'},
   review: {title: '復習', icon: '復', desc: 'もう一度やってみよう', status: 'open', all: true, empty: {title: 'きょうの復習は おやすみ！', text: 'まちがえた問題や、しばらくたった問題が ここに出るよ。ほかのモードで あそぼう'}},
   collection: {title: '単語図鑑', icon: '図', desc: '見つけたことばを ながめよう', status: 'open', all: true, screen: collectionScreen},
 };
 // 教材チェックで、問題に必ず入っているか見る項目
-export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint'], listening: ['sayText'], pronunciation: ['en', 'ja', 'sayText']};
+export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint'], listening: ['sayText'], pronunciation: ['en', 'ja', 'sayText'], letters: ['sayText', 'name', 'hint']};
 
 let hide = 'ja'; // 単語カードの表でかくすほう。始めるたびに日本語に戻す
 // only：出してよい問題（Set：questionId）。まだ解いていない問題だけを出すとき（core/mastery.js の leftQuestions）に渡す
@@ -53,6 +55,7 @@ export async function tileNotes(questions, words, {subjectId, unit, profileId}) 
 export function renderItem(el, item, api) {
   if (item.modeId === 'flashcards') return card(el, item, api);
   let clean;
+  if (item.modeId === 'letters') return renderLetters(el, item, api);
   if (item.modeId === 'listening') return renderListening(el, item, api);
   if (item.modeId === 'pronunciation') { clean = renderSpeaking(el, item, api); wirePic(el); return clean; }
   if (item.modeId === 'spelling') {

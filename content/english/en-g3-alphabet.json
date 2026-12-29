@@ -1,0 +1,31 @@
+{
+  "kind": "upper",
+  "letters": [
+    {"letter":"A","name":"エー","others":["R","V","M"],"explanationJa":"「エー」は A だよ。"},
+    {"letter":"B","name":"ビー","others":["R","S","Q"],"explanationJa":"「ビー」は B だよ。"},
+    {"letter":"C","name":"スィー","others":["O","S","U"],"explanationJa":"「スィー」は C だよ。"},
+    {"letter":"D","name":"ディー","others":["O","R","L"],"explanationJa":"「ディー」は D だよ。"},
+    {"letter":"E","name":"イー","others":["F","H","I"],"explanationJa":"「イー」は E だよ。"},
+    {"letter":"F","name":"エフ","others":["E","K","I"],"explanationJa":"「エフ」は F だよ。"},
+    {"letter":"G","name":"ジー","others":["Q","O","S"],"explanationJa":"「ジー」は G だよ。"},
+    {"letter":"H","name":"エイチ","others":["N","I","E"],"explanationJa":"「エイチ」は H だよ。"},
+    {"letter":"I","name":"アイ","others":["T","L","J"],"explanationJa":"「アイ」は I だよ。"},
+    {"letter":"J","name":"ジェイ","others":["U","I","L"],"explanationJa":"「ジェイ」は J だよ。"},
+    {"letter":"K","name":"ケイ","others":["X","Y","R"],"explanationJa":"「ケイ」は K だよ。"},
+    {"letter":"L","name":"エル","others":["I","T","H"],"explanationJa":"「エル」は L だよ。"},
+    {"letter":"M","name":"エム","others":["W","H","V"],"explanationJa":"「エム」は M だよ。"},
+    {"letter":"N","name":"エヌ","others":["Z","H","U"],"explanationJa":"「エヌ」は N だよ。"},
+    {"letter":"O","name":"オー","others":["Q","C","N"],"explanationJa":"「オー」は O だよ。"},
+    {"letter":"P","name":"ピー","others":["R","F","Q"],"explanationJa":"「ピー」は P だよ。"},
+    {"letter":"Q","name":"キュー","others":["O","G","A"],"explanationJa":"「キュー」は Q だよ。"},
+    {"letter":"R","name":"アール","others":["P","K","W"],"explanationJa":"「アール」は R だよ。"},
+    {"letter":"S","name":"エス","others":["Z","J","O"],"explanationJa":"「エス」は S だよ。"},
+    {"letter":"T","name":"ティー","others":["I","F","J"],"explanationJa":"「ティー」は T だよ。"},
+    {"letter":"U","name":"ユー","others":["V","J","N"],"explanationJa":"「ユー」は U だよ。"},
+    {"letter":"V","name":"ヴィー","others":["Y","W","A"],"explanationJa":"「ヴィー」は V だよ。"},
+    {"letter":"W","name":"ダブリュー","others":["M","V","K"],"explanationJa":"「ダブリュー」は W だよ。"},
+    {"letter":"X","name":"エックス","others":["Y","K","Z"],"explanationJa":"「エックス」は X だよ。"},
+    {"letter":"Y","name":"ワイ","others":["V","X","K"],"explanationJa":"「ワイ」は Y だよ。"},
+    {"letter":"Z","name":"ズィー","others":["S","Y","A"],"explanationJa":"「ズィー」は Z だよ。"}
+  ]
+}

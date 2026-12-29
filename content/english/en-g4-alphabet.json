@@ -1,0 +1,31 @@
+{
+  "kind": "lower",
+  "letters": [
+    {"letter":"A","name":"エー","others":["o","u","d"],"explanationJa":"「エー」は a だよ。大文字は A だね。"},
+    {"letter":"B","name":"ビー","others":["h","o","l"],"explanationJa":"「ビー」は b だよ。大文字は B だね。"},
+    {"letter":"C","name":"スィー","others":["o","a","s"],"explanationJa":"「スィー」は c だよ。大文字は C だね。"},
+    {"letter":"D","name":"ディー","others":["a","l","q"],"explanationJa":"「ディー」は d だよ。大文字は D だね。"},
+    {"letter":"E","name":"イー","others":["o","a","u"],"explanationJa":"「イー」は e だよ。大文字は E だね。"},
+    {"letter":"F","name":"エフ","others":["t","j","r"],"explanationJa":"「エフ」は f だよ。大文字は F だね。"},
+    {"letter":"G","name":"ジー","others":["q","y","j"],"explanationJa":"「ジー」は g だよ。大文字は G だね。"},
+    {"letter":"H","name":"エイチ","others":["n","b","r"],"explanationJa":"「エイチ」は h だよ。大文字は H だね。"},
+    {"letter":"I","name":"アイ","others":["j","l","t"],"explanationJa":"「アイ」は i だよ。大文字は I だね。"},
+    {"letter":"J","name":"ジェイ","others":["i","g","f"],"explanationJa":"「ジェイ」は j だよ。大文字は J だね。"},
+    {"letter":"K","name":"ケイ","others":["x","t","y"],"explanationJa":"「ケイ」は k だよ。大文字は K だね。"},
+    {"letter":"L","name":"エル","others":["i","t","k"],"explanationJa":"「エル」は l だよ。大文字は L だね。"},
+    {"letter":"M","name":"エム","others":["w","h","r"],"explanationJa":"「エム」は m だよ。大文字は M だね。"},
+    {"letter":"N","name":"エヌ","others":["h","u","r"],"explanationJa":"「エヌ」は n だよ。大文字は N だね。"},
+    {"letter":"O","name":"オー","others":["c","a","u"],"explanationJa":"「オー」は o だよ。大文字は O だね。"},
+    {"letter":"P","name":"ピー","others":["q","y","n"],"explanationJa":"「ピー」は p だよ。大文字は P だね。"},
+    {"letter":"Q","name":"キュー","others":["p","y","a"],"explanationJa":"「キュー」は q だよ。大文字は Q だね。"},
+    {"letter":"R","name":"アール","others":["n","v","h"],"explanationJa":"「アール」は r だよ。大文字は R だね。"},
+    {"letter":"S","name":"エス","others":["z","o","a"],"explanationJa":"「エス」は s だよ。大文字は S だね。"},
+    {"letter":"T","name":"ティー","others":["f","i","k"],"explanationJa":"「ティー」は t だよ。大文字は T だね。"},
+    {"letter":"U","name":"ユー","others":["n","v","a"],"explanationJa":"「ユー」は u だよ。大文字は U だね。"},
+    {"letter":"V","name":"ヴィー","others":["y","u","r"],"explanationJa":"「ヴィー」は v だよ。大文字は V だね。"},
+    {"letter":"W","name":"ダブリュー","others":["v","m","y"],"explanationJa":"「ダブリュー」は w だよ。大文字は W だね。"},
+    {"letter":"X","name":"エックス","others":["k","z","y"],"explanationJa":"「エックス」は x だよ。大文字は X だね。"},
+    {"letter":"Y","name":"ワイ","others":["v","j","u"],"explanationJa":"「ワイ」は y だよ。大文字は Y だね。"},
+    {"letter":"Z","name":"ズィー","others":["s","r","y"],"explanationJa":"「ズィー」は z だよ。大文字は Z だね。"}
+  ]
+}
