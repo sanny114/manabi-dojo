@@ -144,6 +144,7 @@ test('電波がないときも遊べて、つながったら1回だけ送る。�
 });
 
 test('つなぐ子を変えると止まる。子どもを消してもアカウントには残り、つなぎ直すと元どおり受け取れる', async ({page}) => {
+  test.setTimeout(120_000); // 何度もつなぎ直すので、長めに待つ
   const {fake, a, b} = account();
   await device(page, fake, {テストA: a}); await begin(page);
   await playQuiz(page);

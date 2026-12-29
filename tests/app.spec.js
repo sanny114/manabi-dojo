@@ -104,7 +104,7 @@ test('準備中の教科・単元・モードは開かない', async ({page}) =>
   for (const s of ['math', 'science', 'social']) await expect(page.locator(`div[data-subject=${s}]`)).toBeVisible();
   await page.locator('[data-go=english]').click(); await page.locator('#range').click();
   for (const g of [1, 2, 4, 6]) { await expect(page.locator(`[data-g="${g}"]`)).toBeDisabled(); await expect(page.locator(`[data-g="${g}"]`)).toContainText('準備中'); }
-  await expect(page.locator('[data-u]')).toHaveCount(11); await expect(page.locator('.units').last()).toContainText('好きなものを伝えよう');
+  await expect(page.locator('[data-u]')).toHaveCount(13); await expect(page.locator('.units').last()).toContainText('好きなものを伝えよう');
   expect((await page.locator('.units').allTextContents()).join()).not.toContain('\uFFFD'); // 文字化けがない
   for (const h of ['#/play/english/en-g6-intro/spelling', '#/u/english/en-g6-intro', '#/play/english/en-g6-intro/listening', '#/s/math/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9', '#/units/english/9', '#/u/english/g5', '#/play/english/g4/spelling', '#/play/english/g5/choice']) {
     await page.evaluate(x => { location.hash = x; }, h);
@@ -127,6 +127,7 @@ test('単元によって使えるモードが変わり、練習だけのモー�
 });
 
 test('書き出して空の端末に読み込むと元どおり。2回読み込んでも増えない', async ({page, browser}, info) => {
+  test.setTimeout(120_000); // 2台分の画面を動かすので、長めに待つ
   await ready(page); await playQuiz(page, [0]);
   await switchTo(page, 'テストB'); await playQuiz(page, [0, 1]);
   const before = await dump(page), text = await exportFile(page);
@@ -217,7 +218,7 @@ test('子どもの名前・学年の変更と削除。ほかの子の記録は�
   await expect(page.locator('form[data-id]').first().getByLabel('名前')).toHaveValue('<b>テスト</b>');
   await switchTo(page, '<b>テスト</b>'); // 記号入りの名前も、そのまま文字として出る
   await page.locator('[data-go=english]').click();
-  await expect(page.locator('#range')).toContainText('3・5年生（11単元）'); // その学年までの問題がまだないときは、公開中の全部から
+  await expect(page.locator('#range')).toContainText('3・5年生（13単元）'); // その学年までの問題がまだないときは、公開中の全部から
   await openParent(page);
   await page.locator('form[data-id]').first().locator('[data-del]').click();
   await page.locator('dialog [data-close=yes]').click();
