@@ -3,7 +3,7 @@
 // ちがうところ：だれがやるかは まなび道場で選んだ子で決まる／なかまとスタンプは、まなび道場の全教科の合計で数える／記録は「やったこと」として store.js に渡す／子どもの追加・名前の変更はしない／かきとりで、手のひら・ちょんとさわっただけの線・途中で打ち切られた線を、まちがいに数えない
 import {K,GL,GR,QD,RADN,GRADES,QUIZ_GRADES,loadGrades,gradeLabel} from './data.js';
 import {expected,judge,plen} from './judge.js';
-import {CH,NEEDTXT,charSVG,loadCharImages} from './characters.js';
+import {CH,NEEDTXT,SHARED,charSVG,loadCharImages} from './characters.js';
 import {kids,kidInfo,curId,setCur,kid,stateOf,act} from './store.js';
 import * as sync from './sync.js';
 import {loadProfiles,profiles,current,setKanjiKids} from '../../js/core/profiles.js';
@@ -66,7 +66,7 @@ function checkUnlock(){
   const k=kid(),st=statOf(k);
   for(const c of CH){
     const had=k.chars.includes(c.id);
-    if(!had&&unlocked(c,st))act({o:'char',id:c.id}); // 漢字の記録に書くのは、漢字だけで条件をみたした仲間（かんじ道場と同じ）
+    if(!had&&SHARED.has(c.id)&&unlocked(c,st))act({o:'char',id:c.id}); // 漢字の記録に書くのは、かんじ道場にもいる仲間が、漢字だけで条件をみたしたとき（かんじ道場と同じ）
     if(order.some(x=>x.id===c.id)||!isFriend(c,totalOf(k)))continue;
     order.push({id:c.id});noteFriends(me.profileId,had?[c.id]:[],[c.id]).catch(e=>console.error(e));
     if(!had){sFan();

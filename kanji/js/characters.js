@@ -9,8 +9,12 @@ export const CH=[
  {id:'hoshi',name:'ほしぽん',c:'#ffe14d',ear:'none',acc:'star',need:['days',10],say:'10日分のスタンプだ'},
  {id:'kumo',name:'くもじい',c:'#dfe6f2',ear:'none',acc:'cloud',need:['correct',300],say:'ほっほ、300問とな'},
  {id:'ryu',name:'りゅうた',c:'#5bd1a5',ear:'horn',acc:'none',need:['passed',100],say:'100字マスター！'},
- {id:'kira',name:'きらりん',c:'#ff7ab6',ear:'bunny',acc:'crown',need:['all',1],say:'えらんだ学年の字、ぜんぶ書けたね！'}
+ {id:'kira',name:'きらりん',c:'#ff7ab6',ear:'bunny',acc:'crown',need:['all',1],say:'えらんだ学年の字、ぜんぶ書けたね！'},
+ {id:'kame',name:'こつかめ',c:'#96e8d8',ear:'none',acc:'none',need:['days',30],say:'30日分、こつこつ すごいカメ'},
+ {id:'fuku',name:'ほーはかせ',c:'#5b63b5',ear:'cat',acc:'none',need:['correct',500],say:'500問！きみも はかせだホー'}
 ];
+// かんじ道場にもいる10体。漢字の記録（かんじ道場と共通）に書くのは、この10体だけ。ここより後に足した仲間は書かない
+export const SHARED=new Set(['fude','usa','neko','tori','hana','kuma','hoshi','kumo','ryu','kira']);
 // all: 選んでいる学年の字をぜんぶ書けたら（学年を変えると数も変わる）
 export const NEEDTXT={days:'スタンプ',correct:'正解',passed:'書けた字',all:'えらんだ学年の字をぜんぶ書く'};
 // assets/characters/{id}.png を置くと、その画像に差し替わる（ない子は下のSVGで描く）。

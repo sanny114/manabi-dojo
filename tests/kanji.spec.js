@@ -3,6 +3,7 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {FakeSupabase} from './fake-supabase.js';
+import {CH} from '../kanji/js/characters.js';
 import {KANJI, open, register, pick, switchTo, openParent, showSample, playQuiz, addCorrect} from './helpers.js';
 
 const EMAIL = 'parent@example.com', PW = 'secret123';
@@ -261,18 +262,18 @@ test('仲間は全教科の合計で増え、ホームと漢字のページに�
   await setup(page, fake);
   const mas = page.locator('#nakamaBtn');
   await page.locator('#portalBtn').click();
-  await expect(mas).toContainText('すずぴょん'); await expect(mas).toContainText('なかま 2 / 10'); // 漢字の仲間が、そのままホームにもいる
+  await expect(mas).toContainText('すずぴょん'); await expect(mas).toContainText(`なかま 2 / ${CH.length}`); // 漢字の仲間が、そのままホームにもいる
   await expect(page.locator('.bubble')).not.toContainText('ふえた'); // 前からいた仲間は、知らせない
   await addCorrect(page, 20); // 漢字の10問と合わせて30問
   await page.reload();
-  await expect(mas).toContainText('もじにゃん'); await expect(mas).toContainText('なかま 3 / 10');
+  await expect(mas).toContainText('もじにゃん'); await expect(mas).toContainText(`なかま 3 / ${CH.length}`);
   await page.locator('button[data-subject=kanji]').click();
-  await expect(page.locator('[data-go=zukan]')).toContainText('なかま 3/10'); await expect(page.locator('.mas')).toContainText('もじにゃん');
-  await page.locator('[data-go=zukan]').click(); await expect(page.locator('h2')).toHaveText('なかま 3 / 10'); await expect(page.locator('.chr', {hasText: 'もじにゃん'})).toBeVisible();
+  await expect(page.locator('[data-go=zukan]')).toContainText(`なかま 3/${CH.length}`); await expect(page.locator('.mas')).toContainText('もじにゃん');
+  await page.locator('[data-go=zukan]').click(); await expect(page.locator('h2')).toHaveText(`なかま 3 / ${CH.length}`); await expect(page.locator('.chr', {hasText: 'もじにゃん'})).toBeVisible();
   await page.locator('#homeBtn').click(); await answer(page, 2); await expect(page.locator('.modal')).toHaveCount(0); await flush(page);
   expect(fake.state(a).chars).toEqual(SEED.chars);
   // 妹：前の日に英語でスタンプを1こ。きょう漢字をやると2こ目で、漢字のページで仲間がふえる
-  await page.locator('#portalBtn').click(); await switchTo(page, 'テストB'); await expect(mas).toContainText('なかま 1 / 10');
+  await page.locator('#portalBtn').click(); await switchTo(page, 'テストB'); await expect(mas).toContainText(`なかま 1 / ${CH.length}`);
   await page.evaluate(async () => {
     const {tx, wait} = await import('/js/core/db.js'), {current} = await import('/js/core/profiles.js'), at = new Date(Date.now() - 864e5).toISOString();
     await tx(['sessions'], 'readwrite', t => wait(t.objectStore('sessions').add({sessionId: crypto.randomUUID(), profileId: current().profileId, subjectId: 'english', unitId: 'all', modeId: 'spelling', contentVersion: 'mix', startedAt: at, endedAt: at, status: 'done'})));
@@ -282,7 +283,17 @@ test('仲間は全教科の合計で増え、ホームと漢字のページに�
   await expect(page.locator('.modal')).toContainText('すずぴょん'); await page.locator('.modal [data-close]').click(); await flush(page);
   expect(fake.state(b).chars).toEqual(['fude']); expect(Object.keys(fake.state(b).days)).toHaveLength(1);
   await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('すずぴょん');
-  await page.locator('#portalBtn').click(); await expect(mas).toContainText('すずぴょん'); await expect(mas).toContainText('なかま 2 / 10');
+  await page.locator('#portalBtn').click(); await expect(mas).toContainText('すずぴょん'); await expect(mas).toContainText(`なかま 2 / ${CH.length}`);
+});
+
+test('かんじ道場にいない仲間は、漢字だけで条件をみたしても、漢字の記録に書かない', async ({page}) => {
+  const chars = ['fude', 'usa', 'neko', 'hana', 'kumo'], fake = new FakeSupabase(); fake.addUser(EMAIL, PW);
+  const a = fake.addKid(EMAIL, '架空の姉', {...SEED, correct: 500, chars}, 0); fake.addKid(EMAIL, '架空の妹', {correct: 3}, 1);
+  await setup(page, fake);
+  await page.locator('[data-go=okuri]').click(); await page.locator('.ch button').first().click();
+  await expect(page.locator('.modal')).toContainText('ほーはかせ'); await page.locator('.modal [data-close]').click(); await flush(page);
+  expect(answered(fake.state(a))).toBe(501); expect(fake.state(a).chars).toEqual(chars); // 答えた分は記録に入り、仲間は元のまま
+  await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('ほーはかせ'); await expect(page.locator('[data-go=zukan]')).toContainText(`なかま 6/${CH.length}`);
 });
 
 test('画面の写しからホームにもどったときも、漢字の分が最新になる。写しがこわれていても、ホームは開く', async ({page}) => {
@@ -631,5 +642,5 @@ test('かきとり・学年・「習ってない」・なかまが、かんじ�
 
   // なかまの画面
   await page.locator('[data-go=zukan]').click();
-  await expect(page.locator('.chr')).toHaveCount(10);
+  await expect(page.locator('.chr')).toHaveCount(CH.length);
 });
