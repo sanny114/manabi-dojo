@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-dog","en":"dog","ja":"いぬ","image":"assets/english/dog.webp","theme":"どうぶつ","ex":"I like dogs.","exJa":"わたしは いぬが すきです。"},
+    {"conceptId":"en-word-cat","en":"cat","ja":"ねこ","image":"assets/english/cat.webp","theme":"どうぶつ","ex":"Do you like cats?","exJa":"ねこは すきですか？"},
+    {"conceptId":"en-word-bird","en":"bird","ja":"とり","image":"assets/english/bird.webp","theme":"どうぶつ","ex":"It's a bird.","exJa":"それは とりです。"},
+    {"conceptId":"en-word-rabbit","en":"rabbit","ja":"うさぎ","image":"assets/english/rabbit.webp","theme":"どうぶつ","ex":"Is it a rabbit?","exJa":"それは うさぎですか？"},
+    {"conceptId":"en-word-fish","en":"fish","ja":"さかな","image":"assets/english/fish.webp","theme":"どうぶつ","ex":"Is it a fish?","exJa":"それは さかなですか？"},
+    {"conceptId":"en-word-panda","en":"panda","ja":"パンダ","image":"assets/english/panda.webp","theme":"どうぶつ","ex":"It's a panda.","exJa":"それは パンダです。"}
+  ]
+}

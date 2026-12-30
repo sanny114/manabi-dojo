@@ -1,0 +1,14 @@
+{
+  "words": [
+    {"conceptId":"en-word-one","en":"one","ja":"1（いち）","image":"assets/english/number-1.svg","theme":"数","ex":"One apple, please.","exJa":"りんごを 1こ ください。"},
+    {"conceptId":"en-word-two","en":"two","ja":"2（に）","image":"assets/english/number-2.svg","theme":"数","ex":"I have two dogs.","exJa":"わたしは いぬを 2ひき かっています。"},
+    {"conceptId":"en-word-three","en":"three","ja":"3（さん）","image":"assets/english/number-3.svg","theme":"数","ex":"Three bananas, please.","exJa":"バナナを 3ぼん ください。"},
+    {"conceptId":"en-word-four","en":"four","ja":"4（よん）","image":"assets/english/number-4.svg","theme":"数","ex":"I have four balls.","exJa":"わたしは ボールを 4こ もっています。"},
+    {"conceptId":"en-word-five","en":"five","ja":"5（ご）","image":"assets/english/number-5.svg","theme":"数","ex":"Five apples, please.","exJa":"りんごを 5こ ください。"},
+    {"conceptId":"en-word-six","en":"six","ja":"6（ろく）","image":"assets/english/number-6.svg","theme":"数","ex":"I'm six.","exJa":"わたしは 6さいです。"},
+    {"conceptId":"en-word-seven","en":"seven","ja":"7（なな）","image":"assets/english/number-7.svg","theme":"数","ex":"I'm seven.","exJa":"わたしは 7さいです。"},
+    {"conceptId":"en-word-eight","en":"eight","ja":"8（はち）","image":"assets/english/number-8.svg","theme":"数","ex":"I'm eight.","exJa":"わたしは 8さいです。"},
+    {"conceptId":"en-word-nine","en":"nine","ja":"9（きゅう）","image":"assets/english/number-9.svg","theme":"数","ex":"I'm nine.","exJa":"わたしは 9さいです。"},
+    {"conceptId":"en-word-ten","en":"ten","ja":"10（じゅう）","image":"assets/english/number-10.svg","theme":"数","ex":"I have ten cards.","exJa":"わたしは カードを 10まい もっています。"}
+  ]
+}

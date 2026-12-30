@@ -2,6 +2,7 @@
 import {esc} from '../../core/util.js';
 import {pickItems, pickReview, masteryKey} from '../../core/mastery.js';
 import {getMastery, lastResults, attemptsOf} from '../../core/records.js';
+import {profiles} from '../../core/profiles.js';
 import {renderChoice} from '../choice.js';
 import {renderTiles} from '../tiles.js';
 import {listen} from '../listen.js';
@@ -25,12 +26,19 @@ export const modes = {
 // 教材チェックで、問題に必ず入っているか見る項目
 export const required = {flashcards: ['en', 'ja'], spelling: ['en', 'ja', 'hint'], 'sentence-order': ['hint'], dialogue: ['scene', 'line', 'lineJa', 'hint'], listening: ['sayText'], pronunciation: ['en', 'ja', 'sayText'], letters: ['sayText', 'name', 'hint']};
 
+// 1・2年生の復習：自分の学年までの問題で同じことを確かめられるときは、上の学年の問題（漢字がまじる）を出さない
+function forYoung(questions, grade) {
+  if (!(grade <= 2)) return questions;
+  const key = q => `${q.conceptId}\n${q.skill}`, own = new Set(questions.filter(q => q.grade <= grade).map(key));
+  return questions.filter(q => q.grade <= grade || !own.has(key(q)));
+}
+
 let hide = 'ja'; // 単語カードの表でかくすほう。始めるたびに日本語に戻す
 // only：出してよい問題（Set：questionId）。まだ解いていない問題だけを出すとき（core/mastery.js の leftQuestions）に渡す
 export async function buildSession(questions, {subjectId, modeId, profileId, only}) {
   if (modeId === 'review') {
     const asked = new Map((await attemptsOf(profileId, subjectId)).map(a => [masteryKey(a), a.questionId]));
-    return pickReview(questions, subjectId, await getMastery(profileId), 5, asked);
+    return pickReview(forYoung(questions, profiles().find(p => p.profileId === profileId)?.grade), subjectId, await getMastery(profileId), 5, asked);
   }
   const list = questions.filter(q => q.modeId === modeId && (!only || only.has(q.questionId)));
   if (modeId !== 'flashcards') {

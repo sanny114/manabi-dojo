@@ -14,12 +14,12 @@ const LETTERS = {
 };
 
 export function expand(unit, {words = [], questions = [], letters = [], kind}) {
-  const has = m => unit.modeIds.includes(m), out = [];
+  const has = m => unit.modeIds.includes(m), out = [], easy = unit.grade <= 2; // 1・2年生には、習っていない漢字を使わない
   for (const w of words) {
-    const base = {lang: 'en', conceptId: w.conceptId, en: w.en, ja: w.ja, image: w.image, sayText: w.en, answerText: w.en, label: `${w.en}（${w.ja}）`, explanationJa: `${w.en} は「${w.ja}」という意味だよ。`};
+    const base = {lang: 'en', conceptId: w.conceptId, en: w.en, ja: w.ja, image: w.image, sayText: w.en, answerText: w.en, label: `${w.en}（${w.ja}）`, explanationJa: `${w.en} は「${w.ja}」${easy ? '' : 'という意味'}だよ。`};
     if (has('flashcards')) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.card`, modeId: 'flashcards', skill: 'look', prompt: w.en});
     if (has('spelling') && w.spell !== false && SPELLABLE.test(w.en)) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.spell`, modeId: 'spelling', skill: 'spell', prompt: w.ja, kind: 'letters', acceptedOrders: [[...w.en]], hint: '待っていると、つぎの文字が うっすら出てくるよ'});
-    if (has('listening') && words.length > 1) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.listen`, modeId: 'listening', skill: 'listen', prompt: '聞こえた ことばは どれかな', hint: LISTEN_HINT, pick: true, options: words.map(x => ({optionId: x.conceptId, label: x.ja, image: x.image, theme: x.theme})), acceptedAnswers: [w.conceptId]});
+    if (has('listening') && words.length > 1) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.listen`, modeId: 'listening', skill: 'listen', prompt: `${easy ? 'きこえた' : '聞こえた'} ことばは どれかな`, hint: LISTEN_HINT, pick: true, options: words.map(x => ({optionId: x.conceptId, label: x.ja, image: x.image, theme: x.theme})), acceptedAnswers: [w.conceptId]});
     if (has('pronunciation')) out.push({...base, questionId: `${unit.unitId}.${w.conceptId}.say`, modeId: 'pronunciation', skill: 'say', prompt: w.en});
   }
   for (const x of letters) {

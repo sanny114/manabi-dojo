@@ -80,6 +80,8 @@ export const addCorrect = (page, n) => page.evaluate(async n => {
 export const UNITS = [['3年のあいさつ', 'en-g3-greetings', 'お礼・おわび', 3], ['3年の名前・気持ち', 'en-g3-name-feelings', '気持ち・ようす', 9], ['3年の数', 'en-g3-numbers', '数', 20], ['3年の好きなもの', 'en-g3-likes', '色', 4], ['3年の何が好き', 'en-g3-food-sports', '食べもの', 7], ['3年の色と形', 'en-g3-colors-shapes', '形', 7], ['3年の何かな', 'en-g3-who-what', 'どうぶつ', 6], ['4年の天気と服', 'en-g4-weather-clothes', '天気', 6], ['4年の遊び', 'en-g4-actions', '遊び', 12], ['4年の曜日', 'en-g4-days', '曜日', 7], ['4年の時刻', 'en-g4-times', '時間', 11], ['4年の学校', 'en-g4-school', '文房具', 6], ['4年の食べ物', 'en-g4-food-order', '野菜', 7], ['4年の町の場所', 'en-g4-place', '町の場所', 7], ['4年の一日', 'en-g4-day', 'すること', 12], ['自己紹介', 'en-g5-intro', 'じぶんのこと', 3], ['好きなもの', 'en-g5-likes', 'くだもの', 3], ['誕生日', 'en-g5-birthday', '日にち', 4], ['できること', 'en-g5-can', 'うごき', 4], ['時間割', 'en-g5-subjects', '教科', 9], ['道案内', 'en-g5-directions', '道案内', 3], ['食べ物と注文', 'en-g5-order', '飲みもの', 4], ['一日の生活と時刻', 'en-g5-routine', '食事', 3], ['季節と行事', 'en-g5-seasons-events', '季節', 4]];
 // アルファベットの単元 [単元ID, 単元の名前]。ことばがないので、ほかの単元とは別に確かめる
 export const LETTERS = [['en-g1-letters', 'アルファベットの形'], ['en-g2-letters', '大文字と小文字'], ['en-g3-alphabet', '大文字の名前'], ['en-g4-alphabet', '小文字の名前']];
+// 1年生の、ことばだけの単元 [単元ID, 単元の名前, ことばの数]。英文も会話もないので、ほかの単元とは別に確かめる
+export const YOUNG = [['en-g1-colors', 'いろ', 6], ['en-g1-numbers', '1から10', 10], ['en-g1-animals', 'どうぶつ', 6], ['en-g1-fruit', 'くだもの', 6]];
 // 仮の読み上げ。呼ばれた文と、止めた回数を残す
 export const fakeVoice = page => page.addInitScript(() => {
   const spoken = window.spoken = []; let cur = null;

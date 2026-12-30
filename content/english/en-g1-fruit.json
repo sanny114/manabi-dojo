@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-apple","en":"apple","ja":"りんご","image":"assets/english/apple.webp","theme":"くだもの","ex":"Do you like apples?","exJa":"りんごは すきですか？"},
+    {"conceptId":"en-word-banana","en":"banana","ja":"バナナ","image":"assets/english/banana.webp","theme":"くだもの","ex":"I like bananas.","exJa":"わたしは バナナが すきです。"},
+    {"conceptId":"en-word-orange","en":"orange","ja":"オレンジ","image":"assets/english/orange.webp","theme":"くだもの","ex":"I don't like oranges.","exJa":"わたしは オレンジが すきでは ありません。"},
+    {"conceptId":"en-word-strawberry","en":"strawberry","ja":"いちご","image":"assets/english/strawberry.webp","theme":"くだもの","ex":"I like strawberries.","exJa":"わたしは いちごが すきです。"},
+    {"conceptId":"en-word-grapes","en":"grapes","ja":"ぶどう","image":"assets/english/grapes.webp","theme":"くだもの","ex":"I want grapes, please.","exJa":"ぶどうを ください。"},
+    {"conceptId":"en-word-melon","en":"melon","ja":"メロン","image":"assets/english/melon.webp","theme":"くだもの","ex":"I want a melon.","exJa":"わたしは メロンが 1つ ほしいです。"}
+  ]
+}

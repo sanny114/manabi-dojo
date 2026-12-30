@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-red","en":"red","ja":"あか","image":"assets/english/red.svg","theme":"色","ex":"I like red.","exJa":"わたしは あかが すきです。"},
+    {"conceptId":"en-word-blue","en":"blue","ja":"あお","image":"assets/english/blue.svg","theme":"色","ex":"Do you like blue?","exJa":"あおは すきですか？"},
+    {"conceptId":"en-word-yellow","en":"yellow","ja":"きいろ","image":"assets/english/yellow.svg","theme":"色","ex":"I like yellow.","exJa":"わたしは きいろが すきです。"},
+    {"conceptId":"en-word-green","en":"green","ja":"みどり","image":"assets/english/green.svg","theme":"色","ex":"I don't like green.","exJa":"わたしは みどりが すきでは ありません。"},
+    {"conceptId":"en-word-black","en":"black","ja":"くろ","image":"assets/english/black.svg","theme":"色","ex":"It's black.","exJa":"それは くろです。"},
+    {"conceptId":"en-word-white","en":"white","ja":"しろ","image":"assets/english/white.svg","theme":"色","ex":"Is it white?","exJa":"それは しろですか？"}
+  ]
+}

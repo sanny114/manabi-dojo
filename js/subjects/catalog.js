@@ -30,7 +30,7 @@ export function catalog(dir, expand) {
   return {
     listUnits, openUnits,
     getUnit: async unitId => unitId !== 'range' && isWhole(unitId) ? whole(unitId) : (await all()).find(u => u.unitId === unitId) || null,
-    getQuestions: unit => each(unit, (u, j) => expand(u, j).map(q => ({...q, unitId: u.unitId, contentVersion: u.contentVersion}))),
+    getQuestions: unit => each(unit, (u, j) => expand(u, j).map(q => ({...q, unitId: u.unitId, grade: u.grade, contentVersion: u.contentVersion}))),
     getWords: async unit => uniq(await each(unit, (u, j) => j.words || []), w => w.conceptId),
   };
 }
