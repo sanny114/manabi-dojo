@@ -72,20 +72,34 @@ export async function attemptsOf(profileId, subjectId) {
 export async function lastResults(profileId, subjectId, modeId) {
   return new Map((await attemptsOf(profileId, subjectId)).filter(a => a.modeId === modeId).map(a => [a.conceptId, a.result]));
 }
-// スタンプ：1日1こ。その日に最初に最後までやった学習でもらえる。
-// 学習の記録から毎回数えるので、読み込み直しやファイルの読み込みで増えることがない
+// スタンプのもと：[回答（古い順）, 最後までやった学習（終わった順）]
+const study = profileId => tx(['attempts', 'sessions'], 'readonly', async t => {
+  const of = name => wait(t.objectStore(name).index('profileId').getAll(profileId)), attempts = await of('attempts'), sessions = (await of('sessions')).filter(s => s.status === 'done' && s.endedAt);
+  return [attempts.sort((x, y) => x.occurredAt < y.occurredAt ? -1 : 1), sessions.sort((x, y) => x.endedAt < y.endedAt ? -1 : 1)];
+});
+const doneDate = s => localDate(new Date(s.endedAt));
+// スタンプ：1日1こ。その日に最初に答えた学習でもらえる（1問でやめても、カードや発音の練習でもよい）。
+// 記録から毎回数えるので、読み込み直しやファイルの読み込みで増えることがない
 export async function stamps(profileId) {
-  const all = await tx(['sessions'], 'readonly', t => wait(t.objectStore('sessions').index('profileId').getAll(profileId)));
-  const days = new Map();
-  for (const s of all.filter(x => x.status === 'done' && x.endedAt).sort((a, b) => a.endedAt < b.endedAt ? -1 : 1)) {
-    const date = localDate(new Date(s.endedAt));
-    if (!days.has(date)) days.set(date, {date, sessionId: s.sessionId});
-  }
-  return [...days.values()];
+  const [attempts, sessions] = await study(profileId);
+  const days = new Map(), add = (date, sessionId) => { if (!days.has(date)) days.set(date, {date, sessionId}); };
+  for (const a of attempts) add(a.localDate, a.sessionId);
+  // 前の決まり（最後までやった日にもらえる）でもらった分も残す。日付が変わってから終わった学習は、終わった日にも付いていた
+  for (const s of sessions) add(doneDate(s), s.sessionId);
+  return [...days.values()].sort((x, y) => x.date < y.date ? -1 : 1);
 }
 // 漢字も合わせたスタンプ（日付の順）。全部あわせて1日1こなので、漢字をやった日は漢字でもらったことにする（sessionId は null）
 export async function allStamps(p) {
   const days = new Map((await stamps(p.profileId)).map(s => [s.date, s]));
   for (const date of kanjiCounts(p.kanjiKidId).dates) days.set(date, {date, sessionId: null});
   return [...days.values()].sort((a, b) => a.date < b.date ? -1 : 1);
+}
+// カレンダーに出す、その日にやった教科とモード（Map：日付 → Map：教科のID → Set：モードのID）。漢字は、写しに日付しかないのでモードは空
+export async function studyDays(p) {
+  const [attempts, sessions] = await study(p.profileId), out = new Map();
+  const at = (date, subjectId) => { if (!out.has(date)) out.set(date, new Map()); const d = out.get(date); if (!d.has(subjectId)) d.set(subjectId, new Set()); return d.get(subjectId); };
+  for (const date of kanjiCounts(p.kanjiKidId).dates) at(date, 'kanji');
+  for (const a of attempts) at(a.localDate, a.subjectId).add(a.modeId);
+  for (const x of sessions) if (!out.has(doneDate(x))) at(doneDate(x), x.subjectId).add(x.modeId); // 終わった日にだけスタンプが付いている分
+  return out;
 }

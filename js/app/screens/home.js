@@ -26,10 +26,11 @@ export async function homeScreen(el) {
       : `<div class="tile ${x.status}" data-subject="${x.id}" style="--tint:${x.tint}">${inner}</div>`;
   };
   el.innerHTML = `<section class="card hero" style="--kc:${p.color}"><div class="mas"><button id="nakamaBtn">${face(last)}<b>${last.name}</b><small>なかま ${friends.length} / ${CH.length} ▸</small></button><div class="bubble"><h2>${esc(p.displayName)}さん、きょうは なにをやる？</h2><p>${say}</p></div></div>
-    <dl class="stats"><div><dt>べんきょうした日</dt><dd id="stDays">${s.days}</dd></div><div><dt>こたえた問題</dt><dd id="stAnswered">${s.answered}</dd></div><div><dt>正解</dt><dd id="stCorrect">${s.correct}</dd></div><div><dt>スタンプ</dt><dd id="stStamps">${st.length}</dd></div></dl></section>
+    <dl class="stats"><div><dt>べんきょうした日</dt><dd id="stDays">${s.days}</dd></div><div><dt>こたえた問題</dt><dd id="stAnswered">${s.answered}</dd></div><div><dt>正解</dt><dd id="stCorrect">${s.correct}</dd></div><div><dt>スタンプ</dt><dd><button id="stampBtn" aria-label="スタンプ ${st.length}こ。カレンダーを見る"><span id="stStamps">${st.length}</span><small>カレンダー ▸</small></button></dd></div></dl></section>
     <section class="tiles">${SUBJECTS.filter(x => x.status !== 'test' || showTest).map(card).join('')}</section>
     <p class="center"><button class="link" id="parentBtn">保護者メニュー</button></p>`;
   el.querySelector('.tiles').addEventListener('click', e => { const h = e.target.closest('[data-href]'); if (h) { location.href = h.dataset.href; return; } const b = e.target.closest('[data-go]'); if (b) go(`#/s/${b.dataset.go}/${p.grade}`); });
   el.querySelector('#nakamaBtn').onclick = () => go('#/nakama');
+  el.querySelector('#stampBtn').onclick = () => go('#/stamps');
   el.querySelector('#parentBtn').onclick = () => go('#/parent');
 }

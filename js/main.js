@@ -9,6 +9,7 @@ import {homeScreen} from './app/screens/home.js';
 import {whoScreen, switchKid, drawWho} from './app/screens/profiles.js';
 import {subjectScreen, rangeScreen, unitsScreen, unitScreen} from './app/screens/subject.js';
 import {nakamaScreen} from './app/screens/nakama.js';
+import {stampsScreen} from './app/screens/stamps.js';
 import {playScreen, resultScreen} from './app/screens/play.js';
 import {parentScreen} from './app/screens/parent.js';
 
@@ -22,6 +23,7 @@ route('/play/:subject/:unit/:mode', playScreen);
 route('/result/:session', resultScreen);
 route('/result/:session/:place', resultScreen);
 route('/nakama', nakamaScreen);
+route('/stamps', stampsScreen);
 route('/parent', parentScreen);
 
 const view = document.querySelector('#view');

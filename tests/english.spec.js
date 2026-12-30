@@ -2,7 +2,7 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {chunks} from '../js/core/speech.js';
-import {pick, switchTo, playQuiz, stats, dump, ready, start, fb, next, put, check, fits, openUnit, UNITS} from './helpers.js';
+import {pick, switchTo, startQuiz, playQuiz, right, wrong, stats, dump, ready, start, fb, next, put, check, fits, openUnit, UNITS} from './helpers.js';
 
 const WORDS = {'りんご': 'apple', 'バナナ': 'banana', 'サッカー': 'soccer', 'バスケットボール': 'basketball', '音楽': 'music'};
 const ORDERS = {'わたしは サッカーが 好きです。': ['I', 'like', 'soccer'], 'あなたは 音楽が 好きですか？': ['Do', 'you', 'like', 'music'], 'わたしは 毎日 ピアノを ひきます。': ['every day', 'I', 'play', 'the piano'],
@@ -154,7 +154,7 @@ test('単語カード：めくる・かくすほう・前のカード。採点�
   await start(page, 'flashcards'); await expect(page.locator('.word')).toHaveText(w);
 });
 
-test('スタンプは1日1こ。途中でやめたとき・読み込み直し・2回目では増えない。2人は別々', async ({page}) => {
+test('スタンプは1日1こ。答えずにやめたとき・読み込み直し・2回目では増えない。2人は別々', async ({page}) => {
   await page.clock.setFixedTime(new Date('2026-12-30T10:00:00')); await ready(page);
   const count = async () => { await stats(page); return Number(await page.locator('#stStamps').textContent()); };
   await start(page, 'spelling'); await page.locator('#quit').click(); await page.locator('dialog [data-close=yes]').click();
@@ -167,6 +167,20 @@ test('スタンプは1日1こ。途中でやめたとき・読み込み直し・
   await switchTo(page, 'テストB'); expect(await count()).toBe(0);
   await switchTo(page, 'テストA'); await page.clock.setFixedTime(new Date('2026-12-31T10:00:00'));
   await playQuiz(page); await expect(page.locator('.sheet')).toContainText('スタンプ +1'); expect(await count()).toBe(2);
+});
+
+test('1問答えたら、そこでやめてもスタンプがもらえる。お知らせは1日1回。単語カードでももらえる', async ({page}) => {
+  await page.clock.setFixedTime(new Date('2026-12-30T10:00:00')); await ready(page);
+  await page.evaluate(() => { window.toasts = []; new MutationObserver(ms => { for (const m of ms) for (const x of m.addedNodes) if (x.classList?.contains('toast')) window.toasts.push(x.textContent); }).observe(document.body, {childList: true}); });
+  const got = () => page.evaluate(() => window.toasts.filter(t => t === 'きょうのスタンプをゲット！').length), quit = async () => { await page.locator('#quit').click(); await page.locator('dialog [data-close=yes]').click(); };
+  const count = async () => { await stats(page); return Number(await page.locator('#stStamps').textContent()); };
+  await startQuiz(page); await wrong(page).click(); await expect.poll(got).toBe(1); // まちがえても、答えたらもらえる
+  await page.getByRole('button', {name: 'こたえを見る'}).click(); await next(page); await right(page).click(); await expect(fb(page)).toContainText('正解'); await quit();
+  expect(await count()).toBe(1); await expect(page.locator('.bubble')).toContainText('きょうも よく がんばってるね！');
+  await page.clock.setFixedTime(new Date('2026-12-30T10:05:00'));
+  await playQuiz(page); await expect(page.locator('.sheet')).toContainText('もうもらったよ'); expect(await got()).toBe(1);
+  await page.clock.setFixedTime(new Date('2026-12-31T10:00:00')); await start(page, 'flashcards'); await page.locator('.fcard').click(); await page.getByRole('button', {name: '覚えてない'}).click();
+  await expect.poll(got).toBe(2); await quit(); expect(await count()).toBe(2);
 });
 
 test('終わりの保存に失敗したら、やり直せる', async ({page}) => {

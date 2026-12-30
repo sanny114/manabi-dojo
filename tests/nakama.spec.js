@@ -37,7 +37,7 @@ test('ホーム以外の画面を読み込み直しても、「きりかえ」�
 
 test('スタンプ30こで「こつかめ」、正解500問で「ほーはかせ」が仲間になる', async ({page}) => {
   await ready(page); await addCorrect(page, 499); await page.locator('#homeBtn').click(); await mas(page).click();
-  await expect(page.locator('[data-c=fuku]')).toContainText('？？？'); await expect(page.locator('[data-c=fuku]')).toContainText('499 / 500'); await expect(page.locator('[data-c=kame]')).toContainText('0 / 30');
+  await expect(page.locator('[data-c=fuku]')).toContainText('？？？'); await expect(page.locator('[data-c=fuku]')).toContainText('499 / 500'); await expect(page.locator('[data-c=kame]')).toContainText('1 / 30');
   await expect.poll(() => page.locator('.chr img').evaluateAll(a => a.every(i => i.complete && i.naturalWidth === 512))).toBe(true); // 絵が全員分ある
   await page.locator('#back').click(); await addCorrect(page, 1); await page.reload(); await expect(mas(page)).toContainText('ほーはかせ'); await expect(page.locator('.bubble')).toContainText('ほーはかせ');
   await page.evaluate(async () => { // 前の日までに、30日分のスタンプ

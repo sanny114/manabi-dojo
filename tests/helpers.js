@@ -69,7 +69,7 @@ export async function setRange(page, ids) {
   await page.locator('#rangeOk').click(); await expect(page.locator('#range')).toBeVisible();
 }
 export const openUnit = (page, id) => setRange(page, [id]);
-// 英語で n 問 正解したことにする（画面を通さない）。学習はとちゅうでやめたことにするので、スタンプは増えない
+// 英語で n 問 正解したことにする（画面を通さない）。学習はとちゅうでやめたことにする（スタンプは、1問でも答えた日に1こ付く）
 export const addCorrect = (page, n) => page.evaluate(async n => {
   const R = await import('/js/core/records.js'), {current} = await import('/js/core/profiles.js');
   const s = await R.startSession({profileId: current().profileId, subjectId: 'english', unitId: 'all', modeId: 'spelling', contentVersion: 'mix'});

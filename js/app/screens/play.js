@@ -1,5 +1,5 @@
 // 学習の進行（出題 → 回答の保存 → 正誤の表示 → つぎへ）と結果。どの教科も同じ画面を使う
-import {esc} from '../../core/util.js';
+import {esc, localDate} from '../../core/util.js';
 import {current} from '../../core/profiles.js';
 import {startSession, endSession, saveAttempt, getSession, attemptsOf, tally, allStamps} from '../../core/records.js';
 import {isGraded, leftQuestions, pickUnit} from '../../core/mastery.js';
@@ -44,7 +44,14 @@ export async function playScreen(el, subjectId, place, modeId) {
   if (!items.length) return notFound(el);
   const session = await startSession({profileId: kid.profileId, subjectId, unitId: unit.unitId, modeId, contentVersion: unit.contentVersion});
 
-  let index = 0, clean = null, alive = true;
+  let index = 0, clean = null, alive = true, stampDay = '';
+  // その日の1問目に答えたら、スタンプのお知らせを出す（漢字やほかの学習で、もうもらっていたら出さない）
+  const stampToast = async () => {
+    const today = localDate();
+    if (stampDay === today) return;
+    stampDay = today;
+    if ((await allStamps(kid)).some(s => s.date === today && s.sessionId === session.sessionId)) toast('きょうのスタンプをゲット！', {up: true});
+  };
   const memos = items.map(() => ({})); // 問題ごとの、やり直しても残しておくもの
   const saved = items.map(() => 0); // 問題ごとの、保存した回答の数（次の回答が何回目かになる）
   el.innerHTML = `<div class="play"><div class="phead"><button class="btn s" id="quit">やめる</button><div class="ptitle"><b>${esc(mode.title)}</b><small id="unit"></small></div><span id="pos"></span></div>
@@ -78,6 +85,7 @@ export async function playScreen(el, subjectId, place, modeId) {
       fb.append(button('もう一度 保存する', () => record(item, result, hintUsed, practice)));
       return;
     }
+    stampToast().catch(console.error); // お知らせが出せなくても、学習は続ける
     if (alive) feedback(item, result);
   };
   const nextButton = () => button(index + 1 < items.length ? 'つぎへ' : 'けっかを見る', next);

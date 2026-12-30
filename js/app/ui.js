@@ -1,7 +1,8 @@
 // どの画面でも使う部品：小さな窓・お知らせ
-export function toast(text) {
+// up：画面の上に出す（下にボタンがある画面で、ボタンをかくさないため）
+export function toast(text, {up = false} = {}) {
   const d = document.createElement('div');
-  d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = text;
+  d.className = up ? 'toast up' : 'toast'; d.setAttribute('role', 'status'); d.textContent = text;
   document.body.append(d);
   setTimeout(() => d.remove(), 2600);
 }

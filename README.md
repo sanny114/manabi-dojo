@@ -39,7 +39,7 @@
 
 1. `js/subjects/<教科>/index.js` を作る（`sample/index.js` が見本）
 2. `content/<教科>/units.json` を作る
-3. `js/subjects/index.js` の登録表を直す（`direct: true` にすると、教科をえらんですぐモードが並び、学年と単元は「出すはんい」で選ぶ。書かなければ、先に単元をえらぶ）
+3. `js/subjects/index.js` の登録表を直す（`mark` と `color` は、スタンプのカレンダーに出す印。`direct: true` にすると、教科をえらんですぐモードが並び、学年と単元は「出すはんい」で選ぶ。書かなければ、先に単元をえらぶ）
 
 ## 漢字のページ（`kanji/`）
 
