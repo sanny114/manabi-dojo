@@ -11,7 +11,8 @@ import {subjectScreen, rangeScreen, unitsScreen, unitScreen} from './app/screens
 import {nakamaScreen} from './app/screens/nakama.js';
 import {stampsScreen} from './app/screens/stamps.js';
 import {playScreen, resultScreen} from './app/screens/play.js';
-import {parentScreen} from './app/screens/parent.js';
+import {parentScreen, parentOnly} from './app/screens/parent.js';
+import {familyScreen} from './app/screens/family.js';
 
 route('/', homeScreen);
 route('/who', whoScreen);
@@ -25,6 +26,7 @@ route('/result/:session/:place', resultScreen);
 route('/nakama', nakamaScreen);
 route('/stamps', stampsScreen);
 route('/parent', parentScreen);
+route('/parent/family', parentOnly(familyScreen));
 
 const view = document.querySelector('#view');
 document.querySelector('#homeBtn').onclick = () => go('#/');

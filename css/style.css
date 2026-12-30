@@ -73,6 +73,12 @@ input:not([type=checkbox]),select{display:block;width:100%;min-height:48px;paddi
 .cal em{font-style:normal;font-size:23px;line-height:1;color:#b97f00}.cal u{display:flex;justify-content:center;align-items:center;gap:2px;width:100%;text-decoration:none}.cal u b{font-size:12px}
 .mark{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:4px;background:var(--mc);color:#fff;font-style:normal;font-weight:600;font-size:12px;line-height:1}
 .card.day{max-width:640px;margin:16px auto 0}.day p{margin:0}.day ul{list-style:none;margin:0;padding:0}.day li{display:flex;align-items:flex-start;gap:10px;margin:8px 0}.day .mark{width:28px;height:28px;font-size:17px}.day small{display:block;color:var(--sub);font-size:15px}
+/* おうちの人のページ */
+.kid{border-left:8px solid var(--kc)}.kidhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}.kidhead h3{margin:0;font-size:26px;overflow-wrap:anywhere}
+.got{padding:2px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--sun);font-family:var(--hand);font-weight:400;white-space:nowrap}.got.yet{background:#f4f0e4;border-style:dashed;color:var(--sub)}
+.kid table{width:100%;border-collapse:collapse;margin:12px 0}.kid :is(th,td){padding:6px 4px;border-bottom:1.5px solid var(--line);text-align:right;font-weight:400}.kid tr>:first-child{text-align:left}.kid thead{color:var(--sub);font-size:14px}.kid table .mark,.dayline .mark{width:24px;height:24px;font-size:15px}
+.dayline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:28px}.dayline b{font-weight:600}
+.readat{align-items:center;gap:0 8px}.kid+.kid,.readat{margin:16px auto}#choose{margin-top:8px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin-top:24px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:140px;padding:16px;background:var(--tint,var(--card));border:2px solid var(--ink);border-radius:16px}
 button.tile{box-shadow:4px 4px 0 var(--ink)}

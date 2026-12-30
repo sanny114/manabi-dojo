@@ -95,10 +95,12 @@ export async function allStamps(p) {
   return [...days.values()].sort((a, b) => a.date < b.date ? -1 : 1);
 }
 // カレンダーに出す、その日にやった教科とモード（Map：日付 → Map：教科のID → Set：モードのID）。漢字は、写しに日付しかないのでモードは空
-export async function studyDays(p) {
-  const [attempts, sessions] = await study(p.profileId), out = new Map();
+export const studyDays = async p => daysOf(...await study(p.profileId), kanjiCounts(p.kanjiKidId).dates);
+// 記録の一覧から数える（sessions は最後までやった分だけ）。おうちの人のページも、同じ決まりで数える
+export function daysOf(attempts, sessions, kanjiDates) {
+  const out = new Map();
   const at = (date, subjectId) => { if (!out.has(date)) out.set(date, new Map()); const d = out.get(date); if (!d.has(subjectId)) d.set(subjectId, new Set()); return d.get(subjectId); };
-  for (const date of kanjiCounts(p.kanjiKidId).dates) at(date, 'kanji');
+  for (const date of kanjiDates) at(date, 'kanji');
   for (const a of attempts) at(a.localDate, a.subjectId).add(a.modeId);
   for (const x of sessions) if (!out.has(doneDate(x))) at(doneDate(x), x.subjectId).add(x.modeId); // 終わった日にだけスタンプが付いている分
   return out;

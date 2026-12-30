@@ -175,3 +175,35 @@ export async function startCloud(list) {
 export async function unsent(list, links) {
   return (await Promise.all(list.map(async p => (await mine(p)).attempts.filter(a => a.cloud !== links[p.profileId].kid).length))).reduce((n, x) => n + x, 0);
 }
+
+/* ---------- おうちの人のページ（アカウントの記録を読むだけ。端末にも足さない） ---------- */
+export const failed = phaseOf; // 読めなかったわけ：login / offline / error
+const reading = () => { if (!navigator.onLine) throw new Error('network: 電波がありません'); return signedIn(); }; // 圏外と分かっていれば、通信の部品のやり直し（約7秒）を待たない
+export const accountKids = async () => (await q((await reading()).from('kids').select('id,name,color,sort'))).sort((a, b) => a.sort - b.sort || (a.id < b.id ? -1 : 1));
+// 通し番号（key）の順に、分けて全部読む
+async function readAll(key, query) {
+  const out = [];
+  for (let from = 0; ;) {
+    const rows = await q(query().gt(key, from).order(key).limit(PAGE));
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+    from = Number(rows.at(-1)[key]);
+  }
+}
+// kids：子どものID / from・to：この時刻（ISO）の間の分
+export async function readRecords(kids, from, to) {
+  const sb = await reading(), part = (table, cols) => () => sb.from(table).select(cols).in('kid_id', kids).gte('at', from).lt('at', to);
+  const [log, kanji] = await Promise.all([readAll('seq', part(TABLE, 'seq,kid_id,kind,client_id,data')), readAll('id', part('activity_log', 'id,kid_id,at'))]);
+  const out = {attempts: [], sessions: [], kanji};
+  for (const r of log) {
+    const [store, key] = KIND[r.kind] || [];
+    if (store) try { out[store].push(cleanRow(store, {...r.data, [key]: r.client_id, profileId: r.kid_id})); } catch (e) { console.warn('cloud: 読めない記録をとばしました', r.seq); }
+  }
+  return out;
+}
+// 漢字でスタンプをもらった日（全部）と、英語などのいちばん古い記録の時刻（なければ null）
+export async function readSpan(kids) {
+  const sb = await reading();
+  const [states, old] = await Promise.all([q(sb.from('kid_state').select('kid_id,days').in('kid_id', kids)), q(sb.from(TABLE).select('at').in('kid_id', kids).order('at').limit(1))]);
+  return {kanjiDays: new Map(states.map(r => [r.kid_id, Object.keys(r.days || {})])), oldest: old[0]?.at || null};
+}

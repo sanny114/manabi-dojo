@@ -29,12 +29,20 @@ function gate(el) {
   return up;
 }
 
-export async function parentScreen(el) {
+// 保護者メニューの中の画面。入口を通るまでは出さず、保護者メニューから出たら、また閉じる
+export const parentOnly = screen => async el => {
   if (!unlocked) return gate(el);
+  await screen(el);
+  return () => { if (!location.hash.startsWith('#/parent')) unlocked = false; };
+};
+export const openKanjiSet = () => { try { sessionStorage.setItem('manabi-kanji-parent', '1'); } catch (e) {} location.href = 'kanji/#parent'; };
+
+export const parentScreen = parentOnly(async el => {
   const kids = profiles();
   const [sums, last, showTest, showKanji, persisted] = await Promise.all([
     Promise.all(kids.map(k => summary(k.profileId))), getMeta('lastExportAt'), getMeta('showTest'), getMeta('showKanji'), navigator.storage?.persisted?.().catch(() => false)]);
   el.innerHTML = `<nav><button class="btn s" id="back">← ホーム</button></nav><h2>保護者メニュー</h2>
+  <section class="card"><h3>おうちの人のページ</h3><p>毎日のスタンプと、どの教科をやったかを、子どもごとに見られます。</p><button class="btn" id="family">ひらく</button></section>
   <section class="card"><h3>子ども</h3>
     ${kids.map((k, i) => `<form class="kidform row1" data-id="${esc(k.profileId)}" style="--kc:${k.color}"><label>名前<input name="name" value="${esc(k.displayName)}" maxlength="${NAME_MAX}" autocomplete="off" required></label><label>学年<select name="grade">${gradeOptions(k.grade)}</select></label><button class="btn s">変更を保存</button><button type="button" class="link ng" data-del>記録ごと消す</button>
       <p class="note">べんきょうした日 ${sums[i].days}日・こたえた問題 ${sums[i].answered}問（正解 ${sums[i].correct}）・練習 ${sums[i].practiced}回</p><p class="msg ng" role="alert"></p></form>`).join('')}
@@ -76,12 +84,12 @@ export async function parentScreen(el) {
   el.querySelector('#imp').onclick = async () => { if (await openImport()) { drawWho(); render(); } };
   el.querySelector('#showTest').onchange = async e => { try { await setMeta('showTest', e.target.checked); } catch (err) { toast(saveError(err)); } };
   el.querySelector('#showKanji').onchange = async e => { try { await setMeta('showKanji', e.target.checked); } catch (err) { toast(saveError(err)); } };
-  el.querySelector('#kanjiSet').onclick = () => { try { sessionStorage.setItem('manabi-kanji-parent', '1'); } catch (e) {} location.href = 'kanji/#parent'; };
+  el.querySelector('#family').onclick = () => go('#/parent/family');
+  el.querySelector('#kanjiSet').onclick = openKanjiSet;
   el.querySelector('#update').onclick = e => busy(e.target, updateApp);
   drawShare(el.querySelector('#share')).catch(console.error);
   drawVoice(el.querySelector('#voice > div'));
-  return () => { if (!location.hash.startsWith('#/parent')) unlocked = false; };
-}
+});
 
 const TRY = ['apple', 'banana', 'soccer', 'I like soccer.', 'What would you like?'];
 async function drawVoice(el) {

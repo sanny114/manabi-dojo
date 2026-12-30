@@ -92,7 +92,11 @@ export class FakeSupabase {
         if (eq) rows = rows.filter(r => String(r[k]) === eq[1]);
         const gt = v.match(/^gt\.(\d+)$/);
         if (gt) rows = rows.filter(r => Number(r[k]) > Number(gt[1]));
+        const time = v.match(/^(gte|lt)\.(.*)$/);
+        if (time) rows = rows.filter(r => (Date.parse(r[k]) >= Date.parse(time[2])) === (time[1] === 'gte'));
       }
+      const by = url.searchParams.get('order')?.split('.')[0];
+      if (by) rows = [...rows].sort((x, y) => x[by] < y[by] ? -1 : x[by] > y[by] ? 1 : 0);
       const off = Number(url.searchParams.get('offset') || 0), lim = url.searchParams.get('limit');
       rows = rows.slice(off, lim === null ? undefined : off + Number(lim));
       const cols = (url.searchParams.get('select') || '*').split(',');
