@@ -104,7 +104,7 @@ test('準備中の教科・単元・モードは開かない', async ({page}) =>
   for (const s of ['math', 'science', 'social']) await expect(page.locator(`div[data-subject=${s}]`)).toBeVisible();
   await page.locator('[data-go=english]').click(); await page.locator('#range').click();
   for (const g of [6]) { await expect(page.locator(`[data-g="${g}"]`)).toBeDisabled(); await expect(page.locator(`[data-g="${g}"]`)).toContainText('準備中'); }
-  await expect(page.locator('[data-u]')).toHaveCount(22); await expect(page.locator('.units').last()).toContainText('好きなものを伝えよう');
+  await expect(page.locator('[data-u]')).toHaveCount(24); await expect(page.locator('.units').last()).toContainText('好きなものを伝えよう');
   expect((await page.locator('.units').allTextContents()).join()).not.toContain('\uFFFD'); // 文字化けがない
   for (const h of ['#/play/english/en-g6-intro/spelling', '#/u/english/en-g6-intro', '#/play/english/en-g6-intro/listening', '#/s/math/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9', '#/units/english/9', '#/u/english/g5', '#/play/english/g6/spelling', '#/play/english/g5/choice']) {
     await page.evaluate(x => { location.hash = x; }, h);

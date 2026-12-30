@@ -243,10 +243,11 @@ for (const [name, id] of UNITS) test(`「${name}」の単元：絵が出て、4�
   const pics = async n => { await expect(page.locator('#q .pic')).toHaveCount(n); if (n) await expect.poll(() => page.locator('#q .pic').evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(300); };
   await begin('flashcards');
   for (let i = 1; i <= 10; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 10`); await page.locator('[data-flip]').click(); await pics(1); await fits(page); await page.getByRole('button', {name: '覚えた'}).click(); }
-  await begin('spelling');
   const n = Math.min(5, data.words.filter(w => w.spell !== false && /^[a-z]+$/i.test(w.en)).length); // 短いことばが5つより少ない単元は、その数で終わる
+  if (n) await begin('spelling'); else { await openUnit(page, id); await expect(page.locator('.tile.coming[data-mode=spelling]')).toBeVisible(); } // 1つもない単元では、えらべない
   for (let i = 1; i <= n; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / ${n}`); await pics(1); const ja = await page.locator('#q .big').textContent(); await put(page, [...data.words.find(w => w.ja === ja).en]); await fits(page); await check(page); await next(page); }
-  await expect(page.locator('.score')).toHaveText(`${n} / ${n}`); await begin('sentence-order');
+  if (n) await expect(page.locator('.score')).toHaveText(`${n} / ${n}`);
+  await begin('sentence-order');
   for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); const ja = await page.locator('#q .big').textContent(), q = data.questions.find(x => x.prompt === ja); await pics(q.image ? 1 : 0); await put(page, q.acceptedOrders.at(-1)); await fits(page); await check(page); await next(page); }
   await expect(page.locator('.score')).toHaveText('5 / 5'); await begin('dialogue');
   for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); await fits(page); await page.locator('.choices [data-id=a]').click(); await next(page); }
