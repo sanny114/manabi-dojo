@@ -23,7 +23,7 @@ export class FakeSupabase {
   // ほかの端末（かんじ道場）が、まとめを丸ごと送り直したつもり
   otherDevice(kidId, change) { const r = this.state(kidId); change(r); r.client_ts = Math.max(Date.now(), r.client_ts + 1); }
   // 読む以外の通信（どの表に書こうとしたか）
-  writes(table) { return this.requests.filter(r => !r.startsWith('GET') && r.includes('/rest/v1/' + (table || ''))); }
+  writes(table) { return this.requests.filter(r => !/^(GET|HEAD) /.test(r) && r.includes('/rest/v1/' + (table || ''))); }
   addUser(email, password) {
     const u = {id: crypto.randomUUID(), email, password};
     this.users.push(u);
@@ -82,19 +82,21 @@ export class FakeSupabase {
     if (!u) return json(401, {code: '42501', message: 'not logged in'});
     const deny = () => json(403, {code: '42501', message: `new row violates row-level security policy for table "${table}"`});
 
-    if (req.method() === 'GET') {
+    if (req.method() === 'GET' || req.method() === 'HEAD') {
       let rows = this.db[table].filter(r => r.owner === u.id);
+      const get = (r, k) => { const [col, key] = k.split('->>'); return key ? r[col]?.[key] : r[k]; }; // data->>first のような、中身での絞りこみ
       for (const [k, v] of url.searchParams) {
         if (k === 'select') continue;
         const inm = v.match(/^in\.\((.*)\)$/);
-        if (inm) { const set = new Set(inm[1].split(',').map(s => s.replace(/^"|"$/g, ''))); rows = rows.filter(r => set.has(String(r[k]))); }
+        if (inm) { const set = new Set(inm[1].split(',').map(s => s.replace(/^"|"$/g, ''))); rows = rows.filter(r => set.has(String(get(r, k)))); }
         const eq = v.match(/^eq\.(.*)$/);
-        if (eq) rows = rows.filter(r => String(r[k]) === eq[1]);
+        if (eq) rows = rows.filter(r => String(get(r, k)) === eq[1]);
         const gt = v.match(/^gt\.(\d+)$/);
         if (gt) rows = rows.filter(r => Number(r[k]) > Number(gt[1]));
         const time = v.match(/^(gte|lt)\.(.*)$/);
         if (time) rows = rows.filter(r => (Date.parse(r[k]) >= Date.parse(time[2])) === (time[1] === 'gte'));
       }
+      if (req.method() === 'HEAD') return route.fulfill({status: 200, headers: {'content-range': `*/${rows.length}`, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range'}, body: ''}); // 数だけ
       const by = url.searchParams.get('order')?.split('.')[0];
       if (by) rows = [...rows].sort((x, y) => x[by] < y[by] ? -1 : x[by] > y[by] ? 1 : 0);
       const off = Number(url.searchParams.get('offset') || 0), lim = url.searchParams.get('limit');

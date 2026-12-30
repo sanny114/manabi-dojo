@@ -19,7 +19,7 @@ function learn(fake, kid, date, subjectId, marks, status = 'quit') {
 }
 // 漢字：まとめのスタンプの日と、1問ごとの記録
 function write(fake, kid, date, n) {
-  fake.state(kid).days[date] = {c: n, w: 0};
+  const st = fake.state(kid); st.days[date] = {c: n, w: 0}; st.correct += n;
   for (let i = 0; i < n; i++) fake.db.activity_log.push({id: fake.db.activity_log.length + 1, client_id: crypto.randomUUID(), owner: fake.users[0].id, kid_id: kid, at: iso(date), mode: 'write', kanji: '一', correct: true});
 }
 function account() {
@@ -38,12 +38,12 @@ const kid = (page, id) => page.locator(`[data-kid="${id}"]`);
 const row = (page, id, s) => kid(page, id).locator(`tr[data-subject=${s}] td`);
 const fits = async page => expect(await page.evaluate(() => ({over: document.documentElement.scrollWidth - innerWidth, out: [...document.querySelectorAll('.cal .d')].filter(d => [...d.querySelectorAll('.mark,u b')].some(m => m.getBoundingClientRect().right > d.getBoundingClientRect().right + .5 || m.getBoundingClientRect().left < d.getBoundingClientRect().left - .5)).length, small: [...document.querySelectorAll('#familyBox button')].filter(b => b.getBoundingClientRect().height < 44).length}))).toEqual({over: 0, out: 0, small: 0});
 
-test('選んだ子だけ、今日のスタンプ・7日間の日数と問題の数・カレンダーが出る。読むだけで、書きこまない', async ({page}) => {
+test('選んだ子だけ、今日のスタンプ・月の日数と問題の数・カレンダーが出る。読むだけで、書きこまない', async ({page}) => {
   const {fake, a, b, c} = account();
   learn(fake, a, '2027-01-05', 'english', ['correct', 'incorrect', 'r correct', 'skipped']); // 3問（やり直しは数えない）
   learn(fake, a, '2027-01-03', 'english', ['practiced', 'practiced', 'r practiced']); // カードだけの日も2問
-  write(fake, a, '2027-01-05', 4); write(fake, a, '2026-12-30', 2); write(fake, a, '2026-12-29', 7); // 12月30日は7日間に入り、29日は入らない
-  learn(fake, a, '2026-11-20', 'english', ['correct']);
+  write(fake, a, '2027-01-05', 4); write(fake, a, '2026-12-30', 2); write(fake, a, '2026-12-29', 7); // 前の月の分は、今月の表に入らない
+  learn(fake, a, '2026-11-20', 'english', ['correct']); fake.state(a).srs = {一: {b: 0, ok: 1, ng: 2}};
   learn(fake, b, '2027-01-02', 'english', ['correct']); learn(fake, b, '2027-01-02', 'math', ['correct', 'correct']); write(fake, b, '2027-01-02', 1);
   learn(fake, c, '2027-01-04', 'english', ['correct']);
   const log = await device(page, fake), before = structuredClone(fake.db), local = await dump(page);
@@ -53,7 +53,8 @@ test('選んだ子だけ、今日のスタンプ・7日間の日数と問題の�
   await expect(page.locator('.kid')).toHaveCount(2); await expect(kid(page, c)).toHaveCount(0); await expect(kid(page, b).locator('h3')).toHaveText('<b>架空の妹</b>');
   await expect(page.locator('#readAt')).toHaveText('1月5日 10:00 に読みこみ');
   await expect(kid(page, a).locator('.got')).toHaveText('★ きょう スタンプあり'); await expect(kid(page, b).locator('.got')).toHaveText('きょうは まだ');
-  await expect(row(page, a, 'english')).toHaveText(['2日', '5問']); await expect(row(page, a, 'kanji')).toHaveText(['2日', '6問']);
+  await expect(row(page, a, 'english')).toHaveText(['2日', '5問']); await expect(row(page, a, 'kanji')).toHaveText(['1日', '4問']); await expect(kid(page, a).locator('th').first()).toHaveText('今月');
+  await expect(kid(page, a).locator('.total')).toHaveText('18問'); await expect(kid(page, b).locator('.total')).toHaveText('4問'); // ホームと同じ：採点する最初の回答だけ（英語3）＋漢字の正解13とまちがい2
   await expect(row(page, b, 'math')).toHaveText(['1日', '2問']); await expect(kid(page, a).locator('tr[data-subject=math]')).toHaveCount(0); // やっていない準備中の教科は出さない
   await expect(kid(page, a).locator('.count')).toHaveText('2日'); await expect(kid(page, a)).toContainText('/ 5日');
   await expect(kid(page, a).locator('.dayline')).toHaveText('1月5日（火）漢 漢字 4問英 英語 3問'); // きょうの分は最初から出ている
@@ -64,7 +65,7 @@ test('選んだ子だけ、今日のスタンプ・7日間の日数と問題の�
   // 前の月。いちばん古い記録の月まで
   await page.locator('[data-move="-1"]').click(); await expect(page.locator('.mon h2')).toHaveText('2026年 12月'); await expect(kid(page, a).locator('.count')).toHaveText('2日'); await expect(kid(page, a)).toContainText('/ 31日');
   await kid(page, a).locator('[data-date="2026-12-29"]').click(); await expect(kid(page, a).locator('.dayline')).toHaveText('12月29日（火）漢 漢字 7問');
-  await expect(row(page, a, 'kanji')).toHaveText(['2日', '6問']); // 7日間の表は、月を動かしても変わらない
+  await expect(row(page, a, 'kanji')).toHaveText(['2日', '9問']); await expect(row(page, a, 'english')).toHaveText(['0日', '0問']); await expect(kid(page, a).locator('th').first()).toHaveText('2026年 12月'); await expect(kid(page, a).locator('.total')).toHaveText('18問'); // 表は、カレンダーの月に合わせて変わる。はじめからの数は変わらない
   await page.locator('[data-move="-1"]').click(); await expect(page.locator('.mon h2')).toHaveText('2026年 11月'); await expect(kid(page, a).locator('.count')).toHaveText('1日'); await expect(page.locator('[data-move="-1"]')).toBeDisabled();
   expect(fake.db).toEqual(before); expect(fake.writes()).toEqual([]);
   const after = await dump(page); expect({...after, meta: null}).toEqual({...local, meta: null});

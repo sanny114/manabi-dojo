@@ -67,19 +67,20 @@ export async function familyScreen(el) {
   }
 
   async function board(shown) {
-    const ids = shown.map(k => k.id), today = localDate(), week = Array.from({length: 7}, (_, i) => addDays(today, i - 6)), last = today.slice(0, 7);
-    const {kanjiDays, oldest} = await readSpan(ids);
+    const ids = shown.map(k => k.id), today = localDate(), last = today.slice(0, 7);
+    const {kanjiDays, totals, oldest} = await readSpan(ids);
     const first = [last, ...oldest ? [localDate(new Date(oldest)).slice(0, 7)] : [], ...[...kanjiDays.values()].flat().map(d => d.slice(0, 7))].sort()[0];
-    const days = await readDays(ids, week[0] < `${last}-01` ? week[0] : `${last}-01`, today, kanjiDays), have = new Set([last]), readAt = new Date();
+    const days = await readDays(ids, `${last}-01`, today, kanjiDays), have = new Set([last]), readAt = new Date();
     const picked = new Map(ids.filter(id => days.get(id).has(today)).map(id => [id, today]));
     let month = last;
 
     const card = k => {
       const mine = days.get(k.id), date = picked.get(k.id), past = monthDates(month).filter(d => d <= today);
       const subjectsOf = d => SUBJECTS.filter(s => mine.get(d)?.has(s.id));
-      const rows = SUBJECTS.map(s => [s, week.filter(d => mine.get(d)?.has(s.id))]).filter(([s, ds]) => ds.length || ['open', 'guide'].includes(s.status));
+      const rows = SUBJECTS.map(s => [s, past.filter(d => mine.get(d)?.has(s.id))]).filter(([s, ds]) => ds.length || ['open', 'guide'].includes(s.status));
       return `<div class="kidhead"><h3>${esc(k.name)}</h3>${mine.has(today) ? '<b class="got">★ きょう スタンプあり</b>' : '<b class="got yet">きょうは まだ</b>'}</div>
-        <table><thead><tr><th scope="col">この7日間</th><th scope="col">やった日</th><th scope="col">こたえた問題</th></tr></thead><tbody>${rows.map(([s, ds]) => `<tr data-subject="${s.id}"><th scope="row">${mark(s)} ${esc(s.title)}</th><td>${ds.length}日</td><td>${ds.reduce((n, d) => n + mine.get(d).get(s.id), 0)}問</td></tr>`).join('')}</tbody></table>
+        <table><thead><tr><th scope="col">${month === last ? '今月' : monthName(month, today)}</th><th scope="col">やった日</th><th scope="col">こたえた問題</th></tr></thead><tbody>${rows.map(([s, ds]) => `<tr data-subject="${s.id}"><th scope="row">${mark(s)} ${esc(s.title)}</th><td>${ds.length}日</td><td>${ds.reduce((n, d) => n + mine.get(d).get(s.id), 0)}問</td></tr>`).join('')}</tbody></table>
+        <p>はじめから今まで <b class="total">${totals.get(k.id)}問</b><br><span class="note">ホームの「こたえた問題」と同じ数え方です</span></p>
         <p>${monthName(month, today)}の スタンプ <b class="count">${past.filter(d => mine.has(d)).length}日</b> <span class="note">/ ${past.length}日</span></p>
         ${calendar({month, today, picked: date, has: d => mine.has(d), subjectsOf})}
         <p class="dayline" aria-live="polite">${date ? `<b>${dayName(date)}</b>${subjectsOf(date).map(s => `<span>${mark(s)} ${esc(s.title)}${mine.get(date).get(s.id) ? ` ${mine.get(date).get(s.id)}問` : ''}</span>`).join('')}` : '<span class="note">★の日を押すと、その日の教科と問題の数が出ます</span>'}</p>`;
@@ -88,7 +89,7 @@ export async function familyScreen(el) {
       box.innerHTML = `<div class="calbox">${monthBar(monthName(month, today), month > first, month < last)}
         <p class="row readat"><span class="state" id="readAt">${readAt.getMonth() + 1}月${readAt.getDate()}日 ${readAt.getHours()}:${String(readAt.getMinutes()).padStart(2, '0')} に読みこみ</span><button class="link" id="reload">読みこみ直す</button></p></div>
         ${shown.map(k => `<section class="card calbox kid" data-kid="${esc(k.id)}" style="--kc:${/^#[0-9a-f]{6}$/i.test(k.color) ? k.color : '#ff5d73'}">${card(k)}</section>`).join('')}
-        <div class="calbox"><ul class="plain note"><li>「端末どうしで記録をそろえる」を始めていない端末でやった英語などは、ここに出ません</li><li>問題の数には、単語カードと発音の練習も入ります。英語などの、同じ問題のやり直しは入りません</li></ul>
+        <div class="calbox"><ul class="plain note"><li>「端末どうしで記録をそろえる」を始めていない端末でやった英語などは、ここに出ません</li><li>月の表の問題の数には、単語カードと発音の練習も入ります。英語などの、同じ問題のやり直しは入りません</li><li>「はじめから今まで」には、単語カードと発音の練習は入りません。漢字の数え方も少しちがうため、月の合計より少なく見えることがあります</li></ul>
         <button class="btn s" id="choose">だれを出すか 選び直す</button></div>`;
       box.querySelector('#reload').onclick = open;
       box.querySelector('#choose').onclick = e => busy(e.target, async () => {

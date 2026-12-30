@@ -7,6 +7,7 @@ import {tx, wait, getMeta} from './db.js';
 import {rebuild} from './mastery.js';
 import {cleanRow} from './backup.js';
 import {profiles} from './profiles.js';
+import {answeredOf} from './kanji-copy.js';
 import {SUPABASE_URL, SUPABASE_KEY} from '../../kanji/js/config.js';
 
 const AUTH_KEY = 'manabi-kanji-auth', TABLE = 'study_log'; // 漢字のページと同じログインを使う
@@ -201,9 +202,10 @@ export async function readRecords(kids, from, to) {
   }
   return out;
 }
-// 漢字でスタンプをもらった日（全部）と、英語などのいちばん古い記録の時刻（なければ null）
+// 漢字でスタンプをもらった日（全部）、はじめから今までにこたえた問題の数（ホームと同じ数え方：採点する問題の、最初の回答だけ）、英語などのいちばん古い記録の時刻（なければ null）
 export async function readSpan(kids) {
   const sb = await reading();
-  const [states, old] = await Promise.all([q(sb.from('kid_state').select('kid_id,days').in('kid_id', kids)), q(sb.from(TABLE).select('at').in('kid_id', kids).order('at').limit(1))]);
-  return {kanjiDays: new Map(states.map(r => [r.kid_id, Object.keys(r.days || {})])), oldest: old[0]?.at || null};
+  const graded = async kid => { const {count, error} = await sb.from(TABLE).select('seq', {count: 'exact', head: true}).eq('kid_id', kid).eq('kind', 'attempt').eq('data->>first', 'true').in('data->>result', ['correct', 'incorrect']); if (error || count === null) throw error || new Error('数を読めませんでした'); return count; };
+  const [states, old, counts] = await Promise.all([q(sb.from('kid_state').select('kid_id,days,correct,srs').in('kid_id', kids)), q(sb.from(TABLE).select('at').in('kid_id', kids).order('at').limit(1)), Promise.all(kids.map(graded))]);
+  return {kanjiDays: new Map(states.map(r => [r.kid_id, Object.keys(r.days || {})])), totals: new Map(kids.map((id, i) => [id, counts[i] + answeredOf(states.find(r => r.kid_id === id))])), oldest: old[0]?.at || null};
 }
