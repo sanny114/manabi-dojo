@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-sunny","en":"sunny","ja":"はれ","image":"assets/english/sunny.webp","theme":"天気","ex":"It's sunny today.","exJa":"きょうは はれです。"},
+    {"conceptId":"en-word-rainy","en":"rainy","ja":"あめ","image":"assets/english/rainy.webp","theme":"天気","ex":"Is it rainy today?","exJa":"きょうは あめですか？"},
+    {"conceptId":"en-word-cloudy","en":"cloudy","ja":"くもり","image":"assets/english/cloudy.webp","theme":"天気","ex":"It's cloudy today.","exJa":"きょうは くもりです。"},
+    {"conceptId":"en-word-snowy","en":"snowy","ja":"ゆき","image":"assets/english/snowy.webp","theme":"天気","ex":"I like snowy days.","exJa":"わたしは ゆきの ひが すきです。"},
+    {"conceptId":"en-word-hot","en":"hot","ja":"あつい","image":"assets/english/hot.webp","theme":"天気","ex":"It's hot today.","exJa":"きょうは あついです。"},
+    {"conceptId":"en-word-cold","en":"cold","ja":"さむい","image":"assets/english/cold.webp","theme":"天気","ex":"Is it cold today?","exJa":"きょうは さむいですか？"}
+  ]
+}

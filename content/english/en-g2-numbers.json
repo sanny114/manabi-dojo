@@ -1,0 +1,14 @@
+{
+  "words": [
+    {"conceptId":"en-word-eleven","en":"eleven","ja":"11（じゅういち）","image":"assets/english/number-11.svg","theme":"数","ex":"I see eleven cats.","exJa":"ねこが 11ぴき みえます。"},
+    {"conceptId":"en-word-twelve","en":"twelve","ja":"12（じゅうに）","image":"assets/english/number-12.svg","theme":"数","ex":"I have twelve pencils.","exJa":"わたしは えんぴつを 12ほん もっています。"},
+    {"conceptId":"en-word-thirteen","en":"thirteen","ja":"13（じゅうさん）","image":"assets/english/number-13.svg","theme":"数","ex":"I have thirteen cards.","exJa":"わたしは カードを 13まい もっています。"},
+    {"conceptId":"en-word-fourteen","en":"fourteen","ja":"14（じゅうよん）","image":"assets/english/number-14.svg","theme":"数","ex":"I see fourteen birds.","exJa":"とりが 14わ みえます。"},
+    {"conceptId":"en-word-fifteen","en":"fifteen","ja":"15（じゅうご）","image":"assets/english/number-15.svg","theme":"数","ex":"Fifteen apples, please.","exJa":"りんごを 15こ ください。"},
+    {"conceptId":"en-word-sixteen","en":"sixteen","ja":"16（じゅうろく）","image":"assets/english/number-16.svg","theme":"数","ex":"I have sixteen pencils.","exJa":"わたしは えんぴつを 16ぽん もっています。"},
+    {"conceptId":"en-word-seventeen","en":"seventeen","ja":"17（じゅうなな）","image":"assets/english/number-17.svg","theme":"数","ex":"I have seventeen books.","exJa":"わたしは ほんを 17さつ もっています。"},
+    {"conceptId":"en-word-eighteen","en":"eighteen","ja":"18（じゅうはち）","image":"assets/english/number-18.svg","theme":"数","ex":"I see eighteen dogs.","exJa":"いぬが 18ひき みえます。"},
+    {"conceptId":"en-word-nineteen","en":"nineteen","ja":"19（じゅうきゅう）","image":"assets/english/number-19.svg","theme":"数","ex":"I have nineteen cards.","exJa":"わたしは カードを 19まい もっています。"},
+    {"conceptId":"en-word-twenty","en":"twenty","ja":"20（にじゅう）","image":"assets/english/number-20.svg","theme":"数","ex":"Twenty bananas, please.","exJa":"バナナを 20ぽん ください。"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "words": [
+    {"conceptId":"en-word-bread","en":"bread","ja":"パン","image":"assets/english/bread.webp","theme":"食べもの","ex":"Do you like bread?","exJa":"パンは すきですか？"},
+    {"conceptId":"en-word-rice","en":"rice","ja":"ごはん","image":"assets/english/rice.webp","theme":"食べもの","ex":"I like rice.","exJa":"わたしは ごはんが すきです。"},
+    {"conceptId":"en-word-egg","en":"egg","ja":"たまご","image":"assets/english/egg.webp","theme":"食べもの","ex":"I like eggs.","exJa":"わたしは たまごが すきです。"},
+    {"conceptId":"en-word-cake","en":"cake","ja":"ケーキ","image":"assets/english/cake.webp","theme":"食べもの","ex":"Do you like cake?","exJa":"ケーキは すきですか？"},
+    {"conceptId":"en-word-milk","en":"milk","ja":"ぎゅうにゅう","image":"assets/english/milk.webp","theme":"飲みもの","ex":"I don't like milk.","exJa":"わたしは ぎゅうにゅうが すきでは ありません。"},
+    {"conceptId":"en-word-water","en":"water","ja":"みず","image":"assets/english/water.webp","theme":"飲みもの","ex":"I'd like some water.","exJa":"みずを ください。"},
+    {"conceptId":"en-word-juice","en":"juice","ja":"ジュース","image":"assets/english/juice.webp","theme":"飲みもの","ex":"Do you like juice?","exJa":"ジュースは すきですか？"},
+    {"conceptId":"en-word-tea","en":"tea","ja":"おちゃ","image":"assets/english/tea.webp","theme":"飲みもの","ex":"I don't like tea.","exJa":"わたしは おちゃが すきでは ありません。"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-happy","en":"happy","ja":"うれしい","image":"assets/english/happy.webp","theme":"気持ち・ようす","ex":"I'm happy.","exJa":"わたしは うれしいです。"},
+    {"conceptId":"en-word-sad","en":"sad","ja":"かなしい","image":"assets/english/sad.webp","theme":"気持ち・ようす","ex":"Are you sad?","exJa":"あなたは かなしいですか？"},
+    {"conceptId":"en-word-tired","en":"tired","ja":"つかれた","image":"assets/english/tired.webp","theme":"気持ち・ようす","ex":"I'm tired.","exJa":"わたしは つかれています。"},
+    {"conceptId":"en-word-fine","en":"fine","ja":"げんき","image":"assets/english/fine.webp","theme":"気持ち・ようす","ex":"I'm fine, thank you.","exJa":"げんきです。ありがとう。"},
+    {"conceptId":"en-word-sleepy","en":"sleepy","ja":"ねむい","image":"assets/english/sleepy.webp","theme":"気持ち・ようす","ex":"Are you sleepy?","exJa":"あなたは ねむいですか？"},
+    {"conceptId":"en-word-hungry","en":"hungry","ja":"おなかが すいた","image":"assets/english/hungry.webp","theme":"気持ち・ようす","ex":"I'm hungry.","exJa":"わたしは おなかが すいています。"}
+  ]
+}

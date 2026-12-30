@@ -1,4 +1,4 @@
-// 1年生の、ことばだけの単元（ひらがなで出す）
+// 1・2年生の、ことばだけの単元（ひらがなで出す）
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {expand} from '../js/subjects/english/content.js';
