@@ -103,10 +103,10 @@ test('準備中の教科・単元・モードは開かない', async ({page}) =>
   await ready(page);
   for (const s of ['science', 'social']) await expect(page.locator(`div[data-subject=${s}]`)).toBeVisible();
   await page.locator('[data-go=english]').click(); await page.locator('#range').click();
-  await expect(page.locator('[data-g="6"]')).toBeEnabled(); await expect(page.locator('[data-u=en-g6-intro]')).toBeVisible(); await expect(page.locator('[data-u=en-g6-world]')).toHaveCount(0); // 6年生は、公開した単元だけが並ぶ
-  await expect(page.locator('[data-u]')).toHaveCount(44); await expect(page.locator('.units').last()).toContainText('自分と友だちの紹介');
+  await expect(page.locator('[data-g="6"]')).toBeEnabled(); await expect(page.locator('[data-u=en-g6-intro]')).toBeVisible(); await expect(page.locator('[data-u=en-g6-food]')).toHaveCount(0); // 6年生は、公開した単元だけが並ぶ
+  await expect(page.locator('[data-u]')).toHaveCount(46); await expect(page.locator('.units').last()).toContainText('自分と友だちの紹介');
   expect((await page.locator('.units').allTextContents()).join()).not.toContain('\uFFFD'); // 文字化けがない
-  for (const h of ['#/play/english/en-g6-world/spelling', '#/u/english/en-g6-world', '#/play/english/en-g6-world/listening', '#/s/science/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9', '#/units/english/9', '#/u/english/g5', '#/play/math/g4/calculation', '#/play/english/g5/choice']) {
+  for (const h of ['#/play/english/en-g6-food/spelling', '#/u/english/en-g6-food', '#/play/english/en-g6-food/listening', '#/s/science/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9', '#/units/english/9', '#/u/english/g5', '#/play/math/g4/calculation', '#/play/english/g5/choice']) {
     await page.evaluate(x => { location.hash = x; }, h);
     await expect(page.getByText('まだ準備中だよ'), h).toBeVisible();
     await page.getByRole('button', {name: 'ホームへ', exact: true}).last().click();
