@@ -55,7 +55,7 @@ test('選んだ子だけ、今日のスタンプ・月の日数と問題の数�
   await expect(kid(page, a).locator('.got')).toHaveText('★ きょう スタンプあり'); await expect(kid(page, b).locator('.got')).toHaveText('きょうは まだ');
   await expect(row(page, a, 'english')).toHaveText(['2日', '5問']); await expect(row(page, a, 'kanji')).toHaveText(['1日', '4問']); await expect(kid(page, a).locator('th').first()).toHaveText('今月');
   await expect(kid(page, a).locator('.total')).toHaveText('18問'); await expect(kid(page, b).locator('.total')).toHaveText('4問'); // ホームと同じ：採点する最初の回答だけ（英語3）＋漢字の正解13とまちがい2
-  await expect(row(page, b, 'math')).toHaveText(['1日', '2問']); await expect(kid(page, a).locator('tr[data-subject=math]')).toHaveCount(0); // やっていない準備中の教科は出さない
+  await expect(row(page, b, 'math')).toHaveText(['1日', '2問']); await expect(row(page, a, 'math')).toHaveText(['0日', '0問']); await expect(kid(page, a).locator('tr[data-subject=science]')).toHaveCount(0); // やっていない準備中の教科は出さない
   await expect(kid(page, a).locator('.count')).toHaveText('2日'); await expect(kid(page, a)).toContainText('/ 5日');
   await expect(kid(page, a).locator('.dayline')).toHaveText('1月5日（火）漢 漢字 4問英 英語 3問'); // きょうの分は最初から出ている
   await kid(page, a).locator('[data-date="2027-01-03"]').click(); await expect(kid(page, a).locator('.dayline')).toHaveText('1月3日（日）英 英語 2問');

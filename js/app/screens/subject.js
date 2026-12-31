@@ -47,7 +47,7 @@ export async function rangeScreen(el, subjectId) {
   if (!subject?.direct) return notFound(el);
   const [open, now, mastery] = await Promise.all([subject.openUnits(), rangeUnit(subject, subjectId, kid), getMastery(kid.profileId)]);
   const on = new Set(now?.parts.map(u => u.unitId)), of = g => open.filter(u => u.grade === g), menu = `#/s/${subjectId}/${kid.grade}`;
-  el.innerHTML = `<nav><button class="btn s" id="back">← ${esc(subject.title)}のメニュー</button></nav><h2>出すはんいを えらぶ</h2><p>いくつでも えらべるよ。えらんだ中から、まだ といていない問題が出るよ。</p>
+  el.innerHTML = `<nav><button class="btn s" id="back">← ${esc(subject.title)}のメニュー</button></nav><h2>出すはんいを えらぶ</h2><p>${esc(subject.rangeText || 'いくつでも えらべるよ。えらんだ中から、まだ といていない問題が出るよ。')}</p>
     <div class="grades" role="group" aria-label="学年">${GRADES.map(g => `<button data-g="${g}"${of(g).length ? '' : ' disabled'}>${g}年${of(g).length ? '' : '<small>準備中</small>'}</button>`).join('')}</div>
     ${GRADES.filter(g => of(g).length).map(g => `<h3>${g}年生の単元</h3><div class="units pickable">${of(g).map(u => `<button class="unit" data-u="${esc(u.unitId)}" style="--tint:${subject.tint}"><b>${esc(u.title)}</b><small>${esc(u.objective)}</small><small class="state">${progressText(progress(subjectId, u.targets, mastery))}</small></button>`).join('')}</div>`).join('')}
     <div class="center rangeok"><p class="msg ng" role="alert"></p><button class="btn" id="rangeOk">これにする</button></div>`;

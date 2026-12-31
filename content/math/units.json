@@ -1,0 +1,5 @@
+{
+  "units": [
+    {"unitId": "math-g5-fraction-add-subtract", "grade": 5, "order": 1, "title": "分数のたし算・ひき算", "objective": "分母の ちがう分数を、通分して 計算する", "status": "open", "modeIds": ["calculation", "review"], "targets": [{"conceptId": "math-fraction-add-one", "skill": "calculate"}, {"conceptId": "math-fraction-sub-one", "skill": "calculate"}, {"conceptId": "math-fraction-add-both", "skill": "calculate"}, {"conceptId": "math-fraction-sub-both", "skill": "calculate"}, {"conceptId": "math-fraction-add-reduce", "skill": "calculate"}, {"conceptId": "math-fraction-sub-reduce", "skill": "calculate"}, {"conceptId": "math-fraction-add-mixed", "skill": "calculate"}, {"conceptId": "math-fraction-sub-mixed", "skill": "calculate"}], "contentVersion": "1"}
+  ]
+}

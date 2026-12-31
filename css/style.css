@@ -187,6 +187,29 @@ dialog>.btn{margin:6px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* 分数の計算（算数） */
+.fr,.mx,.feq,.fsum,.fin{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap}
+.fr{flex-direction:column;line-height:1.15;margin:0 .12em}.fr i{font-style:normal;padding:0 .18em;min-width:1.1em;text-align:center}.fr i+i{border-top:.07em solid}
+.minus{display:inline-block;width:.62em;height:.07em;margin:0 .19em;background:currentColor;vertical-align:middle}
+.fx{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 22px;margin:4px 0 14px}
+.fsum{gap:.3em;font-size:clamp(34px,8vw,46px)}.feq{gap:.25em;font-size:20px;font-family:"Klee One",sans-serif}
+.fin{gap:10px}.fin span{display:grid;gap:6px;justify-items:center}.fin span::before{content:"";order:1;width:100%;height:3px;background:var(--ink)}.fin [data-box=d]{order:2}
+.fbox{width:84px;height:60px;padding:0;background:#fffdf5;border:2px dashed #9c8f80;font-size:34px;line-height:1}.fbox small{font-size:15px;color:var(--sub)}.fbox[aria-pressed=true]{border:3px solid var(--main);background:#e0ebfc}
+.yes .fbox{background:var(--okbg);border:2px solid var(--ok)}.no .fbox{background:var(--ngbg);border:2px solid var(--ng)}.fbox.none{visibility:hidden}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto}.pad button{min-height:56px;padding:0;font-size:26px;background:#e0ebfc;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}.pad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pad .del{grid-area:1/6/3/7;font-family:var(--hand);font-size:18px;background:var(--card)}
+.pad~.tools{margin-bottom:0}.pad~.tools [data-check]{flex:0 1 260px;font-size:19px}
+.steps{list-style:none;margin:10px auto 16px;padding:0;width:fit-content;max-width:100%;text-align:left;color:var(--ink)}.steps li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;padding:8px 0;border-top:1.5px solid rgba(0,0,0,.14)}.steps li:first-child{border:0}.steps small{flex:0 0 9.5em;font-size:16px}.steps .feq{font-size:25px}
+.lap{background:#fff3a8;border-radius:10px;padding:10px 14px;margin:14px auto;max-width:460px}.lap p{margin:4px 0}.lap b{font-family:var(--hand);font-weight:400;font-size:26px}
+.dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.dots i{display:grid;place-items:center;aspect-ratio:1;border:2px dashed #9c8f80;border-radius:50%;background:#fffdf5;font-style:normal}.dots .on{border:2px solid var(--ink);background:var(--sun)}
+@media(max-width:640px){
+ .fx{gap:4px 14px;margin:0 0 10px}.fsum{font-size:32px}.fbox{width:66px;height:48px;font-size:27px}.fin span{gap:4px}
+ .pad{gap:7px}.pad button{min-height:48px}.pad~.hint{margin:10px 0 0;padding:4px 12px}.pad~.tools{margin-top:12px;flex-wrap:nowrap}.pad~.tools [data-check]{flex:1}
+ .steps small{flex-basis:100%}.steps .feq{font-size:22px}
+}
+/* せまい画面では、数字のボタンが小さくなりすぎないように5列にし、「けす」は分母の右の空いたところに置く */
+@media(max-width:374px){.pad{position:relative;grid-template-columns:repeat(5,minmax(0,1fr))}.pad .del{position:absolute;right:0;bottom:calc(100% + 11px);width:58px}.q:has(.pad){padding:8px 12px}.fbox{height:46px}.bar{margin:8px 0 12px}}
+
 /* マスキングテープ（漢字のページと同じ見た目） */
 .tile,.unit,.zukan>*{--r:0deg;position:relative;border-radius:8px;transform:rotate(var(--r))}
 :is(.tile,.unit,.zukan>*)::before,.hero::before{content:"";position:absolute;top:-10px;left:18px;width:64px;height:20px;background:var(--tape,rgba(200,190,175,.8));transform:rotate(-4deg);pointer-events:none}

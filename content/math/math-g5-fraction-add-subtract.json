@@ -1,0 +1,12 @@
+{
+  "types": [
+    {"type": "add-one", "conceptId": "math-fraction-add-one", "title": "たし算・片方の分母に そろえる"},
+    {"type": "sub-one", "conceptId": "math-fraction-sub-one", "title": "ひき算・片方の分母に そろえる"},
+    {"type": "add-both", "conceptId": "math-fraction-add-both", "title": "たし算・両方の分母を 変える"},
+    {"type": "sub-both", "conceptId": "math-fraction-sub-both", "title": "ひき算・両方の分母を 変える"},
+    {"type": "add-reduce", "conceptId": "math-fraction-add-reduce", "title": "たし算・答えを 約分する"},
+    {"type": "sub-reduce", "conceptId": "math-fraction-sub-reduce", "title": "ひき算・答えを 約分する"},
+    {"type": "add-mixed", "conceptId": "math-fraction-add-mixed", "title": "たし算・帯分数"},
+    {"type": "sub-mixed", "conceptId": "math-fraction-sub-mixed", "title": "ひき算・帯分数"}
+  ]
+}

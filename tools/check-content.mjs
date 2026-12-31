@@ -7,8 +7,8 @@ const text = v => typeof v === 'string' && v.trim() !== '';
 const dup = a => a.filter((x, i) => a.indexOf(x) !== i);
 
 // units：単元の一覧、questionsOf(unitId)：その単元の問題（ファイルがなければ null）、modeIds：教科にあるモード、
-// required：モードごとに必ず書く項目、exists(パス)：絵のファイルがあるか
-export function checkSubject({units, questionsOf, modeIds, required = {}, exists = () => true}) {
+// required：モードごとに必ず書く項目、canMake(型)：数字を毎回作る問題を、本当に作れるか、exists(パス)：絵のファイルがあるか
+export function checkSubject({units, questionsOf, modeIds, required = {}, exists = () => true, canMake = () => true}) {
   const errs = [], bad = (where, msg) => errs.push(`${where}：${msg}`);
   for (const x of dup(units.map(u => u.unitId))) bad(x, '単元IDが重複しています');
   for (const x of dup(units.map(u => `${u.grade}年の${u.order}番目`))) bad(x, '並び順が重複しています');
@@ -32,9 +32,10 @@ export function checkSubject({units, questionsOf, modeIds, required = {}, exists
       if (!u.modeIds.includes(q.modeId)) bad(at, `モード ${q.modeId} はこの単元にありません`);
       for (const k of required[q.modeId] || []) if (!text(q[k])) bad(at, `${k} がありません`);
       if (q.image && !exists(q.image)) bad(at, `絵 ${q.image} がありません`);
-      if (!q.options && !q.acceptedOrders) continue;
-      for (const k of ['answerText', 'explanationJa']) if (!text(q[k])) bad(at, `${k} がありません`);
+      if (!q.options && !q.acceptedOrders && !q.generated) continue;
+      if (!q.generated) for (const k of ['answerText', 'explanationJa']) if (!text(q[k])) bad(at, `${k} がありません`);
       if (!u.targets?.some(t => t.conceptId === q.conceptId && t.skill === q.skill)) bad(at, `単元の targets に ${q.conceptId}（${q.skill}）がありません`);
+      if (q.generated) { if (!canMake(q)) bad(at, `型 ${q.type} の問題を作れません`); continue; }
       if (q.acceptedOrders) {
         const set = o => [...o].map(x => String(x).trim().toLowerCase()).sort().join('\n'), [first = []] = q.acceptedOrders;
         if (first.length < 2) bad(at, 'ならべるものが足りません');
@@ -68,7 +69,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   for (const dir of fs.readdirSync(path.join(root, 'content'))) {
     const base = path.join(root, 'content', dir), {units} = read(path.join(base, 'units.json'));
     const subject = (await import(pathToFileURL(path.join(root, 'js/subjects', dir, 'index.js')).href)).default;
-    const errs = checkSubject({units, modeIds: Object.keys(subject.modes), required: subject.required, exists: f => fs.existsSync(path.join(root, f)),
+    const errs = checkSubject({units, modeIds: Object.keys(subject.modes), required: subject.required, canMake: subject.canMake, exists: f => fs.existsSync(path.join(root, f)),
       questionsOf: id => { const f = path.join(base, `${id}.json`); if (!fs.existsSync(f)) return null; const j = read(f); return subject.expand ? subject.expand(units.find(u => u.unitId === id), j) : j.questions; }});
     console.log(`${dir}：${units.length}単元（公開 ${units.filter(u => u.status === 'open').length}）${errs.length ? '' : ' 問題なし'}`);
     for (const e of errs) { failed = true; console.error('  × ' + e); }

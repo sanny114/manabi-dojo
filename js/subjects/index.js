@@ -7,7 +7,7 @@
 export const SUBJECTS = [
   {id: 'kanji', title: '漢字', mark: '漢', color: '#c73a52', icon: '書', tint: '#F7E8D0', status: 'guide', note: 'いまは、かんじ道場のアイコンからひらいてね', href: 'kanji/', hrefNote: 'かく・よむ'},
   {id: 'english', title: '英語', mark: '英', color: '#2b67c4', icon: 'Aa', tint: '#E0EBFC', status: 'open', direct: true, note: 'きく・くみたてる', load: () => import('./english/index.js')},
-  {id: 'math', title: '算数', mark: '算', color: '#1f7a55', icon: '＋−', tint: '#DCEFE4', status: 'coming'},
+  {id: 'math', title: '算数', mark: '算', color: '#1f7a55', icon: '＋−', tint: '#DCEFE4', status: 'open', direct: true, note: 'けいさん', load: () => import('./math/index.js')},
   {id: 'science', title: '理科', mark: '理', color: '#7a4fc0', icon: '観', tint: '#EAE2F7', status: 'coming'},
   {id: 'social', title: '社会', mark: '社', color: '#a8590f', icon: '地', tint: '#F9E5DC', status: 'coming'},
   {id: 'sample', title: 'おためし', mark: '試', color: '#6e655c', icon: '試', tint: '#EEE9DF', status: 'test', note: '動作をたしかめるための教科', load: () => import('./sample/index.js')},

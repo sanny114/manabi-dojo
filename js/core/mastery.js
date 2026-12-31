@@ -98,12 +98,13 @@ export function pickUnit(list, {left, at}) {
 }
 
 // 復習に出す問題。復習日が来たもの（覚えること × 技能）ごとに1問、古いものから n 問。今日もう確かめたものは出さない。
+//   generated：数字を毎回作る問題の型（算数）。どの数字にするかは、教科が決める
 //   asked：前に出した問題（Map：masteryKey → questionId）。同じことを確かめる別の問題があれば、そちらを出す
 export function pickReview(items, subjectId, mastery, n = Infinity, asked = new Map()) {
   const today = localDate(), out = [];
   const due = shuffle(mastery.filter(m => m.subjectId === subjectId && m.dueDate && m.dueDate <= today && m.lastGradedDate !== today)).sort((a, b) => a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0);
   for (const m of due) {
-    const k = masteryKey(m), own = shuffle(items.filter(q => (q.options || q.acceptedOrders) && masteryKey({...q, subjectId}) === k));
+    const k = masteryKey(m), own = shuffle(items.filter(q => (q.options || q.acceptedOrders || q.generated) && masteryKey({...q, subjectId}) === k));
     if (own.length) out.push(own.find(q => q.questionId !== asked.get(k)) || own[0]);
     if (out.length >= n) break;
   }
