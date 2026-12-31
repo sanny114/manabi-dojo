@@ -201,14 +201,34 @@ dialog>.btn{margin:6px}
 .pad~.tools{margin-bottom:0}.pad~.tools [data-check]{flex:0 1 260px;font-size:19px}
 .steps{list-style:none;margin:10px auto 16px;padding:0;width:fit-content;max-width:100%;text-align:left;color:var(--ink)}.steps li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;padding:8px 0;border-top:1.5px solid rgba(0,0,0,.14)}.steps li:first-child{border:0}.steps small{flex:0 0 9.5em;font-size:16px}.steps .feq{font-size:25px}
 .lap{background:#fff3a8;border-radius:10px;padding:10px 14px;margin:14px auto;max-width:460px}.lap p{margin:4px 0}.lap b{font-family:var(--hand);font-weight:400;font-size:26px}
-.dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.dots i{display:grid;place-items:center;aspect-ratio:1;border:2px dashed #9c8f80;border-radius:50%;background:#fffdf5;font-style:normal}.dots .on{border:2px solid var(--ink);background:var(--sun)}
+.dots{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,50px));justify-content:center;gap:5px}.dots i{display:grid;place-items:center;aspect-ratio:1;border:2px dashed #9c8f80;border-radius:50%;background:#fffdf5;font-style:normal}.dots .on{border:2px solid var(--ink);background:var(--sun)}
 @media(max-width:640px){
  .fx{gap:4px 14px;margin:0 0 10px}.fsum{font-size:32px}.fbox{width:66px;height:48px;font-size:27px}.fin span{gap:4px}
  .pad{gap:7px}.pad button{min-height:48px}.pad~.hint{margin:10px 0 0;padding:4px 12px}.pad~.tools{margin-top:12px;flex-wrap:nowrap}.pad~.tools [data-check]{flex:1}
  .steps small{flex-basis:100%}.steps .feq{font-size:22px}
 }
+/* 割合の文章題（算数）：文章・バーの図・答えの欄・でんたく */
+.wq{font-size:20px;line-height:1.6;margin:0 auto 10px;max-width:600px;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.wq span,.wmain .btn,.calc .btn,.wpad .del{white-space:nowrap}
+.wfig{max-width:560px;margin:0 auto 12px;font-size:17px;line-height:1.3}.wfig .lb{position:relative;height:1.4em}.wfig .lb span{position:absolute;left:0;white-space:nowrap}.wfig .lb span:last-child{left:auto;right:0}.wfig .part{color:var(--main);font-weight:600}.wfig .cut{color:var(--ng);font-weight:600}
+.band{display:flex;height:30px;margin:3px 0;background:#fffdf5;border:2px solid var(--ink);border-radius:4px}.band i{background:#9dbdf0;border-right:2px solid var(--ink)}.band.off i+i{flex:1;border:0;background:repeating-linear-gradient(135deg,#fbeae7 0 6px,#e9b3aa 6px 8px)}
+.wans{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;font-size:24px}.wans .btn{margin-left:6px;padding:4px 12px;font-size:17px}
+.wbox{display:grid;place-items:center;width:150px;height:60px;background:#e0ebfc;border:3px solid var(--main);border-radius:12px;font-size:34px;line-height:1}.wbox small,.lcd small{font-size:15px;color:var(--sub)}.yes .wbox{background:var(--okbg);border:2px solid var(--ok)}.no .wbox{background:var(--ngbg);border:2px solid var(--ng)}
+.wpad .del{grid-area:auto}.wpad .op{background:#fff3a8}.wpad .eq{grid-column:span 2;background:var(--sun)}.below{display:none}.wmain .hint:empty{margin:0;padding:0}
+.calc{max-width:560px;margin:0 auto;padding:10px;background:#e9e3d3;border:2px solid var(--ink);border-radius:14px}.calc .tools{margin:12px 0 0}
+.lcd{display:flex;align-items:center;justify-content:flex-end;min-height:48px;margin:0 0 10px;padding:4px 12px;background:#dcefe4;border:2px solid var(--ink);border-radius:8px;font-size:26px;line-height:1.2;text-align:right;overflow-wrap:anywhere}.lcd.m{font-size:20px}.lcd.l{font-size:15px}
+@media(max-width:640px){
+ .wq{font-size:17px;line-height:1.5;margin-bottom:6px}.wfig{margin-bottom:8px;font-size:15px}.band{height:22px}.wans{margin-bottom:10px;font-size:20px}.wbox{width:120px;height:46px;font-size:27px}
+ .calc{padding:8px}.calc .pad button{min-height:44px}.lcd{min-height:40px;margin-bottom:8px;font-size:24px}.calc .tools{margin-top:10px;flex-wrap:nowrap}
+}
 /* せまい画面では、数字のボタンが小さくなりすぎないように5列にし、「けす」は分母の右の空いたところに置く */
 @media(max-width:374px){.pad{position:relative;grid-template-columns:repeat(5,minmax(0,1fr))}.pad .del{position:absolute;right:0;bottom:calc(100% + 11px);width:58px}.q:has(.pad){padding:8px 12px}.fbox{height:46px}.bar{margin:8px 0 12px}}
+/* 文章題も5列にし、「けす」と「.」は、答えの欄（でんたくでは、式の出るところ）の右に置く */
+@media(max-width:374px){
+ .wq{font-size:16px;line-height:1.4}.wfig{margin-bottom:4px;line-height:1.2}.wfig .lb{height:1.25em}.band{height:18px}.wans{justify-content:flex-start;gap:8px;margin-bottom:10px;padding-right:104px}.wbox{width:104px}.beside{display:none}.below{display:inline-block}
+ .wpad :is(.del,.dot){position:absolute;bottom:calc(100% + 10px);width:48px;min-height:44px;font-size:16px}.wpad .dot{right:54px;width:44px;font-size:26px}.wpad .eq{grid-column:auto}
+ .wmain .tools{gap:6px;margin-top:10px}.wmain .tools .btn{flex:none;padding:6px 7px;font-size:15px}.wmain .tools [data-check]{flex:1}
+ .calc{margin:0 -4px;padding:6px}.calc .pad{gap:6px}.lcd{min-height:46px;margin:0 104px 10px 0;padding:2px 6px;font-size:18px;line-height:1.15}.lcd.m{font-size:15px}.lcd.l{font-size:12px}.calc .tools{margin-top:8px}.calc .tools .btn{padding:4px 12px}
+}
 
 /* マスキングテープ（漢字のページと同じ見た目） */
 .tile,.unit,.zukan>*{--r:0deg;position:relative;border-radius:8px;transform:rotate(var(--r))}

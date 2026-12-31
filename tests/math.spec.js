@@ -79,7 +79,7 @@ const enter = async page => { const log = await open(page); await register(page)
 
 test('計算道場：約分忘れは直せて、まちがいはやり直せる。つぎの日は、同じ型が数字をかえて復習に出る', async ({page}) => {
   await page.clock.setFixedTime(new Date('2026-12-20T10:00:00')); const log = await enter(page);
-  await menu(page); await expect(page.locator('#range')).toHaveText(/5年生（1単元）/); await expect(page.locator('[data-mode=calculation]')).toContainText('1周目 0／8'); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
+  await menu(page); await expect(page.locator('#range')).toHaveText(/5年生（2単元）/); await expect(page.locator('[data-mode=calculation]')).toContainText('1周目 0／8'); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
   await begin(page); await expect(page.locator('#unit')).toHaveText('分数のたし算・ひき算'); await expect(page.locator('#pos')).toHaveText('1 / 5');
   // 1問目：最初は分母の欄。約分を忘れても、そのまま直せる
   await expect(page.locator('[data-box=d]')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('[data-check]')).toBeDisabled();

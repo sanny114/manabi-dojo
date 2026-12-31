@@ -1,6 +1,6 @@
 // スタンプのカレンダー：いつもらったか、何の教科をやったか。子どもも記録も、すべて架空
 import {test, expect} from '@playwright/test';
-import {ready, switchTo, startQuiz, right, dump} from './helpers.js';
+import {ready, switchTo, startQuiz, right, dump, startAt} from './helpers.js';
 
 // 記録を直接足す。days：[[日付, 教科, モード, とちゅうでやめたか]]
 const add = (page, days) => page.evaluate(async days => {
@@ -37,7 +37,7 @@ test('カレンダー：ホームのスタンプから開き、もらった日�
 });
 
 test('1問でやめた日も、カレンダーに出る。見るだけでは、記録は変わらない', async ({page}) => {
-  await ready(page); await startQuiz(page); await right(page).click(); await expect(page.locator('#fb')).toContainText('正解');
+  await startAt(page); await ready(page); await startQuiz(page); await right(page).click(); await expect(page.locator('#fb')).toContainText('正解');
   await page.locator('#quit').click(); await page.locator('dialog [data-close=yes]').click(); await expect(page.locator('dialog')).toHaveCount(0);
   await expect.poll(async () => (await dump(page)).sessions[0].status).toBe('quit');
   const before = await dump(page); await openCal(page);
