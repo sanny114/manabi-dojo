@@ -11,12 +11,20 @@ export const CH=[
  {id:'ryu',name:'りゅうた',c:'#5bd1a5',ear:'horn',acc:'none',need:['passed',100],say:'100字マスター！'},
  {id:'kira',name:'きらりん',c:'#ff7ab6',ear:'bunny',acc:'crown',need:['all',1],say:'えらんだ学年の字、ぜんぶ書けたね！'},
  {id:'kame',name:'こつかめ',c:'#96e8d8',ear:'none',acc:'none',need:['days',30],say:'30日分、こつこつ すごいカメ'},
- {id:'fuku',name:'ほーはかせ',c:'#5b63b5',ear:'cat',acc:'none',need:['correct',500],say:'500問！きみも はかせだホー'}
+ {id:'fuku',name:'ほーはかせ',c:'#5b63b5',ear:'cat',acc:'none',need:['correct',500],say:'500問！きみも はかせだホー'},
+ {id:'mochi',name:'もこもち',c:'#f3e3cf',ear:'round',acc:'none',need:['season',['01-01','01-15']],say:'あけまして おめでとうメェ'}
 ];
 // かんじ道場にもいる10体。漢字の記録（かんじ道場と共通）に書くのは、この10体だけ。ここより後に足した仲間は書かない
 export const SHARED=new Set(['fude','usa','neko','tori','hana','kuma','hoshi','kumo','ryu','kira']);
 // all: 選んでいる学年の字をぜんぶ書けたら（学年を変えると数も変わる）
 export const NEEDTXT={days:'スタンプ',correct:'正解',passed:'書けた字',all:'えらんだ学年の字をぜんぶ書く'};
+// season: 毎年この期間（月-日。年はまたがない）に、スタンプを1こもらったら
+export const inSeason=(c,date)=>c.need?.[0]==='season'&&date.slice(5)>=c.need[1][0]&&date.slice(5)<=c.need[1][1];
+// 一覧に出す文（HTML）
+export function seasonText(c,has,today){
+  const [from,to]=c.need[1],m=+from.slice(0,2);
+  return has?`${m}月の なかま`:inSeason(c,today)?`${+to.slice(0,2)}月${+to.slice(3)}日までに<br>スタンプ 1こ`:`${m}月に 会えるよ`;
+}
 // assets/characters/{id}.png を置くと、その画像に差し替わる（ない子は下のSVGで描く）。
 // まだ仲間になっていない子は、画像をCSSでシルエットにする（.chimg.lock）
 export const charImg=id=>new URL(`../assets/characters/${id}.png`,import.meta.url).href; // まなび道場のホームからも使うので、このファイルからの場所で書く

@@ -4,7 +4,7 @@ import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {FakeSupabase} from './fake-supabase.js';
 import {CH} from '../kanji/js/characters.js';
-import {KANJI, open, register, pick, switchTo, openParent, showSample, playQuiz, addCorrect} from './helpers.js';
+import {KANJI, open, register, pick, switchTo, openParent, showSample, playQuiz, addCorrect, startAt} from './helpers.js';
 
 const EMAIL = 'parent@example.com', PW = 'secret123';
 const SEED = {correct: 10, chars: ['fude', 'usa'], days: {'2026-12-01': {c: 10, w: 2}}, passed: {圧: 1, 確: 1}, srs: {圧: {b: 2, ok: 2, ng: 0, due: '2026-12-08'}}, settings: {grades: [5]}};
@@ -18,7 +18,8 @@ function account() {
   return {fake, a, b};
 }
 // まなび道場に2人を登録し、Aを選ぶ。かんじ道場の保存データの見本も置いておく
-async function start(page, fake) {
+async function start(page, fake, date) {
+  await startAt(page, date);
   await fake.install(page);
   await page.addInitScript(k => { if (!localStorage.getItem('kanji-dojo-v1')) for (const [x, y] of Object.entries(k)) localStorage.setItem(x, y); }, KANJI);
   const log = await open(page);
@@ -61,8 +62,8 @@ async function link(page, links) {
   await expect(page.locator('.toast', {hasText: '対応づけを保存しました'})).toBeVisible();
 }
 // ログインして対応づけ、漢字のホームまで進む
-async function setup(page, fake, links = {テストA: '架空の姉', テストB: '架空の妹'}) {
-  const log = await start(page, fake);
+async function setup(page, fake, links = {テストA: '架空の姉', テストB: '架空の妹'}, date) {
+  const log = await start(page, fake, date);
   await openSettings(page);
   await login(page);
   await link(page, links);
@@ -294,6 +295,17 @@ test('かんじ道場にいない仲間は、漢字だけで条件をみたし�
   await expect(page.locator('.modal')).toContainText('ほーはかせ'); await page.locator('.modal [data-close]').click(); await flush(page);
   expect(answered(fake.state(a))).toBe(501); expect(fake.state(a).chars).toEqual(chars); // 答えた分は記録に入り、仲間は元のまま
   await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('ほーはかせ'); await expect(page.locator('[data-go=zukan]')).toContainText(`なかま 6/${CH.length}`);
+});
+
+test('お正月に漢字をやると「もこもち」が仲間になる。漢字の記録には書かない', async ({page}) => {
+  const {fake, a} = account(); await setup(page, fake, undefined, '2027-01-01');
+  const mochi = page.locator('.chr').last();
+  await page.locator('[data-go=zukan]').click(); await expect(mochi).toContainText('？？？'); await expect(mochi.locator('small')).toHaveText('1月15日までにスタンプ 1こ');
+  await page.locator('#homeBtn').click(); await page.locator('[data-go=okuri]').click(); await page.locator('.ch button').first().click();
+  await expect(page.locator('.modal')).toContainText('もこもち'); await expect(page.locator('.modal')).toContainText('あけまして おめでとうメェ'); await page.locator('.modal [data-close]').click(); await flush(page);
+  expect(answered(fake.state(a))).toBe(11); expect(fake.state(a).chars).toEqual(SEED.chars);
+  await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('もこもち'); await page.locator('[data-go=zukan]').click(); await expect(mochi).toContainText('もこもち'); await expect(mochi.locator('small')).toHaveText('1月の なかま');
+  await page.locator('#portalBtn').click(); await expect(page.locator('#nakamaBtn')).toContainText('もこもち'); await expect(page.locator('#nakamaBtn')).toContainText(`なかま 3 / ${CH.length}`);
 });
 
 test('画面の写しからホームにもどったときも、漢字の分が最新になる。写しがこわれていても、ホームは開く', async ({page}) => {

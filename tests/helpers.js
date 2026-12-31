@@ -14,6 +14,12 @@ export async function open(page, path = '/') {
   await page.goto(path);
   return log;
 }
+// 画面の中の日付を、その日の10時から始める（時間はふつうに進む）。実際の日付のまま流すと、季節限定の仲間の期間だけ仲間が1人多くなる。
+// open より先に呼ぶ。page.clock と一緒には使わない。date を書かなければ、どの季節でもないふつうの日
+export const startAt = (page, date = '2026-12-20') => page.addInitScript(date => {
+  const D = Date, off = Number(sessionStorage.getItem('test-off') ?? new D(`${date}T10:00:00`) - D.now()); sessionStorage.setItem('test-off', off); // 読み込み直しても、時間が戻らない
+  window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } };
+}, date);
 export async function register(page, names = ['テストA', 'テストB']) {
   for (const n of names) {
     await page.getByLabel('名前').fill(n);
