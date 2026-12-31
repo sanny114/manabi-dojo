@@ -65,7 +65,9 @@ export const dump = page => page.evaluate(() => new Promise((res, rej) => {
 export async function setRange(page, ids) {
   await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator('#range').click();
   await expect(page.locator('#rangeOk')).toBeVisible();
-  for (const b of await page.locator('[data-u]').all()) if ((await b.getAttribute('aria-pressed') === 'true') !== ids.includes(await b.getAttribute('data-u'))) await b.click();
+  // 1つずつ押すと、単元が増えるほど遅くなり時間切れになるので、画面の中でまとめて押す（本当に押す確かめは、english-menu.spec.js の「出すはんい」にある）
+  await page.evaluate(ids => { for (const id of [...document.querySelectorAll('[data-u]')].map(b => b.dataset.u)) { const b = document.querySelector(`[data-u="${id}"]`); if ((b.getAttribute('aria-pressed') === 'true') !== ids.includes(id)) b.click(); } }, ids);
+  expect((await page.locator('[data-u][aria-pressed=true]').evaluateAll(bs => bs.map(b => b.dataset.u))).sort()).toEqual([...ids].sort());
   await page.locator('#rangeOk').click(); await expect(page.locator('#range')).toBeVisible();
 }
 export const openUnit = (page, id) => setRange(page, [id]);
@@ -81,7 +83,7 @@ export const UNITS = [['3年のあいさつ', 'en-g3-greetings', 'お礼・お�
 // アルファベットの単元 [単元ID, 単元の名前]。ことばがないので、ほかの単元とは別に確かめる
 export const LETTERS = [['en-g1-letters', 'アルファベットの形'], ['en-g2-letters', '大文字と小文字'], ['en-g3-alphabet', '大文字の名前'], ['en-g4-alphabet', '小文字の名前']];
 // 1・2年生の、ことばだけの単元 [単元ID, 単元の名前, ことばの数]。英文も会話もないので、ほかの単元とは別に確かめる
-export const YOUNG = [['en-g1-colors', 'いろ', 6], ['en-g1-numbers', '1から10', 10], ['en-g1-animals', 'どうぶつ', 6], ['en-g1-fruit', 'くだもの', 6], ['en-g2-numbers', '11から20', 10], ['en-g2-food', 'たべもの・のみもの', 8], ['en-g2-feelings', 'きぶん', 6], ['en-g2-weather', 'おてんき', 6]];
+export const YOUNG = [['en-g1-colors', 'いろ', 6], ['en-g1-numbers', '1から10', 10], ['en-g1-animals', 'どうぶつ', 6], ['en-g1-fruit', 'くだもの', 6], ['en-g2-numbers', '11から20', 10], ['en-g2-food', 'たべもの・のみもの', 8], ['en-g2-feelings', 'きぶん', 6], ['en-g2-weather', 'おてんき', 6], ['en-g1-hello', 'あいさつ', 6], ['en-g1-body', 'からだ', 6], ['en-g1-actions', 'うごき', 6], ['en-g2-school', '学校にあるもの', 6], ['en-g2-family', 'かぞく・ともだち', 6]];
 // 仮の読み上げ。呼ばれた文と、止めた回数を残す
 export const fakeVoice = page => page.addInitScript(() => {
   const spoken = window.spoken = []; let cur = null;

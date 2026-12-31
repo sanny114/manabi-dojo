@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-book","en":"book","ja":"ほん","image":"assets/english/book.webp","theme":"学校のもの","ex":"This is my book.","exJa":"これは わたしの ほんです。"},
+    {"conceptId":"en-word-pencil","en":"pencil","ja":"えんぴつ","image":"assets/english/pencil.webp","theme":"学校のもの","ex":"I have a pencil.","exJa":"わたしは えんぴつを もっています。"},
+    {"conceptId":"en-word-bag","en":"bag","ja":"かばん","image":"assets/english/bag.webp","theme":"学校のもの","ex":"Is this your bag?","exJa":"これは あなたの かばんですか？"},
+    {"conceptId":"en-word-desk","en":"desk","ja":"つくえ","image":"assets/english/desk.webp","theme":"学校のもの","ex":"It's on the desk.","exJa":"それは つくえの うえに あります。"},
+    {"conceptId":"en-word-chair","en":"chair","ja":"いす","image":"assets/english/chair.webp","theme":"学校のもの","ex":"This is my chair.","exJa":"これは わたしの いすです。"},
+    {"conceptId":"en-word-eraser","en":"eraser","ja":"けしゴム","image":"assets/english/eraser.webp","theme":"文房具","ex":"Do you have an eraser?","exJa":"あなたは けしゴムを もっていますか？"}
+  ]
+}

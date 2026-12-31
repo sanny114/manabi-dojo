@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-eyes","en":"eyes","ja":"め","image":"assets/english/eyes.webp","theme":"からだ","ex":"Close your eyes.","exJa":"めを とじて。"},
+    {"conceptId":"en-word-ears","en":"ears","ja":"みみ","image":"assets/english/ears.webp","theme":"からだ","ex":"Rabbits have long ears.","exJa":"うさぎの みみは ながいです。"},
+    {"conceptId":"en-word-nose","en":"nose","ja":"はな","image":"assets/english/nose.webp","theme":"からだ","ex":"Touch your nose.","exJa":"はなを さわって。"},
+    {"conceptId":"en-word-mouth","en":"mouth","ja":"くち","image":"assets/english/mouth.webp","theme":"からだ","ex":"Open your mouth.","exJa":"くちを あけて。"},
+    {"conceptId":"en-word-hand","en":"hand","ja":"て","image":"assets/english/hand.webp","theme":"からだ","ex":"Raise your hand.","exJa":"てを あげて。"},
+    {"conceptId":"en-word-foot","en":"foot","ja":"あし","image":"assets/english/foot.webp","theme":"からだ","ex":"This is my foot.","exJa":"これは わたしの あしです。"}
+  ]
+}

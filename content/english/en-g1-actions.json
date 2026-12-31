@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-run","en":"run","ja":"はしる","image":"assets/english/run.webp","theme":"うごき","ex":"I can run fast.","exJa":"わたしは はやく はしれます。"},
+    {"conceptId":"en-word-jump","en":"jump","ja":"ジャンプする","image":"assets/english/jump.webp","theme":"うごき","ex":"I can jump high.","exJa":"わたしは たかく ジャンプできます。"},
+    {"conceptId":"en-word-swim","en":"swim","ja":"およぐ","image":"assets/english/swimming.webp","theme":"うごき","ex":"I can swim.","exJa":"わたしは およげます。"},
+    {"conceptId":"en-word-dance","en":"dance","ja":"おどる","image":"assets/english/dance.webp","theme":"うごき","ex":"He can dance well.","exJa":"かれは じょうずに おどれます。"},
+    {"conceptId":"en-word-stop","en":"stop","ja":"とまる","image":"assets/english/stop.webp","theme":"うごき","ex":"Let's stop here.","exJa":"ここで とまろう。"},
+    {"conceptId":"en-word-clap","en":"clap","ja":"てを たたく","image":"assets/english/clap.webp","theme":"うごき","ex":"Clap your hands.","exJa":"てを たたいて。"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-family","en":"family","ja":"かぞく","image":"assets/english/family.webp","theme":"じぶんのこと","ex":"I love my family.","exJa":"わたしは かぞくが だいすきです。"},
+    {"conceptId":"en-word-friend","en":"friend","ja":"ともだち","image":"assets/english/friend.webp","theme":"じぶんのこと","ex":"Ben is my friend.","exJa":"ベンは わたしの ともだちです。"},
+    {"conceptId":"en-word-mother","en":"mother","ja":"おかあさん","image":"assets/english/mother.webp","theme":"じぶんのこと","ex":"This is my mother.","exJa":"こちらは わたしの おかあさんです。"},
+    {"conceptId":"en-word-father","en":"father","ja":"おとうさん","image":"assets/english/father.webp","theme":"じぶんのこと","ex":"My father is tall.","exJa":"わたしの おとうさんは せが たかいです。"},
+    {"conceptId":"en-word-brother","en":"brother","ja":"おにいさん・おとうと","image":"assets/english/brother.webp","theme":"じぶんのこと","ex":"I have a brother.","exJa":"わたしには おにいさんが います。"},
+    {"conceptId":"en-word-sister","en":"sister","ja":"おねえさん・いもうと","image":"assets/english/sister.webp","theme":"じぶんのこと","ex":"I have a sister.","exJa":"わたしには いもうとが います。"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "words": [
+    {"conceptId":"en-word-hello","en":"hello","ja":"こんにちは","image":"assets/english/hello.webp","theme":"あいさつ","ex":"Hello, everyone.","exJa":"みなさん、こんにちは。"},
+    {"conceptId":"en-word-bye","en":"bye","ja":"バイバイ","image":"assets/english/bye.webp","theme":"あいさつ","ex":"Bye, Tom.","exJa":"バイバイ、トム。"},
+    {"conceptId":"en-word-thank-you","en":"thank you","ja":"ありがとう","image":"assets/english/thank-you.webp","theme":"あいさつ","ex":"Thank you, Ben.","exJa":"ありがとう、ベン。"},
+    {"conceptId":"en-word-sorry","en":"sorry","ja":"ごめんなさい","image":"assets/english/sorry.webp","theme":"あいさつ","ex":"I'm sorry.","exJa":"ごめんなさい。"},
+    {"conceptId":"en-word-good-morning","en":"good morning","ja":"おはよう","image":"assets/english/good-morning.webp","theme":"あいさつ","ex":"Good morning, Tom.","exJa":"おはよう、トム。"},
+    {"conceptId":"en-word-good-night","en":"good night","ja":"おやすみなさい","image":"assets/english/good-night.webp","theme":"あいさつ","ex":"Good night, Mom.","exJa":"おやすみなさい、おかあさん。"}
+  ]
+}

@@ -2,9 +2,10 @@
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
 import {parseBackup} from '../js/core/backup.js';
-import {switchTo, dump, ready, next, put, check, fits, setRange, openUnit, UNITS} from './helpers.js';
+import {switchTo, dump, ready, next, put, check, fits, setRange, openUnit, UNITS, YOUNG} from './helpers.js';
 
-const ALL = UNITS.flatMap(([, id]) => JSON.parse(fs.readFileSync(`content/english/${id}.json`, 'utf8')).words), WORDS = ALL.filter((w, i) => ALL.findIndex(x => x.conceptId === w.conceptId) === i); // 同じことばは1つに数える
+const wordsOf = ids => ids.flatMap(id => JSON.parse(fs.readFileSync(`content/english/${id}.json`, 'utf8')).words).filter((w, i, all) => all.findIndex(x => x.conceptId === w.conceptId) === i); // 同じことばは1つに数える
+const WORDS = wordsOf(UNITS.map(u => u[1])), EVERY = wordsOf([...UNITS.map(u => u[1]), ...YOUNG.map(u => u[0])]); // WORDS：3〜5年生のことば、EVERY：1・2年生だけのことばも入れた全部
 const TITLES = ['あいさつと世界の言葉', '名前・気持ち', '数をたずねる', '好きなもの', '何が好き？', '色と形のカード', '何かな？', '天気と服', '遊びにさそおう', '曜日・好きな曜日', '時刻', '学校の場所と文房具', '食べ物を選ぼう', '町のお気に入りの場所', '一日の生活', '自己紹介', '好きなものを伝えよう', '誕生日・月日', 'できること・人の紹介', '学校生活・時間割', '道案内と行きたい場所', '食べ物と注文', '一日の生活と時刻', '季節と行事'];
 const NO_SPELL = {'en-g4-actions': '遊びにさそおう', 'en-g4-day': '一日の生活'}, SPELL = UNITS.map(u => u[1]).filter(id => !NO_SPELL[id]); // スペルパズルのある単元（NO_SPELL の2つは、2語以上のことばだけなので、ない）
 const menu = async page => { await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await expect(page.locator('#range')).toBeVisible(); };
@@ -36,8 +37,8 @@ const mark = (page, ids, modeId = 'spelling') => page.evaluate(async ([ids, mode
 
 test('英語をえらぶと、すぐモードが並ぶ。解いた問題は出ず、残りが少なければその数で終わり、次の単元へ進む', async ({page}) => {
   const log = await ready(page); await menu(page);
-  await expect(page.locator('button.tile')).toHaveCount(9); await expect(page.locator('.tile.coming')).toHaveCount(0); await expect(page.locator('#range')).toContainText('1・2・3・4・5年生（36単元）');
-  await expect(page.locator('[data-mode=collection]')).toContainText(`0 / ${WORDS.length}`); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
+  await expect(page.locator('button.tile')).toHaveCount(9); await expect(page.locator('.tile.coming')).toHaveCount(0); await expect(page.locator('#range')).toContainText('1・2・3・4・5年生（42単元）');
+  await expect(page.locator('[data-mode=collection]')).toContainText(`0 / ${EVERY.length}`); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
   await page.locator('[data-mode=spelling]').click();
   const seen = [];
   for (const [n, title] of [[4, TITLES[0]], [4, TITLES[1]], [5, TITLES[2]], [2, TITLES[2]]]) { // 1つ目と2つ目の単元は4問ずつ、3つ目は7問なので、5問と2問
@@ -65,7 +66,7 @@ test('自分の学年までの単元が、やさしい学年から出る。5年�
     const {rangeUnit, rangeLabel} = await import('/js/subjects/range.js'), {loadSubject} = await import('/js/subjects/index.js');
     return rangeLabel(await rangeUnit(await loadSubject('english'), 'english', {profileId: 'x', grade}));
   }, grade);
-  expect(await label(1)).toBe('1年生（5単元）'); expect(await label(2)).toBe('1・2年生（10単元）'); expect(await label(3)).toBe('1・2・3年生（18単元）'); expect(await label(4)).toBe('1・2・3・4年生（27単元）'); expect(await label(6)).toBe('1・2・3・4・5年生（36単元）');
+  expect(await label(1)).toBe('1年生（8単元）'); expect(await label(2)).toBe('1・2年生（16単元）'); expect(await label(3)).toBe('1・2・3年生（24単元）'); expect(await label(4)).toBe('1・2・3・4年生（33単元）'); expect(await label(6)).toBe('1・2・3・4・5年生（42単元）');
 });
 
 test('日が変わっても、解いた問題はふつうのモードに出ない。まちがえた問題も、復習だけに出る', async ({page}) => {
@@ -81,8 +82,8 @@ test('出すはんい：学年も単元もいくつでも選べる。1つは選�
   await page.clock.setFixedTime(new Date('2026-12-30T10:00:00')); await ready(page); await menu(page);
   await page.locator('[data-mode=spelling]').click(); await solve(page, true); await leave(page); // 1つ目の単元で1問まちがえる
   await page.locator('#range').click(); const g3 = page.locator('[data-g="3"]'), g5 = page.locator('[data-g="5"]'), unit = id => page.locator(`[data-u=${id}]`);
-  await expect(g5).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(36);
-  await g3.click(); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(28); for (const g of [1, 2, 4]) await page.locator(`[data-g="${g}"]`).click(); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(9); await g5.click(); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(0); await expect(g5).toHaveAttribute('aria-pressed', 'false');
+  await expect(g5).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(42);
+  await g3.click(); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(34); for (const g of [1, 2, 4]) await page.locator(`[data-g="${g}"]`).click(); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(9); await g5.click(); await expect(page.locator('[data-u][aria-pressed=true]')).toHaveCount(0); await expect(g5).toHaveAttribute('aria-pressed', 'false');
   await page.locator('#rangeOk').click(); await expect(page.locator('.msg')).toHaveText('1つは えらんでね');
   await unit('en-g5-order').click(); await unit('en-g5-routine').click(); await expect(g5).toHaveAttribute('aria-pressed', 'mixed');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -91,7 +92,7 @@ test('出すはんい：学年も単元もいくつでも選べる。1つは選�
   await page.reload(); await expect(page.locator('#range')).toContainText('5年生（2単元）');
   // 「これにする」を押さずにもどると、変わらない
   await page.locator('#range').click(); await unit('en-g5-order').click(); await page.locator('#back').click(); await expect(page.locator('#range')).toContainText('5年生（2単元）');
-  await page.locator('#homeBtn').click(); await switchTo(page, 'テストB'); await menu(page); await expect(page.locator('#range')).toContainText('1・2・3・4・5年生（36単元）');
+  await page.locator('#homeBtn').click(); await switchTo(page, 'テストB'); await menu(page); await expect(page.locator('#range')).toContainText('1・2・3・4・5年生（42単元）');
   await switchTo(page, 'テストA'); await page.clock.setFixedTime(new Date('2026-12-31T10:00:00')); await menu(page);
   await page.locator('[data-mode=review]').click(); await expect(page.locator('#unit')).toHaveText(TITLES[0]);
   await expect(page.locator('#pos')).toHaveText('1 / 1');
