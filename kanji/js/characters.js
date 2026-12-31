@@ -25,16 +25,16 @@ export function seasonText(c,has,today){
   const [from,to]=c.need[1],m=+from.slice(0,2);
   return has?`${m}月の なかま`:inSeason(c,today)?`${+to.slice(0,2)}月${+to.slice(3)}日までに<br>スタンプ 1こ`:`${m}月に 会えるよ`;
 }
-// assets/characters/{id}.png を置くと、その画像に差し替わる（ない子は下のSVGで描く）。
+// 絵は assets/characters/{id}.png。画面を先に出し、絵はとどいたら出る。読めなかったときは、下のSVGで描いた図に替える。
 // まだ仲間になっていない子は、画像をCSSでシルエットにする（.chimg.lock）
 export const charImg=id=>new URL(`../assets/characters/${id}.png`,import.meta.url).href; // まなび道場のホームからも使うので、このファイルからの場所で書く
-const HAS=new Set();
-export function loadCharImages(timeout=2000){
-  const probe=c=>new Promise(res=>{const i=new Image();i.onload=()=>{HAS.add(c.id);res()};i.onerror=()=>res();i.src=charImg(c.id)});
-  return Promise.race([Promise.all(CH.map(probe)),new Promise(r=>setTimeout(r,timeout))]);
-}
-export function charSVG(c,lock){
-  if(HAS.has(c.id))return `<img class="chimg${lock?' lock':''}" src="${charImg(c.id)}" alt="${lock?'まだひみつ':c.name}" draggable="false">`;
+export const charPic=(c,lock)=>`<img class="chimg${lock?' lock':''}" data-ch="${c.id}" src="${charImg(c.id)}" alt="${lock?'まだひみつ':c.name}" draggable="false">`;
+// 読めなかった絵を、図に替える（漢字のページで1回だけ呼ぶ）
+export const watchCharPics=()=>document.addEventListener('error',e=>{
+  const i=e.target,c=i instanceof HTMLImageElement&&CH.find(x=>x.id===i.dataset.ch);
+  if(c)i.outerHTML=charSVG(c,i.classList.contains('lock'));
+},true);
+function charSVG(c,lock){
   const f=lock?'#c3c7d6':c.c,d=lock?'#a7abbd':'rgba(0,0,0,.12)';
   const ear={bunny:`<ellipse cx="42" cy="22" rx="9" ry="24" fill="${f}"/><ellipse cx="78" cy="22" rx="9" ry="24" fill="${f}"/>`,
    cat:`<path d="M26 44 30 12 52 34Z M94 44 90 12 68 34Z" fill="${f}"/>`,

@@ -297,6 +297,27 @@ test('かんじ道場にいない仲間は、漢字だけで条件をみたし�
   await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('ほーはかせ'); await expect(page.locator('[data-go=zukan]')).toContainText(`なかま 6/${CH.length}`);
 });
 
+test('仲間の絵がとどくのを待たずに、漢字のホームが出る。絵が読めなかった仲間は、絵のかわりの図で出す', async ({page}) => {
+  const {fake} = account(), asked = [], held = [];
+  const log = await setup(page, fake);
+  let fail = false;
+  await page.route('**/assets/characters/*.png', r => { asked.push(r.request().url()); if (fail) return r.abort(); held.push(r); });
+  const t = Date.now();
+  await page.goto('/kanji/', {waitUntil: 'commit'});
+  await expect(page.locator('.hero')).toBeVisible();
+  const ms = Date.now() - t;
+  expect(ms).toBeLessThan(1900); // 前は、絵がそろわないと2秒待っていた
+  await expect.poll(() => new Set(asked).size).toBe(1); // ホームで読むのは、出ている仲間の絵だけ
+  expect(await page.locator('.hero .chimg').boundingBox()).toMatchObject({width: 150, height: 150}); // 絵の場所は先に空けてあり、とどいても画面がずれない
+  for (const r of held.splice(0)) await r.continue();
+  await expect.poll(() => page.locator('.hero .chimg').evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
+  fail = true;
+  await page.goto('/kanji/');
+  await expect(page.locator('.hero .mas svg[role=img]')).toBeVisible();
+  await page.locator('[data-go=zukan]').click();
+  await expect(page.locator('.chr svg[role=img]')).toHaveCount(CH.length);
+  expect(log.errors).toEqual([]);
+});
 test('お正月に漢字をやると「もこもち」が仲間になる。漢字の記録には書かない', async ({page}) => {
   const {fake, a} = account(); await setup(page, fake, undefined, '2027-01-01');
   const mochi = page.locator('.chr').last();
