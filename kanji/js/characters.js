@@ -12,7 +12,13 @@ export const CH=[
  {id:'kira',name:'きらりん',c:'#ff7ab6',ear:'bunny',acc:'crown',need:['all',1],say:'えらんだ学年の字、ぜんぶ書けたね！'},
  {id:'kame',name:'こつかめ',c:'#96e8d8',ear:'none',acc:'none',need:['days',30],say:'30日分、こつこつ すごいカメ'},
  {id:'fuku',name:'ほーはかせ',c:'#5b63b5',ear:'cat',acc:'none',need:['correct',500],say:'500問！きみも はかせだホー'},
- {id:'mochi',name:'もこもち',c:'#f3e3cf',ear:'round',acc:'none',need:['season',['01-01','01-15']],say:'あけまして おめでとうメェ'}
+ {id:'mochi',name:'もこもち',c:'#f3e3cf',ear:'round',acc:'none',need:['season',['01-01','01-15']],say:'あけまして おめでとうメェ'},
+ {id:'pen',name:'ぺんたろう',c:'#3f4c9a',ear:'none',acc:'none',need:['days',50],say:'50日分、よちよち ここまで きたね'},
+ {id:'kitsune',name:'こんすけ',c:'#ff9d45',ear:'cat',acc:'none',need:['correct',800],say:'800問！ばけるくらい すごいコン'},
+ {id:'kujira',name:'くじまる',c:'#8cc8f5',ear:'none',acc:'none',need:['correct',1000],say:'1000問！海より 大きな がんばりだ'},
+ {id:'yuki',name:'ゆきまる',c:'#dcecf8',ear:'none',acc:'none',need:['month',['01',10]],say:'1月に 10日も！ゆきも とけちゃう がんばりだ'},
+ {id:'oni',name:'おにっぴ',c:'#f58a8a',ear:'horn',acc:'none',need:['month',['02',10]],say:'おには そと？なかまに いれて！'},
+ {id:'chou',name:'ひらりん',c:'#ffc4d9',ear:'bunny',acc:'flower',need:['month',['03',10]],say:'10日 できたね。はるが きたよ'}
 ];
 // かんじ道場にもいる10体。漢字の記録（かんじ道場と共通）に書くのは、この10体だけ。ここより後に足した仲間は書かない
 export const SHARED=new Set(['fude','usa','neko','tori','hana','kuma','hoshi','kumo','ryu','kira']);
@@ -20,9 +26,15 @@ export const SHARED=new Set(['fude','usa','neko','tori','hana','kuma','hoshi','k
 export const NEEDTXT={days:'スタンプ',correct:'正解',passed:'書けた字',all:'えらんだ学年の字をぜんぶ書く'};
 // season: 毎年この期間（月-日。年はまたがない）に、スタンプを1こもらったら
 export const inSeason=(c,date)=>c.need?.[0]==='season'&&date.slice(5)>=c.need[1][0]&&date.slice(5)<=c.need[1][1];
-// 一覧に出す文（HTML）
+// month: その月（何年でもよい）に、スタンプをこの数だけもらったら。続けた日でなくてよい。とどかなかった子は、次の年の同じ月にまた会える
+export const metInMonth=(c,dates)=>{const [m,n]=c.need[1],by={};return dates.some(d=>d.slice(5,7)===m&&(by[d.slice(0,4)]=(by[d.slice(0,4)]||0)+1)>=n)};
+// いまがその月なら、今月のスタンプの数。ちがう月なら null（一覧で、あといくつかを出すため）
+export const monthCount=(c,dates,today)=>c.need?.[0]==='month'&&today.slice(5,7)===c.need[1][0]?dates.filter(d=>d.slice(0,7)===today.slice(0,7)).length:null;
+// 期間や月が決まっている仲間の、一覧に出す文（HTML）
+export const isDated=c=>c.need?.[0]==='season'||c.need?.[0]==='month';
 export function seasonText(c,has,today){
   const [from,to]=c.need[1],m=+from.slice(0,2);
+  if(c.need[0]==='month'&&!has&&today.slice(5,7)===from)return `${m}月の<br>スタンプ ${to}こ`;
   return has?`${m}月の なかま`:inSeason(c,today)?`${+to.slice(0,2)}月${+to.slice(3)}日までに<br>スタンプ 1こ`:`${m}月に 会えるよ`;
 }
 // 絵は assets/characters/{id}.png。画面を先に出し、絵はとどいたら出る。読めなかったときは、下のSVGで描いた図に替える。

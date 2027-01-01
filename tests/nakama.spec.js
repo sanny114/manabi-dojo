@@ -1,7 +1,7 @@
 // 仲間（キャラクター）：全教科のスタンプと正解の合計で増える。漢字と合わせたときの確認は kanji.spec.js
 import {test, expect} from '@playwright/test';
 import {ready, switchTo, showSample, playQuiz, addCorrect, fits, startAt} from './helpers.js';
-import {CH, inSeason} from '../kanji/js/characters.js';
+import {CH, inSeason, metInMonth, monthCount} from '../kanji/js/characters.js';
 
 const mas = page => page.locator('#nakamaBtn');
 
@@ -59,4 +59,42 @@ test('お正月の仲間「もこもち」：1月1日〜15日にスタンプを�
   await at('2027-02-10'); await list(); await expect(mochi).toHaveText('もこもち1月の なかま'); await expect(mochi.locator('.lock')).toHaveCount(0);
   await switchTo(page, 'テストB'); await playQuiz(page); await list(); await expect(mochi).toHaveText('？？？1月に 会えるよ');
   await at('2028-01-15'); await playQuiz(page); await expect(page.locator('.joined', {hasText: 'もこもち'})).toHaveCount(1);
+});
+
+// 前の日までのスタンプを、日付で足す
+const addStamps = (page, dates) => page.evaluate(async dates => {
+  const {tx, wait} = await import('/js/core/db.js'), {current} = await import('/js/core/profiles.js'), profileId = current().profileId;
+  await tx(['sessions'], 'readwrite', async t => { for (const d of dates) { const at = new Date(`${d}T10:00:00`).toISOString(); await wait(t.objectStore('sessions').add({sessionId: crypto.randomUUID(), profileId, subjectId: 'english', unitId: 'all', modeId: 'spelling', contentVersion: 'mix', startedAt: at, endedAt: at, status: 'done'})); } });
+}, dates);
+// 正解を n 問ふやす。いちばん新しい正解を写して、まとめて入れる（addCorrect で1問ずつ保存すると、数百問では時間切れになるため）
+const copyCorrect = (page, n) => page.evaluate(async n => {
+  const {tx, wait} = await import('/js/core/db.js');
+  await tx(['attempts'], 'readwrite', async t => { const st = t.objectStore('attempts'), one = (await wait(st.getAll())).at(-1); for (let i = 0; i < n; i++) st.add({...one, attemptId: crypto.randomUUID()}); });
+}, n);
+const days = (ym, list) => list.map(d => `${ym}-${String(d).padStart(2, '0')}`);
+
+test('毎月の仲間：同じ年の、その月のスタンプだけを数える', () => {
+  const c = CH.find(x => x.id === 'yuki'), nine = days('2027-01', [1, 2, 4, 8, 9, 15, 20, 28, 31]);
+  expect(metInMonth(c, nine)).toBe(false); expect(metInMonth(c, [...nine, '2027-01-30'])).toBe(true); // 続けた日でなくてよい
+  expect(metInMonth(c, [...nine, '2026-01-30', '2027-02-01', '2026-12-31'])).toBe(false); expect(metInMonth(c, [...nine, ...days('2028-01', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])])).toBe(true);
+  expect(monthCount(c, [...nine, '2026-01-30', '2027-02-01'], '2027-01-31')).toBe(9); expect(monthCount(c, nine, '2027-02-01')).toBeNull(); expect(monthCount(CH.find(x => x.id === 'usa'), nine, '2027-01-31')).toBeNull();
+  const months = CH.filter(x => x.need?.[0] === 'month').map(x => x.need[1]); expect(new Set(months.map(x => x[0])).size).toBe(months.length); expect(months.every(([m, n]) => /^(0[1-9]|1[0-2])$/.test(m) && n === 10)).toBe(true);
+});
+
+test('1月の仲間「ゆきまる」：1月のスタンプ10こで仲間になり、ずっといる。とどかなかった子は、次の年にまた会える', async ({page}) => {
+  const at = d => page.clock.setFixedTime(new Date(`${d}T10:00:00`)), yuki = page.locator('[data-c=yuki]'), list = async () => { await page.locator('#homeBtn').click(); await mas(page).click(); await expect(yuki).toBeVisible(); };
+  await at('2027-01-20'); await ready(page); await addStamps(page, [...days('2026-12', [20, 21, 22, 23]), ...days('2027-01', [2, 3, 5, 6, 9, 10, 12, 16, 17])]);
+  await list(); await expect(yuki).toHaveText('？？？1月のスタンプ 10こ9 / 10'); await expect(page.locator('[data-c=oni]')).toHaveText('？？？2月に 会えるよ'); await fits(page);
+  await page.locator('#back').click();
+  await playQuiz(page); await expect(page.locator('.joined', {hasText: 'ゆきまる'})).toContainText('1月に 10日も！'); await fits(page);
+  await at('2027-02-01'); await list(); await expect(yuki).toHaveText('ゆきまる1月の なかま'); await expect(page.locator('[data-c=oni]')).toHaveText('？？？2月のスタンプ 10こ0 / 10');
+  await switchTo(page, 'テストB'); await addStamps(page, days('2027-01', [2, 3, 5])); await list(); await expect(yuki).toHaveText('？？？1月に 会えるよ');
+  await at('2028-01-03'); await list(); await expect(yuki).toHaveText('？？？1月のスタンプ 10こ0 / 10'); // 前の年の分は足さない
+});
+
+test('スタンプ50こで「ぺんたろう」、正解800問で「こんすけ」、1000問で「くじまる」が仲間になる', async ({page}) => {
+  await startAt(page); await ready(page); await addCorrect(page, 1); await copyCorrect(page, 798); await addStamps(page, [...days('2025-07', [...Array(31)].map((_, i) => i + 1)), ...days('2025-08', [...Array(18)].map((_, i) => i + 1))]); await page.reload(); await page.locator('#homeBtn').click(); await mas(page).click();
+  await expect(page.locator('[data-c=kitsune]')).toContainText('799 / 800'); await expect(page.locator('[data-c=kujira]')).toContainText('799 / 1000'); await expect(page.locator('[data-c=pen] .lock')).toHaveCount(0); await fits(page);
+  await copyCorrect(page, 1); await page.reload(); await expect(page.locator('[data-c=kitsune]')).toContainText('こんすけ'); await expect(page.locator('[data-c=kujira] .lock')).toHaveCount(1);
+  await copyCorrect(page, 200); await page.reload(); await expect(page.locator('[data-c=kujira]')).toContainText('くじまる'); await fits(page);
 });

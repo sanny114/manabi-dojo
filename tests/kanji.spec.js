@@ -320,12 +320,12 @@ test('仲間の絵がとどくのを待たずに、漢字のホームが出る�
 });
 test('お正月に漢字をやると「もこもち」が仲間になる。漢字の記録には書かない', async ({page}) => {
   const {fake, a} = account(); await setup(page, fake, undefined, '2027-01-01');
-  const mochi = page.locator('.chr').last();
-  await page.locator('[data-go=zukan]').click(); await expect(mochi).toContainText('？？？'); await expect(mochi.locator('small')).toHaveText('1月15日までにスタンプ 1こ');
+  const at = id => page.locator('.chr').nth(CH.findIndex(c => c.id === id)), mochi = at('mochi'), yuki = at('yuki');
+  await page.locator('[data-go=zukan]').click(); await expect(mochi).toContainText('？？？'); await expect(mochi.locator('small')).toHaveText('1月15日までにスタンプ 1こ'); await expect(yuki.locator('small')).toHaveText(['1月のスタンプ 10こ', '0 / 10']); await expect(at('oni').locator('small')).toHaveText('2月に 会えるよ');
   await page.locator('#homeBtn').click(); await page.locator('[data-go=okuri]').click(); await page.locator('.ch button').first().click();
   await expect(page.locator('.modal')).toContainText('もこもち'); await expect(page.locator('.modal')).toContainText('あけまして おめでとうメェ'); await page.locator('.modal [data-close]').click(); await flush(page);
   expect(answered(fake.state(a))).toBe(11); expect(fake.state(a).chars).toEqual(SEED.chars);
-  await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('もこもち'); await page.locator('[data-go=zukan]').click(); await expect(mochi).toContainText('もこもち'); await expect(mochi.locator('small')).toHaveText('1月の なかま');
+  await page.locator('#homeBtn').click(); await expect(page.locator('.mas')).toContainText('もこもち'); await page.locator('[data-go=zukan]').click(); await expect(mochi).toContainText('もこもち'); await expect(mochi.locator('small')).toHaveText('1月の なかま'); await expect(yuki.locator('small').last()).toHaveText('1 / 10');
   await page.locator('#portalBtn').click(); await expect(page.locator('#nakamaBtn')).toContainText('もこもち'); await expect(page.locator('#nakamaBtn')).toContainText(`なかま 3 / ${CH.length}`);
 });
 

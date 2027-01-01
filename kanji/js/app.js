@@ -3,7 +3,7 @@
 // ちがうところ：だれがやるかは まなび道場で選んだ子で決まる／なかまとスタンプは、まなび道場の全教科の合計で数える／記録は「やったこと」として store.js に渡す／子どもの追加・名前の変更はしない／かきとりで、手のひら・ちょんとさわっただけの線・途中で打ち切られた線を、まちがいに数えない
 import {K,GL,GR,QD,RADN,GRADES,QUIZ_GRADES,loadGrades,gradeLabel} from './data.js';
 import {expected,judge,plen} from './judge.js';
-import {CH,NEEDTXT,SHARED,charPic,watchCharPics,seasonText} from './characters.js';
+import {CH,NEEDTXT,SHARED,charPic,watchCharPics,seasonText,isDated,monthCount} from './characters.js';
 import {kids,kidInfo,curId,setCur,kid,stateOf,act} from './store.js';
 import * as sync from './sync.js';
 import {loadProfiles,profiles,current,setKanjiKids} from '../../js/core/profiles.js';
@@ -617,7 +617,7 @@ function zukan(){
     Array.from({length:dim},(_,i)=>{const ds=fmt(new Date(y,m,i+1));return `<div class="${k.days[ds]||other.dates.includes(ds)?'st':''} ${ds===today()?'td':''}"><span>${i+1}</span></div>`}).join('');
   V.innerHTML=`<h2>なかま ${mine.length} / ${CH.length}</h2>
   <div class="chars">${CH.map(c=>{const has=mine.includes(c);const need=c.need,all=need&&need[0]==='all';
-    if(need&&need[0]==='season')return `<div class="chr">${charPic(c,!has)}<b>${has?c.name:'？？？'}</b><small>${seasonText(c,has,today())}</small></div>`;
+    if(isDated(c)){const n=has?null:monthCount(c,st.dates,today()),to=need[1][1];return `<div class="chr">${charPic(c,!has)}<b>${has?c.name:'？？？'}</b><small>${seasonText(c,has,today())}</small>${n===null?'':`<div class="pb"><i style="width:${n/to*100}%"></i></div><small>${n} / ${to}</small>`}</div>`}
     const v=!need?1:all?KL.filter(x=>k.passed[x]).length:Math.min(st[need[0]],need[1]),max=!need?1:all?KL.length:need[1];
     return `<div class="chr">${charPic(c,!has)}<b>${has?c.name:'？？？'}</b><small>${!need?'さいしょのなかま':all?NEEDTXT.all:`${NEEDTXT[need[0]]} ${need[1]}${need[0]==='days'?'こ':need[0]==='passed'?'字':'問'}`}</small>${need&&!has?`<div class="pb"><i style="width:${v/max*100}%"></i></div><small>${v} / ${max}</small>`:''}</div>`}).join('')}</div>
   <h3>${m+1}月のスタンプ（ぜんぶで ${st.days}こ）</h3><div class="cal">${cells}</div>`;

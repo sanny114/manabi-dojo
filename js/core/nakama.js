@@ -1,7 +1,7 @@
 // キャラクター（なかま）。全教科のスタンプ・正解の合計と、漢字の「書けた字」で増える。
 // 仲間かどうかは、いつも記録から計算する（漢字の記録に入っている仲間＋合計で条件をみたした仲間）。漢字の記録には書きこまない。
 // 端末に覚えておくのは「だれが、いつ仲間になったか」だけ（いちばん新しい仲間と、「ふえたよ」を出すため）
-import {CH, inSeason} from '../../kanji/js/characters.js';
+import {CH, inSeason, metInMonth} from '../../kanji/js/characters.js';
 import {tx, wait} from './db.js';
 import {tally, stamps} from './records.js';
 import {kanjiCounts} from './kanji-copy.js';
@@ -15,7 +15,7 @@ export async function otherCounts(p) {
 // 仲間を決めるもとの数（dates はスタンプをもらった日）。kanji：漢字の分 {correct, dates, passed, chars} / other：漢字以外の分
 export const friendStats = (kanji, other) => { const dates = [...new Set([...kanji.dates, ...other.dates])]; return {dates, days: dates.length, correct: kanji.correct + other.correct, passed: kanji.passed, chars: kanji.chars}; };
 // 「えらんだ学年の字をぜんぶ」（all）は、漢字のページで仲間になったときの記録だけで決まる
-export const isFriend = (c, s) => !c.need || s.chars.includes(c.id) || (c.need[0] === 'season' ? s.dates.some(d => inSeason(c, d)) : s[c.need[0]] >= c.need[1]);
+export const isFriend = (c, s) => !c.need || s.chars.includes(c.id) || (c.need[0] === 'season' ? s.dates.some(d => inSeason(c, d)) : c.need[0] === 'month' ? metInMonth(c, s.dates) : s[c.need[0]] >= c.need[1]);
 
 // 仲間になった順の記録に足して、全部を返す（[{id, date, by}]。古い順）。
 // known：前からいた仲間（日付なしで足す） / joined：いま条件をみたした仲間 / by：それに気づいた学習（sessionId）
