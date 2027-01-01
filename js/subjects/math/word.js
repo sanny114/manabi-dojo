@@ -1,7 +1,8 @@
 // 割合の文章題の画面：文章とバーの図を見て、答えの数字を入れる。計算には、画面の中のでんたくが使える（使っても、ヒントを使ったことにはしない）
 import {esc} from '../../core/util.js';
 import {judge, lines} from './ratio.js';
-import {EMPTY, digit, press, screen, result} from './calculator.js';
+import {EMPTY, digit, press, result} from './calculator.js';
+import {pad, toggle, calcHTML, drawLcd, PC} from './calcpad.js';
 
 export const steps = p => `<ul class="steps">${lines(p).map(([t, e]) => `<li><small>${t}</small><span class="feq">${e}</span></li>`).join('')}</ul>`;
 
@@ -22,27 +23,21 @@ function place(fig) {
   });
 }
 
-const KEYS = [1, 2, 3, 4, 5, 'del', 6, 7, 8, 9, 0, '.'];
-const pad = (more = '') => `<div class="pad wpad" role="group" aria-label="数字">${KEYS.map(k => k === 'del' ? '<button class="del" data-key="del">けす</button>' : k === '.' ? '<button class="dot" data-key="." aria-label="小数点">.</button>' : `<button data-key="${k}">${k}</button>`).join('')}${more}</div>`;
-const PC = {'+': '＋', '-': '−', '*': '×', '/': '÷', '=': '＝', Enter: '＝', Backspace: 'del'}; // パソコンのキーボード
-
 export function renderWord(el, item, {answer, memo = {}}) {
   let v = '', calc = memo.calc || EMPTY, open = false, hintUsed = false, done = false; // memo：やり直しても、でんたくの数は残す
-  const toggle = cls => `<button class="btn s ${cls}" data-calc>でんたく</button>`; // せまい画面では、答えの横でなく下の段に出す
+  // でんたくのボタンは、せまい画面では、答えの横（beside）でなく下の段（below）に出す
   el.innerHTML = `<p class="wq">${esc(item.p.text).replace(/[^ 、。]+[、。]?/g, '<span>$&</span><wbr>')}</p><div class="wfigs">${figure(item.p)}</div>
     <div class="wmain"><div class="wans"><span class="wbox" role="status"></span>${item.p.unit ? `<span>${item.p.unit}</span>` : ''}${toggle('beside')}</div>${pad()}
       <p class="hint" role="status"></p><div class="row tools"><button class="btn s" data-hint>ヒント</button>${toggle('below')}<button class="btn" data-check>こたえあわせ</button></div></div>
-    <div class="calc" role="group" aria-label="でんたく" hidden><p class="lcd" role="status"></p>${pad(`${[...'＋−×÷'].map(k => `<button class="op" data-key="${k}">${k}</button>`).join('')}<button class="eq" data-key="＝">＝</button>`)}
-      <div class="row tools"><button class="btn s" data-calc>とじる</button><button class="btn" data-use>こたえに 入れる</button></div></div>`;
+    ${calcHTML('こたえに 入れる')}`;
   const $ = s => el.querySelector(s), msg = $('.hint'), box = $('.wbox'), lcd = $('.lcd');
   const layout = () => place($('.wfig'));
   const filled = () => /\d$/.test(v);
   const draw = () => {
     box.innerHTML = v || '<small>こたえ</small>'; box.setAttribute('aria-label', `こたえ ${v || '空き'}`);
     if (done) return;
-    const t = screen(calc);
     $('.wmain').hidden = open; $('.calc').hidden = !open;
-    lcd.innerHTML = t || '<small>でんたく</small>'; lcd.className = `lcd${t.length > 26 ? ' l' : t.length > 13 ? ' m' : ''}`;
+    drawLcd(lcd, calc);
     $('[data-check]').disabled = !filled(); $('[data-use]').disabled = !result(calc);
     $('[data-hint]').disabled = msg.textContent === item.hint;
   };

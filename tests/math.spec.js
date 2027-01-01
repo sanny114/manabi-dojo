@@ -27,8 +27,8 @@ test('問題：どの型も、条件に合った正しい問題だけを作る',
   }
   expect(build('add-one', parse('0_1_0:0_1_2'))).toBeNull(); expect(build('add-one', parse('こわれた番号'))).toBeNull(); expect(build('nai', SAFE['add-one'])).toBeNull();
 });
-test('問題：このごろ出した数字は出さない', () => {
-  const skip = []; for (let i = 0; i < 30; i++) { const p = make('sub-reduce', skip); expect(skip).not.toContain(key(p)); skip.push(key(p)); }
+test('問題：このごろ出した数字は出さない', () => { // いちばん少ない型は全部で36問。使い切る近くまで続けると、作れずに同じ問題が出ることがある
+  const skip = []; for (let i = 0; i < 20; i++) { const p = make('sub-reduce', skip); expect(skip).not.toContain(key(p)); skip.push(key(p)); }
 });
 test('答え合わせ：仮分数でも帯分数でもよい。約分がまだ・分数が1より大きいのは「おしい」', () => {
   const p = build('add-both', [0, 2, 3, 0, 3, 4]), j = (w, n, d, q = p) => judge(q, {w, n, d}); // 17/12
@@ -67,8 +67,8 @@ const now = page => page.locator('.fsum').evaluate(el => { // 画面の式から
 const solve = async page => { const {nums, op} = await now(page); for (const k of ['one', 'both', 'reduce', 'mixed']) { const p = build(`${op}-${k}`, nums); if (p) return p; } throw new Error(`式を読めません ${op} ${nums}`); };
 const put = async (page, box, v) => {
   await page.locator(`[data-box=${box}]`).click();
-  for (let i = 0; i < 3; i++) await page.locator('[data-key=del]').click();
-  for (const c of String(v)) await page.locator(`[data-key="${c}"]`).click();
+  for (let i = 0; i < 3; i++) await page.locator('.fmain [data-key=del]').click();
+  for (const c of String(v)) await page.locator(`.fmain [data-key="${c}"]`).click();
   await expect(page.locator(`[data-box=${box}]`)).toHaveText(String(v));
 };
 const check = page => page.locator('[data-check]').click();
@@ -129,7 +129,40 @@ test('キーボードでも入れられる。やめたあとは反応しない',
   await page.locator('#quit').click(); await page.locator('dialog [data-close=yes]').click(); await expect(page.locator('#range')).toBeVisible(); await page.keyboard.type('12'); expect(log).toEqual({errors: [], outside: []});
 });
 
-test('いちばん小さいiPhoneの画面でも、こたえあわせのボタンまで1画面に入る', async ({page}) => {
-  await page.setViewportSize({width: 320, height: 568}); await startAt(page); await enter(page); await begin(page); await fits(page);
-  expect(await page.locator('[data-check]').evaluate(b => Math.round(b.getBoundingClientRect().bottom - innerHeight))).toBeLessThanOrEqual(0);
+test('計算道場のでんたく：えらんだ欄に整数だけ入れられる。使っても、ヒントを使ったことにはならない', async ({page}) => {
+  await startAt(page); const log = await enter(page); await begin(page);
+  const key = async s => { for (const k of s) await page.locator(`.calc [data-key="${k}"]`).click(); }, use = page.locator('[data-use]'), box = k => page.locator(`[data-box=${k}]`), openCalc = () => page.locator('.fmain [data-calc]').click();
+  const p = await solve(page); await openCalc(); await expect(page.locator('.fmain')).toBeHidden(); await expect(page.locator('.fsum')).toBeVisible(); await expect(use).toHaveText('分母に 入れる'); await expect(use).toBeDisabled(); await fits(page);
+  await key('1÷2＝'); await expect(page.locator('.lcd')).toHaveText('1÷2＝0.5'); await expect(use).toBeDisabled(); // 小数は、分数の欄に入れられない
+  await key('5−5＝'); await expect(use).toBeDisabled(); await key('99×99＝'); await expect(use).toBeDisabled(); // 0と、けたの多すぎる数も入れられない
+  await key(`${p.m}×1＝`); await use.click(); await expect(box('d')).toHaveText(String(p.m)); await expect(page.locator('.calc')).toBeHidden();
+  // 開いたまま、入れる欄を変えられる。数は残っている
+  await openCalc(); await expect(page.locator('.lcd')).toHaveText(`${p.m}×1＝${p.m}`); await box('w').click(); await expect(use).toHaveText('整数に 入れる'); await box('n').click(); await expect(use).toHaveText('分子に 入れる');
+  await key(`${p.n}＋0＝`); await use.click(); await expect(box('n')).toHaveText(String(p.n)); await check(page); await expect(fb(page)).toContainText('正解！'); await expect(page.locator('.calc, .pad')).toHaveCount(0); await fits(page);
+  expect((await dump(page)).attempts.map(a => [a.result, a.hintUsed])).toEqual([['correct', false]]); await next(page);
+  // やり直しても数は残り、次の問題では空になる
+  await expect(page.locator('#pos')).toHaveText('2 / 5'); await openCalc(); await expect(page.locator('.lcd')).toHaveText('でんたく'); await key('7'); await page.locator('.calc [data-calc]').click(); await put(page, 'w', 99); await check(page); await fb(page).getByRole('button', {name: 'もう一度'}).click();
+  await openCalc(); await expect(page.locator('.lcd')).toHaveText('7');
+  // キーボード
+  await page.locator('.lcd').click(); await page.keyboard.press('Backspace'); await page.keyboard.type('6*4'); await page.keyboard.press('Enter'); await expect(page.locator('.lcd')).toHaveText('6×4＝24'); await page.keyboard.press('Escape'); await expect(page.locator('.calc')).toBeHidden(); await expect(box('d')).toHaveText('分母');
+  expect(log).toEqual({errors: [], outside: []});
+});
+
+for (const [w, h] of [[320, 568], [375, 667], [390, 780]]) test(`画面 ${w}×${h}：こたえあわせも、でんたくも1画面に入る`, async ({page}) => {
+  await page.setViewportSize({width: w, height: h}); await startAt(page); await enter(page); await begin(page); await fits(page);
+  const bad = await page.evaluate(async list => {
+    const {renderCalc} = await import('/js/subjects/math/calc.js'), {build} = await import('/js/subjects/math/fraction.js'), out = [], q = document.querySelector('#q'), low = s => Math.round(document.querySelector(s).getBoundingClientRect().bottom - innerHeight);
+    for (const [type, nums] of list) {
+      scrollTo(0, 0); const end = renderCalc(q, {p: build(type, nums), hint: 'x'}, {answer() {}});
+      if (low('[data-check]') > 0) out.push(`${type} こたえあわせ ${low('[data-check]')}`);
+      if (new Set([...q.querySelectorAll('.fmain .tools .btn')].map(b => Math.round(b.getBoundingClientRect().top + b.offsetHeight / 2))).size > 1) out.push(`${type} ボタンが2段`);
+      q.querySelector('.fmain [data-calc]').click(); for (const k of '2400÷789＝') q.querySelector(`.calc [data-key="${k}"]`).click();
+      if (low('[data-use]') > 0) out.push(`${type} でんたく ${low('[data-use]')}`);
+      if (q.querySelector('.fin').getBoundingClientRect().top < 0) out.push(`${type} 答えの欄が見えない`);
+      if (document.documentElement.scrollWidth > innerWidth) out.push(`${type} 横`);
+      end();
+    }
+    return out;
+  }, Object.entries(SAFE));
+  expect(bad).toEqual([]);
 });

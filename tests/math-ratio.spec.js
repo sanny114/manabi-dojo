@@ -112,7 +112,7 @@ test('1回で全部正解すると、割合だけが1周する。分数の計算
   await expect(page.locator('.lap')).toContainText('割合 1周 できたよ！'); await expect(page.locator('.lap')).toContainText('5つの型を ぜんぶ 正解したよ'); await fits(page);
   await page.getByRole('button', {name: '2周目をやる'}).click(); await expect(page.locator('#pos')).toHaveText('1 / 5'); await expect(page.locator('.wq')).toBeVisible(); await page.locator('#quit').click(); await page.locator('dialog [data-close=yes]').click();
   await expect(page.locator('[data-mode=word-problem]')).toContainText('2周目 0／5'); await expect(page.locator('[data-mode=calculation]')).toContainText('1周目 0／8');
-  await page.locator('[data-mode=calculation]').click(); await expect(page.locator('#unit')).toHaveText('分数のたし算・ひき算'); await expect(page.locator('.fsum')).toBeVisible(); await expect(page.locator('.pad')).toHaveCount(1); await expect(page.locator('[data-calc]')).toHaveCount(0); // 計算道場には、でんたくを付けない
+  await page.locator('[data-mode=calculation]').click(); await expect(page.locator('#unit')).toHaveText('分数のたし算・ひき算'); await expect(page.locator('.fsum')).toBeVisible(); await expect(page.locator('.wq')).toHaveCount(0);
   expect(log).toEqual({errors: [], outside: []});
 });
 

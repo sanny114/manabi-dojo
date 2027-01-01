@@ -207,8 +207,8 @@ dialog>.btn{margin:6px}
  .pad{gap:7px}.pad button{min-height:48px}.pad~.hint{margin:10px 0 0;padding:4px 12px}.pad~.tools{margin-top:12px;flex-wrap:nowrap}.pad~.tools [data-check]{flex:1}
  .steps small{flex-basis:100%}.steps .feq{font-size:22px}
 }
-/* 割合の文章題（算数）：文章・バーの図・答えの欄・でんたく */
-.wq{font-size:20px;line-height:1.6;margin:0 auto 10px;max-width:600px;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.wq span,.wmain .btn,.calc .btn,.wpad .del{white-space:nowrap}
+/* 割合の文章題（算数）：文章・バーの図・答えの欄。でんたくは、計算道場でも使う */
+.wq{font-size:20px;line-height:1.6;margin:0 auto 10px;max-width:600px;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.wq span,.wmain .btn,.fmain .btn,.calc .btn,.wpad .del{white-space:nowrap}
 .wfig{max-width:560px;margin:0 auto 12px;font-size:17px;line-height:1.3}.wfig .lb{position:relative;height:1.4em}.wfig .lb span{position:absolute;left:0;white-space:nowrap}.wfig .lb span:last-child{left:auto;right:0}.wfig .part{color:var(--main);font-weight:600}.wfig .cut{color:var(--ng);font-weight:600}
 .band{display:flex;height:30px;margin:3px 0;background:#fffdf5;border:2px solid var(--ink);border-radius:4px}.band i{background:#9dbdf0;border-right:2px solid var(--ink)}.band.off i+i{flex:1;border:0;background:repeating-linear-gradient(135deg,#fbeae7 0 6px,#e9b3aa 6px 8px)}
 .wans{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px;font-size:24px}.wans .btn{margin-left:6px;padding:4px 12px;font-size:17px}
@@ -226,7 +226,7 @@ dialog>.btn{margin:6px}
 @media(max-width:374px){
  .wq{font-size:16px;line-height:1.4}.wfig{margin-bottom:4px;line-height:1.2}.wfig .lb{height:1.25em}.band{height:18px}.wans{justify-content:flex-start;gap:8px;margin-bottom:10px;padding-right:104px}.wbox{width:104px}.beside{display:none}.below{display:inline-block}
  .wpad :is(.del,.dot){position:absolute;bottom:calc(100% + 10px);width:48px;min-height:44px;font-size:16px}.wpad .dot{right:54px;width:44px;font-size:26px}.wpad .eq{grid-column:auto}
- .wmain .tools{gap:6px;margin-top:10px}.wmain .tools .btn{flex:none;padding:6px 7px;font-size:15px}.wmain .tools [data-check]{flex:1}
+ :is(.wmain,.fmain) .tools{gap:6px;margin-top:10px}:is(.wmain,.fmain) .tools .btn{flex:none;padding:6px 7px;font-size:15px}:is(.wmain,.fmain) .tools [data-check]{flex:1}
  .calc{margin:0 -4px;padding:6px}.calc .pad{gap:6px}.lcd{min-height:46px;margin:0 104px 10px 0;padding:2px 6px;font-size:18px;line-height:1.15}.lcd.m{font-size:15px}.lcd.l{font-size:12px}.calc .tools{margin-top:8px}.calc .tools .btn{padding:4px 12px}
 }
 
