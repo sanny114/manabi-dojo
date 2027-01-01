@@ -19,7 +19,7 @@ async function modeTiles(el, {subject, subjectId, unit, all, profileId}) {
   const notes = await subject.tileNotes?.({subjectId, unit, all, profileId}).catch(e => { console.error(e); }) || {};
   el.innerHTML = Object.entries(subject.modes).map(([id, m]) => {
     const why = !unit.modeIds.includes(id) ? (unit.parts ? 'いまの はんいには ありません' : 'この単元には ありません') : m.status !== 'open' ? '準備中' : '';
-    const inner = `<span class="ic" aria-hidden="true">${esc(m.icon)}</span><b>${esc(m.title)}</b><small>${why || esc(notes[id] || m.desc)}</small>`;
+    const inner = `<span class="ic" aria-hidden="true">${m.iconHTML || esc(m.icon)}</span><b>${esc(m.title)}</b><small>${why || esc(notes[id] || m.desc)}</small>`;
     return why ? `<div class="tile coming" data-mode="${id}">${inner}</div>` : `<button class="tile" data-mode="${id}" style="--tint:${subject.tint}">${inner}</button>`;
   }).join('');
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(`#/play/${subjectId}/${unit.unitId}/${b.dataset.mode}`); });

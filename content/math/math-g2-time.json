@@ -1,0 +1,11 @@
+{
+  "modeId": "measurement",
+  "skill": "measure",
+  "types": [
+    {"type": "after", "conceptId": "math-clock-after", "title": "○分あとの 時こく"},
+    {"type": "before", "conceptId": "math-clock-before", "title": "○分前の 時こく"},
+    {"type": "span", "conceptId": "math-clock-span", "title": "何分間"},
+    {"type": "hm", "conceptId": "math-clock-hm", "title": "時間と 分の 言いかえ"},
+    {"type": "noon", "conceptId": "math-clock-noon", "title": "午前と 午後"}
+  ]
+}

@@ -246,6 +246,25 @@ dialog>.btn{margin:6px}
 @media(max-width:640px){.wtab{margin-bottom:10px;font-size:16px}.wtab :is(th,td){padding:3px 10px}.wtab th{font-size:14px}.wtab td{min-width:76px}.choices.three{gap:8px;margin-bottom:10px}.choices.three button{font-size:17px;min-height:54px;padding:4px}.wlog{font-size:17px}}
 @media(max-width:374px){.wtab{margin-bottom:6px;font-size:15px;line-height:1.2}.wtab :is(th,td){padding:2px 7px}.calc .wlog{margin-bottom:4px;font-size:15px}.calc .wlog small{font-size:13px}}
 
+/* とけい・たんい（算数）。時計の絵は clockview.js で作る。長いはりと短いはりは、色のほかに、長さと太さも変える */
+.clock{display:block;width:100%;height:auto}.clock .f{fill:#fffdf5;stroke:var(--ink);stroke-width:4}.clock .c{fill:var(--ink)}.clock .t{stroke:var(--ink);stroke-width:1.4}.clock .t.b{stroke-width:3.4}
+.clock text{font:600 21px "Klee One",sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.clock g{transition:transform .35s ease-out}.clock g line{stroke:var(--ink);stroke-width:10;stroke-linecap:round}.clock g+g line{stroke:var(--main);stroke-width:5}
+.csteps{word-break:keep-all;overflow-wrap:anywhere}
+.tile .ic .clock{width:38px;height:38px}.tile .clock .f{stroke-width:10}.tile .clock g line{stroke-width:16}.tile .clock g+g line{stroke-width:10}
+.cmain .wq{text-align:center}.clocks{display:flex;justify-content:center;gap:12px;margin:0 0 12px}.clocks:empty{display:none}.clocks figure{flex:0 1 250px;margin:0}.clocks.two figure{flex-basis:210px}.clocks.after{margin:8px 0 0}.clocks.after figure{flex-basis:150px}.clocks figcaption{font-size:17px;line-height:1.4;text-align:center;color:var(--ink)}
+.tans{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;font-size:24px;white-space:nowrap}.cmain .fbox{display:grid;place-items:center;width:92px;border-radius:12px}
+.pad.two .del{grid-area:1/6}.pad .nx{grid-area:2/6;font-family:var(--hand);font-size:18px;background:#fff3a8}
+.turn{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 12px;align-items:center;max-width:460px;margin:0 auto}.turn b{min-width:4.2em;font-weight:600;font-size:20px;text-align:center}
+.turn button{min-height:52px;padding:0 6px;font-family:var(--hand);font-size:18px;white-space:nowrap;background:#e0ebfc;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}.turn button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.turn~.hint:not(:empty){max-width:520px;margin:14px auto 0;word-break:keep-all;overflow-wrap:anywhere}.turn~.tools{margin-bottom:0}.turn~.tools [data-check]{flex:0 1 260px;font-size:19px}
+.day{flex:0 1 520px;font-size:16px;line-height:1.35}.day .lb{position:relative;display:flex;justify-content:space-between;height:1.5em}.day .lb span{white-space:nowrap}.day .n{position:absolute;transform:translateX(-50%)}
+.day .bd{display:flex;height:34px;border:2px solid var(--ink);border-radius:4px;overflow:hidden}.day i{display:grid;place-items:center;font-style:normal;white-space:nowrap;background:#fff3a8}.day i+i{flex:1;background:#9dbdf0;border-left:3px solid var(--ink)}
+@media(max-width:640px){.clocks{gap:8px;margin-bottom:8px}.clocks figure{flex-basis:200px}.clocks.two figure{flex-basis:150px}.clocks figcaption{font-size:15px}.tans{margin-bottom:10px;font-size:20px}.cmain .fbox{width:76px}.cmain .pad :is(.del,.nx){font-size:16px}.turn{gap:8px 10px}.turn button{min-height:48px}.turn~.hint:not(:empty){margin-top:10px;padding:4px 12px}.turn~.tools{margin-top:12px;flex-wrap:nowrap}.turn~.tools [data-check]{flex:1}}
+@media(max-width:640px) and (max-height:700px){.clocks figure{flex-basis:162px}.clocks.two figure{flex-basis:138px}}
+/* せまい画面では、ほかの計算と同じ5列にし、「けす」と「つぎ」は、答えの欄の右に置く */
+@media(max-width:374px){.clocks{margin-bottom:4px}.clocks figure{flex-basis:120px}.clocks.two figure{flex-basis:98px}.clocks:not(.after) figcaption{display:none}.cmain .wq{margin-bottom:4px}.cmain .pad button{min-height:44px}.tans{gap:4px;margin-bottom:10px;font-size:16px}.cmain .fbox{width:62px}.cmain .pad .del{width:48px;bottom:calc(100% + 10px);min-height:46px;font-size:15px}.tans:has(.fbox~.fbox){justify-content:flex-start}.tans:has(.fbox~.fbox) .fbox{width:50px;font-size:24px}.cmain .pad.two .del{width:44px}.cmain .pad :is(.del,.nx){grid-area:auto}.cmain .pad .nx{position:absolute;right:48px;bottom:calc(100% + 10px);width:44px;min-height:46px;font-size:15px}.turn b{min-width:3.6em;font-size:18px}.turn button{min-height:44px;padding:0 2px;font-size:16px}.cmain :is(.pad,.turn)~.tools{margin-top:9px}.day .bd{height:28px}}
+
 /* マスキングテープ（漢字のページと同じ見た目） */
 .tile,.unit,.zukan>*{--r:0deg;position:relative;border-radius:8px;transform:rotate(var(--r))}
 :is(.tile,.unit,.zukan>*)::before,.hero::before{content:"";position:absolute;top:-10px;left:18px;width:64px;height:20px;background:var(--tape,rgba(200,190,175,.8));transform:rotate(-4deg);pointer-events:none}

@@ -1,0 +1,11 @@
+{
+  "modeId": "measurement",
+  "skill": "measure",
+  "types": [
+    {"type": "after2", "conceptId": "math-clock-after2", "title": "○時を またぐ 後の 時こく"},
+    {"type": "before2", "conceptId": "math-clock-before2", "title": "○時を またぐ 前の 時こく"},
+    {"type": "span2", "conceptId": "math-clock-span2", "title": "何時間何分"},
+    {"type": "sum", "conceptId": "math-clock-sum", "title": "合わせた 時間"},
+    {"type": "ms", "conceptId": "math-clock-ms", "title": "分と 秒の 言いかえ"}
+  ]
+}

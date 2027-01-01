@@ -98,7 +98,7 @@ export async function playScreen(el, subjectId, place, modeId) {
       fb.className = 'fb ok'; fb.innerHTML = '<b class="pop">◯ 正解！</b>';
       explain(item); fb.append(nextButton());
     } else {
-      fb.className = 'fb ng'; fb.innerHTML = `<b>もう一度 考えてみよう</b>${item.hint ? `<p>${esc(item.hint)}</p>` : ''}`;
+      fb.className = 'fb ng'; fb.innerHTML = `<b>もう一度 考えてみよう</b>${item.why || item.hint ? `<p>${esc(item.why || item.hint)}</p>` : ''}`;
       fb.append(button('もう一度', show), button('こたえを見る', () => {
         fb.innerHTML = '<b>こたえ</b>'; explain(item);
         const b = nextButton(); fb.append(b); b.focus({preventScroll: true});

@@ -1,0 +1,11 @@
+{
+  "modeId": "measurement",
+  "skill": "measure",
+  "types": [
+    {"type": "hour", "conceptId": "math-clock-hour", "title": "ちょうど"},
+    {"type": "half", "conceptId": "math-clock-half", "title": "なんじはん"},
+    {"type": "by5", "conceptId": "math-clock-by5", "title": "5分きざみ"},
+    {"type": "by1", "conceptId": "math-clock-by1", "title": "1分きざみ"},
+    {"type": "set", "conceptId": "math-clock-set", "title": "はりを あわせる"}
+  ]
+}
