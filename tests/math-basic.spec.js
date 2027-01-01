@@ -55,7 +55,7 @@ const five = async page => { const out = []; for (let i = 0; i < 5; i++) { await
 
 test('たしざん：まちがい・ヒント・こたえを見る。つぎの日は、数字をかえて復習に出る', async ({page}) => {
   await page.clock.setFixedTime(new Date('2026-12-20T10:00:00')); const log = await enter(page);
-  await menu(page); await expect(page.locator('#range')).toContainText('1・2・3・5年生（6単元）'); await expect(tile(page)).toContainText('たしざん 1周目 0／5'); await expect(page.locator('[data-mode=word-problem]')).toContainText('1周目 0／5');
+  await menu(page); await expect(page.locator('#range')).toContainText('1・2・3・4・5年生（10単元）'); await expect(tile(page)).toContainText('たしざん 1周目 0／5'); await expect(page.locator('[data-mode=word-problem]')).toContainText('1周目 0／5');
   await begin(page); await expect(page.locator('#unit')).toHaveText('たしざん'); await expect(page.locator('[data-check]')).toBeDisabled(); await expect(page.locator('[data-calc]')).toHaveCount(0); await fits(page);
   for (const t of read(ADD).types) await expect(page.locator('main').first()).not.toContainText(t.title); // 型の名前はヒントになるので、出さない
   // 1問目：まちがい → もう一度（同じ問題）
@@ -76,7 +76,7 @@ test('たしざん：まちがい・ヒント・こたえを見る。つぎの�
 });
 
 test('やさしい単元から順に進み、全部1周すると分数になる', async ({page}) => {
-  test.slow(); await startAt(page); const log = await enter(page); await begin(page);
+  test.slow(); await startAt(page); const log = await enter(page); await setRange(page, [...UNITS, 'math-g5-fraction-add-subtract'], 'math'); await begin(page); // ほかの単元は math-middle.spec.js
   for (const [name, times] of [['たしざん', 1], ['ひきざん', 1], ['九九', 2], ['わり算', 1]]) for (let i = 0; i < times; i++) {
     await expect(page.locator('#unit')).toHaveText(name); await five(page);
     await expect(page.locator('.lap')).toContainText(i + 1 < times ? `${name} 1周目 5／9` : `${name} 1周 できたよ！`); await fits(page); await menu(page); await tile(page).click();

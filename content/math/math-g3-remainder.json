@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "rem-2-5", "conceptId": "math-rem-2-5", "title": "2と 5で わる"},
+    {"type": "rem-3-4", "conceptId": "math-rem-3-4", "title": "3と 4で わる"},
+    {"type": "rem-6-7", "conceptId": "math-rem-6-7", "title": "6と 7で わる"},
+    {"type": "rem-8-9", "conceptId": "math-rem-8-9", "title": "8と 9で わる"},
+    {"type": "rem-borrow", "conceptId": "math-rem-borrow", "title": "あまりを 出すとき くり下がりがある"}
+  ]
+}

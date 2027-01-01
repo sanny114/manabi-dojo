@@ -12,7 +12,7 @@ const gcd = (a, b) => b ? gcd(b, a % b) : a;
 
 /* ---------- 計算だけの部分 ---------- */
 test('問題：どの型も、条件に合った正しい問題だけを作る', () => {
-  expect(IDS).toEqual(Object.keys(SAFE));
+  expect(IDS).toEqual(Object.keys(SAFE).filter(t => !t.includes('-same'))); // 分母が同じ分数は math-middle.spec.js
   for (const t of IDS) {
     expect(build(t, SAFE[t]), t).not.toBeNull();
     const [op, kind] = t.split('-');

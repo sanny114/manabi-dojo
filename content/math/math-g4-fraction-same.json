@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "add-same", "conceptId": "math-fraction-add-same", "title": "答えが 1より 小さい たし算"},
+    {"type": "sub-same", "conceptId": "math-fraction-sub-same", "title": "真分数の ひき算"},
+    {"type": "add-sameover", "conceptId": "math-fraction-add-sameover", "title": "答えが 1より 大きい たし算"},
+    {"type": "add-samemixed", "conceptId": "math-fraction-add-samemixed", "title": "帯分数の たし算"},
+    {"type": "sub-samemixed", "conceptId": "math-fraction-sub-samemixed", "title": "帯分数の ひき算"}
+  ]
+}

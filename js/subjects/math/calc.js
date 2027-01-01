@@ -13,9 +13,9 @@ export function whole(p) {
 }
 // 答え合わせのあとの説明。通分した式から、1行ずつ
 export function steps(p) {
-  const {A, C, l, w1, w2, sign} = p, out = [[`分母を ${l}に そろえる`, `${fr(A, l, w1)}${op(p)}${fr(C, l, w2)}`]];
+  const {A, C, l, w1, w2, sign, same} = p, out = same ? [] : [[`分母を ${l}に そろえる`, `${fr(A, l, w1)}${op(p)}${fr(C, l, w2)}`]];
   if (!w1) {
-    out.push([sign > 0 ? '分子を たす' : '分子を ひく', fr(A + sign * C, l)]);
+    out.push([`${same ? '分母は そのまま、' : ''}分子を ${sign > 0 ? 'たす' : 'ひく'}`, fr(A + sign * C, l)]);
     if (p.g > 1) out.push([`${p.g}で 約分する`, fr(p.n, p.m)]);
     if (p.n > p.m) out.push(['帯分数で 書くと', fr(p.n % p.m, p.m, Math.floor(p.n / p.m))]);
   } else {

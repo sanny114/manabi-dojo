@@ -106,7 +106,7 @@ test('準備中の教科・単元・モードは開かない', async ({page}) =>
   await expect(page.locator('[data-g="6"]')).toBeEnabled(); await expect(page.locator('[data-u=en-g6-intro]')).toBeVisible(); await expect(page.locator('[data-u^=en-g6-]')).toHaveCount(9); // 英語は全部の単元を公開しているので、準備中の単元は見本（sample）で確かめる
   await expect(page.locator('[data-u]')).toHaveCount(51); await expect(page.locator('.units').last()).toContainText('自分と友だちの紹介');
   expect((await page.locator('.units').allTextContents()).join()).not.toContain('\uFFFD'); // 文字化けがない
-  for (const h of ['#/play/english/en-g6-none/spelling', '#/u/english/en-g6-none', '#/u/sample/sample-g6-later', '#/s/science/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9', '#/units/english/9', '#/u/english/g5', '#/play/math/g4/calculation', '#/play/english/g5/choice']) {
+  for (const h of ['#/play/english/en-g6-none/spelling', '#/u/english/en-g6-none', '#/u/sample/sample-g6-later', '#/s/science/5', '#/play/sample/sample-g5-cards/choice', '#/play/sample/sample-g5-basic/later', '#/play/sample/sample-g6-later/choice', '#/s/english/9', '#/units/english/9', '#/u/english/g5', '#/play/math/g6/calculation', '#/play/english/g5/choice']) {
     await page.evaluate(x => { location.hash = x; }, h);
     await expect(page.getByText('まだ準備中だよ'), h).toBeVisible();
     await page.getByRole('button', {name: 'ホームへ', exact: true}).last().click();

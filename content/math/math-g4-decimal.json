@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "dec-add-1", "conceptId": "math-dec-add-1", "title": "0.1の位までの たし算"},
+    {"type": "dec-sub-1", "conceptId": "math-dec-sub-1", "title": "0.1の位までの ひき算"},
+    {"type": "dec-add-2", "conceptId": "math-dec-add-2", "title": "0.01の位までの たし算"},
+    {"type": "dec-sub-2", "conceptId": "math-dec-sub-2", "title": "0.01の位までの ひき算"},
+    {"type": "dec-uneven", "conceptId": "math-dec-uneven", "title": "けたの数が ちがう 小数"}
+  ]
+}

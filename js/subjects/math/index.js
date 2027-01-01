@@ -1,4 +1,4 @@
-// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js、たしざん・ひきざん・九九・わり算が basic.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
+// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js、たしざん・ひきざん・九九・わり算が basic.js、2けたの計算・あまりのあるわり算・小数が middle.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
 import {catalog} from '../catalog.js';
 import {esc} from '../../core/util.js';
 import {pickReview} from '../../core/mastery.js';
@@ -6,9 +6,11 @@ import {getMastery, attemptsOf} from '../../core/records.js';
 import * as fraction from './fraction.js';
 import * as ratio from './ratio.js';
 import * as basic from './basic.js';
+import * as middle from './middle.js';
 import {renderCalc, steps, whole} from './calc.js';
 import {renderWord, steps as wordSteps} from './word.js';
 import {renderSingle, steps as singleSteps, label as singleLabel} from './single.js';
+import {renderBoxes, steps as boxSteps, label as boxLabel} from './boxes.js';
 import {laps, currentUnit, pickTypes} from './plan.js';
 
 const ID = 'math', SIZE = 5, WORD = 'word-problem';
@@ -22,11 +24,12 @@ const byUnit = async (from, modeId) => {
 };
 
 // 型に数字を入れて、1問にする。数字は問題の番号に入れるので、記録に新しい項目はいらない
-const isWord = q => q.modeId === WORD, isBasic = q => basic.BASIC.includes(q.type);
-const make = (q, skip, used) => isWord(q) ? ratio.make(q.type, q.scenes, skip, used) : isBasic(q) ? basic.make(q.type, skip) : fraction.SAFE[q.type] ? fraction.make(q.type, skip) : null;
+const isWord = q => q.modeId === WORD, isBasic = q => basic.BASIC.includes(q.type), isMiddle = q => middle.MIDDLE.includes(q.type);
+const make = (q, skip, used) => isWord(q) ? ratio.make(q.type, q.scenes, skip, used) : isBasic(q) ? basic.make(q.type, skip) : isMiddle(q) ? middle.make(q.type, skip) : fraction.SAFE[q.type] ? fraction.make(q.type, skip) : null;
 const toItem = (q, p) => isWord(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: ratio.hint(p), labelHTML: esc(ratio.label(p))}
   : isBasic(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: basic.help(p).hint, labelHTML: singleLabel(p)}
-  : {...q, questionId: `${q.questionId}:${fraction.key(p)}`, p, hint: `分母を ${p.l}に そろえてみよう`, labelHTML: whole(p)};
+  : isMiddle(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: middle.help(p).hint, labelHTML: boxLabel(p)}
+  : {...q, questionId: `${q.questionId}:${fraction.key(p)}`, p, hint: fraction.hint(p), labelHTML: whole(p)};
 
 export default {
   ...data, expand,
@@ -44,11 +47,11 @@ export default {
     const skip = attempts.slice(-60).map(a => a.questionId.split(':').slice(1).join(':')), used = []; // skip：このごろ出した数字は出さない、used：同じ回では、なるべく別の場面にする
     return picked.map(q => { const p = make(q, skip, used); used.push(p.scene); return toItem(q, p); });
   },
-  renderItem: (el, item, x) => (isWord(item) ? renderWord : isBasic(item) ? renderSingle : renderCalc)(el, item, x),
-  explainHTML: item => { item.reveal?.(); return (isWord(item) ? wordSteps : isBasic(item) ? singleSteps : steps)(item.p); },
+  renderItem: (el, item, x) => (isWord(item) ? renderWord : isBasic(item) ? renderSingle : isMiddle(item) ? renderBoxes : renderCalc)(el, item, x),
+  explainHTML: item => { item.reveal?.(); return (isWord(item) ? wordSteps : isBasic(item) ? singleSteps : isMiddle(item) ? boxSteps : steps)(item.p); },
   // 記録に残った番号から、同じ問題を作り直す（結果の画面に出すため）
   restore(id, questions) {
-    const i = id.indexOf(':'), q = questions.find(x => x.questionId === id.slice(0, i)), key = id.slice(i + 1), p = q && (isWord(q) ? ratio.build(q.type, q.scenes, key) : isBasic(q) ? basic.build(q.type, key) : fraction.build(q.type, fraction.parse(key)));
+    const i = id.indexOf(':'), q = questions.find(x => x.questionId === id.slice(0, i)), key = id.slice(i + 1), p = q && (isWord(q) ? ratio.build(q.type, q.scenes, key) : isBasic(q) ? basic.build(q.type, key) : isMiddle(q) ? middle.build(q.type, key) : fraction.build(q.type, fraction.parse(key)));
     return p ? toItem(q, p) : null;
   },
   async tileNotes({unit, all, profileId}) {

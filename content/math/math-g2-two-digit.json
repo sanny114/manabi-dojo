@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "add2-plain", "conceptId": "math-add2-plain", "title": "くり上がりのない たし算"},
+    {"type": "add2-carry", "conceptId": "math-add2-carry", "title": "くり上がりのある たし算"},
+    {"type": "add2-hundred", "conceptId": "math-add2-hundred", "title": "答えが 100より 大きくなる たし算"},
+    {"type": "sub2-plain", "conceptId": "math-sub2-plain", "title": "くり下がりのない ひき算"},
+    {"type": "sub2-borrow", "conceptId": "math-sub2-borrow", "title": "くり下がりのある ひき算"}
+  ]
+}
