@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "decdiv-whole", "conceptId": "math-decdiv-whole", "title": "整数÷小数"},
+    {"type": "decdiv-tenths", "conceptId": "math-decdiv-tenths", "title": "小数÷小数"},
+    {"type": "decdiv-over", "conceptId": "math-decdiv-over", "title": "わる数が 1より 大きい"},
+    {"type": "decdiv-small", "conceptId": "math-decdiv-small", "title": "答えが 小数"},
+    {"type": "decdiv-rest", "conceptId": "math-decdiv-rest", "title": "あまりを 出す"}
+  ]
+}

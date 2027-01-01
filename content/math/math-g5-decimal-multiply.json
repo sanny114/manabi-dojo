@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "decmul-whole", "conceptId": "math-decmul-whole", "title": "整数×小数"},
+    {"type": "decmul-tenths", "conceptId": "math-decmul-tenths", "title": "小数×小数"},
+    {"type": "decmul-two", "conceptId": "math-decmul-two", "title": "2けたの 小数どうし"},
+    {"type": "decmul-hundredths", "conceptId": "math-decmul-hundredths", "title": "0.01の位がある 小数"},
+    {"type": "decmul-zero", "conceptId": "math-decmul-zero", "title": "終わりの 0を 消す"}
+  ]
+}
