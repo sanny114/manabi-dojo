@@ -1,4 +1,4 @@
-// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js、混み具合が per.js、速さが speed.js、たしざん・ひきざん・九九・わり算が basic.js、2けたの計算・あまりのあるわり算・小数が middle.js、とけいと時間が clock.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
+// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js、混み具合が per.js、速さが speed.js、たしざん・ひきざん・九九・わり算が basic.js、2けたの計算・あまりのあるわり算・小数が middle.js、とけいと時間が clock.js、1〜3年の文章題が story.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
 import {catalog} from '../catalog.js';
 import {esc} from '../../core/util.js';
 import {pickReview} from '../../core/mastery.js';
@@ -7,11 +7,13 @@ import * as fraction from './fraction.js';
 import * as basic from './basic.js';
 import * as middle from './middle.js';
 import * as clock from './clock.js';
+import * as story from './story.js';
 import {renderCalc, steps, whole} from './calc.js';
 import {renderWord, steps as wordSteps, kind} from './word.js';
 import {renderSingle, steps as singleSteps, label as singleLabel} from './single.js';
 import {renderBoxes, steps as boxSteps, label as boxLabel} from './boxes.js';
 import {renderClock, ICON, steps as clockSteps, label as clockLabel} from './clockview.js';
+import {renderStory, steps as storySteps, label as storyLabel} from './storyview.js';
 import {laps, currentUnit, pickTypes} from './plan.js';
 
 const ID = 'math', SIZE = 5, WORD = 'word-problem', CLOCK = 'measurement';
@@ -25,9 +27,10 @@ const byUnit = async (from, modeId) => {
 };
 
 // 型に数字を入れて、1問にする。数字は問題の番号に入れるので、記録に新しい項目はいらない
-const isWord = q => q.modeId === WORD, isClock = q => q.modeId === CLOCK, isBasic = q => basic.BASIC.includes(q.type), isMiddle = q => middle.MIDDLE.includes(q.type);
-const make = (q, skip, used) => isWord(q) ? kind(q.type).make(q.type, q.scenes, skip, used) : isClock(q) ? clock.make(q.type, skip) : isBasic(q) ? basic.make(q.type, skip) : isMiddle(q) ? middle.make(q.type, skip) : fraction.SAFE[q.type] ? fraction.make(q.type, skip) : null;
+const isStory = q => story.STORY.includes(q.type), isWord = q => q.modeId === WORD && !isStory(q), isClock = q => q.modeId === CLOCK, isBasic = q => basic.BASIC.includes(q.type), isMiddle = q => middle.MIDDLE.includes(q.type);
+const make = (q, skip, used) => isStory(q) ? story.make(q.type, q.scenes, skip, used) : isWord(q) ? kind(q.type).make(q.type, q.scenes, skip, used) : isClock(q) ? clock.make(q.type, skip) : isBasic(q) ? basic.make(q.type, skip) : isMiddle(q) ? middle.make(q.type, skip) : fraction.SAFE[q.type] ? fraction.make(q.type, skip) : null;
 const toItem = (q, p) => isWord(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: kind(q.type).hint(p), labelHTML: `<span class="wlabel">${esc(kind(q.type).label(p))}</span>`}
+  : isStory(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: p.hint, labelHTML: storyLabel(p)}
   : isClock(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: p.hint, labelHTML: clockLabel(p)}
   : isBasic(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: basic.help(p).hint, labelHTML: singleLabel(p)}
   : isMiddle(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: middle.help(p).hint, labelHTML: boxLabel(p)}
@@ -50,11 +53,11 @@ export default {
     const skip = attempts.slice(-60).map(a => a.questionId.split(':').slice(1).join(':')), used = []; // skip：このごろ出した数字は出さない、used：同じ回では、なるべく別の場面にする
     return picked.map(q => { const p = make(q, skip, used); used.push(p.scene); return toItem(q, p); });
   },
-  renderItem: (el, item, x) => (isWord(item) ? renderWord : isClock(item) ? renderClock : isBasic(item) ? renderSingle : isMiddle(item) ? renderBoxes : renderCalc)(el, item, x),
-  explainHTML: item => { item.reveal?.(); return (isWord(item) ? wordSteps : isClock(item) ? clockSteps : isBasic(item) ? singleSteps : isMiddle(item) ? boxSteps : steps)(item.p); },
+  renderItem: (el, item, x) => (isStory(item) ? renderStory : isWord(item) ? renderWord : isClock(item) ? renderClock : isBasic(item) ? renderSingle : isMiddle(item) ? renderBoxes : renderCalc)(el, item, x),
+  explainHTML: item => { item.reveal?.(); return (isStory(item) ? storySteps : isWord(item) ? wordSteps : isClock(item) ? clockSteps : isBasic(item) ? singleSteps : isMiddle(item) ? boxSteps : steps)(item.p); },
   // 記録に残った番号から、同じ問題を作り直す（結果の画面に出すため）
   restore(id, questions) {
-    const i = id.indexOf(':'), q = questions.find(x => x.questionId === id.slice(0, i)), key = id.slice(i + 1), p = q && (isWord(q) ? kind(q.type).build(q.type, q.scenes, key) : isClock(q) ? clock.build(q.type, key) : isBasic(q) ? basic.build(q.type, key) : isMiddle(q) ? middle.build(q.type, key) : fraction.build(q.type, fraction.parse(key)));
+    const i = id.indexOf(':'), q = questions.find(x => x.questionId === id.slice(0, i)), key = id.slice(i + 1), p = q && (isStory(q) ? story.build(q.type, q.scenes, key) : isWord(q) ? kind(q.type).build(q.type, q.scenes, key) : isClock(q) ? clock.build(q.type, key) : isBasic(q) ? basic.build(q.type, key) : isMiddle(q) ? middle.build(q.type, key) : fraction.build(q.type, fraction.parse(key)));
     return p ? toItem(q, p) : null;
   },
   async tileNotes({unit, all, profileId}) {

@@ -266,6 +266,17 @@ dialog>.btn{margin:6px}
 /* せまい画面では、ほかの計算と同じ5列にし、「けす」と「つぎ」は、答えの欄の右に置く */
 @media(max-width:374px){.clocks{margin-bottom:4px}.clocks figure{flex-basis:120px}.clocks.two figure{flex-basis:98px}.clocks:not(.after) figcaption{display:none}.cmain .wq{margin-bottom:4px}.cmain .pad button{min-height:44px}.tans{gap:4px;margin-bottom:10px;font-size:16px}.cmain .fbox{width:62px}.cmain .pad .del{width:48px;bottom:calc(100% + 10px);min-height:46px;font-size:15px}.tans:has(.fbox~.fbox){justify-content:flex-start}.tans:has(.fbox~.fbox) .fbox{width:50px;font-size:24px}.cmain .pad.two .del{width:44px}.cmain .pad :is(.del,.nx){grid-area:auto}.cmain .pad .nx{position:absolute;right:48px;bottom:calc(100% + 10px);width:44px;min-height:46px;font-size:15px}.turn b{min-width:3.6em;font-size:18px}.turn button{min-height:44px;padding:0 2px;font-size:16px}.cmain :is(.pad,.turn)~.tools{margin-top:9px}.day .bd{height:28px}}
 
+/* 1〜3年の文章題（算数）：丸の絵とテープの図。図は storyview.js で作る */
+.sfig{max-width:540px;margin:0 auto 14px;text-align:left;font-size:17px;line-height:1.35}.sfig p{margin:0 0 3px}.sfig b{font-weight:600}.sfig svg{display:block;width:100%;height:auto;margin:0 0 8px}
+.sfig circle{stroke:var(--ink);stroke-width:1.8}.sfig .a{fill:#9dbdf0}.sfig .b{fill:var(--sun)}.sfig .x{fill:#f4f0e4;stroke:#9c8f80}.sfig .o{fill:none;stroke:#9c8f80;stroke-dasharray:4 3}.sfig path{stroke:var(--ng);stroke-width:2.6;stroke-linecap:round}
+.tp{display:flex;height:36px;margin:2px 0 6px;overflow:hidden;background:#fffdf5;border:2px solid var(--ink);border-radius:4px}.tp i{display:grid;place-items:center;font-style:normal;white-space:nowrap}.tp i+i{border-left:2px solid var(--ink)}
+.tp .A{background:#c9dbf8}.tp .B{background:#fff3a8}.tp i+.Q{border-left-style:dashed}.tp .R{background:repeating-linear-gradient(135deg,#fff3a8 0 6px,#e6b93a 6px 8px)}
+.tp.gap{border:0}.tp.gap .B{border:2px solid var(--ink);border-radius:4px}.tp.gap .D{border:2px dashed #9c8f80;border-left:0}
+.tot{display:flex;align-items:center;gap:8px;height:1.5em}.tot::before,.tot::after{content:"";flex:1;height:10px;margin-top:12px;border:solid var(--ink);border-width:2px 0 0 2px}.tot::after{border-width:2px 2px 0 0}
+.ends{display:flex;justify-content:space-between;gap:10px}.ends span,.tot span,.wfigs~.wmain .wans span{white-space:nowrap}.play:has(.sfig) .fb p{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:640px){.sfig{margin-bottom:8px;font-size:15px}.sfig svg{margin-bottom:2px}.sfig p{margin:0}.tp{height:28px;margin-bottom:4px}}
+@media(max-width:374px){.sfig{margin-bottom:5px;font-size:14px;line-height:1.2}.tp{height:22px;margin:1px 0 2px}}
+
 /* マスキングテープ（漢字のページと同じ見た目） */
 .tile,.unit,.zukan>*{--r:0deg;position:relative;border-radius:8px;transform:rotate(var(--r))}
 :is(.tile,.unit,.zukan>*)::before,.hero::before{content:"";position:absolute;top:-10px;left:18px;width:64px;height:20px;background:var(--tape,rgba(200,190,175,.8));transform:rotate(-4deg);pointer-events:none}
