@@ -1,7 +1,7 @@
 // 画面の動き。パソコン（chromium）と、iPad・iPhoneの大きさの WebKit で流す
 import {test, expect} from '@playwright/test';
 import fs from 'node:fs';
-import {KANJI, open, register, pick, switchTo, openParent, showSample, startQuiz, playQuiz, right, wrong, stats, dump} from './helpers.js';
+import {KANJI, open, register, pick, switchTo, openParent, showSample, startQuiz, playQuiz, right, wrong, stats, dump, startAt} from './helpers.js';
 
 async function ready(page) { const log = await open(page); await register(page); await pick(page, 'テストA'); await showSample(page); return log; }
 async function exportFile(page) {
@@ -287,4 +287,21 @@ test('画面が横にはみ出さない', async ({page}) => {
     await page.locator('#homeBtn').click(); await page.locator('dialog [data-close=yes]').click();
     await openParent(page); await fits(`parent ${width}`);
   }
+});
+
+test('「正解！」と、もらったスタンプが、いちばん大きくふくらんだときも、画面の横にはみ出さない', async ({page}) => {
+  await startAt(page); await ready(page);
+  // ふくらみが最大（動きの60%）のところで止めて測る
+  const peak = sel => page.locator(sel).evaluate(e => {
+    e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop');
+    const [a] = e.getAnimations(); a.pause(); a.currentTime = a.effect.getTiming().duration * .6;
+    const r = e.getBoundingClientRect(), out = {scale: Math.round(r.width / e.offsetWidth * 10) / 10, over: document.documentElement.scrollWidth - innerWidth, inside: r.left >= 0 && r.right <= innerWidth}; a.finish(); return out;
+  });
+  const own = page.viewportSize(), sizes = [own, {width: 320, height: 568}], good = {scale: 1.2, over: 0, inside: true};
+  await startQuiz(page); await right(page).click(); await expect(page.locator('.fb .pop')).toHaveText('◯ 正解！');
+  for (const v of sizes) { await page.setViewportSize(v); expect(await peak('.fb .pop'), `正解 ${v.width}`).toEqual(good); }
+  await page.setViewportSize(own);
+  for (let i = 1; i <= 5; i++) { await expect(page.locator('#pos')).toHaveText(`${i} / 5`); if (i > 1) await right(page).click(); await page.getByRole('button', {name: /つぎへ|けっかを見る/}).click(); }
+  await expect(page.locator('i.pop')).toHaveCount(1);
+  for (const v of sizes) { await page.setViewportSize(v); expect(await peak('i.pop'), `スタンプ ${v.width}`).toEqual(good); }
 });

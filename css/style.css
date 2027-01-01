@@ -153,7 +153,7 @@ span.slot{border:0;border-bottom:3px solid #9c8f80;border-radius:0;background:no
 ul.words{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.words li{border:1.5px solid var(--ink);border-radius:8px;padding:4px 12px;overflow-wrap:anywhere;font-family:Andika,"Klee One",sans-serif}
 .choices .yes{background:var(--okbg);border-color:var(--ok)}.choices .no{background:var(--ngbg);border-color:var(--ng)}
 .fb{margin-top:16px;border:2px solid;border-radius:16px;padding:16px;text-align:center}
-.fb b{display:block;font-family:var(--hand);font-weight:400;font-size:24px}.fb p{color:var(--ink);margin:6px 0 12px}
+.fb b{display:block;font-family:var(--hand);font-weight:400;font-size:24px}.fb .pop{width:fit-content;margin:0 auto}.fb p{color:var(--ink);margin:6px 0 12px}
 .fb.ok{background:var(--okbg);color:var(--ok)}.fb.ng{background:var(--ngbg);color:var(--ng)}
 .fb .btn{color:var(--ink);margin:6px}
 .score{font-size:28px;margin:0}.score b{font-family:var(--hand);font-weight:400;font-size:72px;line-height:1.1}
