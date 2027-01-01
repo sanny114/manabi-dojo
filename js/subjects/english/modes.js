@@ -72,7 +72,7 @@ export function renderItem(el, item, api) {
   } else if (item.modeId === 'sentence-order') { // お手本の音声は答えになるので、答え合わせのあとに出す
     clean = renderTiles(el, item, api, `${picHTML(item)}<p class="big">${esc(item.prompt)}</p>`);
   } else {
-    clean = renderChoice(el, item, api, {lang: 'en', top: `<p class="note">${esc(item.scene)}</p>${picHTML(item)}<div class="bubble"><p class="line" lang="en">${esc(item.line)}</p><div data-listen></div></div><p class="ask">${esc(item.prompt)}</p>`});
+    clean = renderChoice(el, item, api, {lang: 'en', voice: true, top: `<p class="note">${esc(item.scene)}</p>${picHTML(item)}<div class="bubble"><p class="line" lang="en">${esc(item.line)}</p><div data-listen></div></div><p class="ask">${esc(item.prompt)}</p>`});
     el.querySelector('[data-listen]').replaceWith(listen(item.line));
   }
   wirePic(el);

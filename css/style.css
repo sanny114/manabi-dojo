@@ -114,6 +114,7 @@ button.unit{box-shadow:4px 4px 0 var(--ink)}
 .choices button{background:var(--card);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:21px;min-height:64px;padding:10px;overflow-wrap:anywhere}
 :is(p,button,span)[lang=en]{font-family:Andika,Verdana,sans-serif}
 .choices.stack{grid-template-columns:minmax(0,1fr)}
+.choices.stack.voice{grid-template-columns:minmax(0,1fr) auto}.choices .say{min-width:64px;font-size:18px;border-width:2px;box-shadow:none}.choices .say.on{background:var(--hd)}.choices+.msg{margin-bottom:14px}
 .choices.abc button{font-size:44px;line-height:1.3;min-height:84px;padding:4px}.choices .out{visibility:hidden}.abcbig{font-size:88px;line-height:1.2;margin:0}
 .ask{font-size:20px;margin:12px 0}
 .choices.pics button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}.choices .pic{margin:0;max-width:100%;height:clamp(84px,18vw,130px)}

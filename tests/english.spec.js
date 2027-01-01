@@ -111,8 +111,8 @@ test('英会話：相手の声、ヒント、返事をえらぶ。音が出な�
   await ready(page); await start(page, 'dialogue');
   const places = new Set();
   for (let i = 0; i < 5; i++) {
-    await expect(page.locator('.choices button')).toHaveCount(3); await fits(page);
-    places.add(await page.locator('.choices button').evaluateAll(bs => bs.findIndex(b => b.dataset.id === 'a')));
+    await expect(page.locator('.choices [data-id]')).toHaveCount(3); await expect(page.locator('.choices .say')).toHaveCount(3); await fits(page);
+    places.add(await page.locator('.choices [data-id]').evaluateAll(bs => bs.findIndex(b => b.dataset.id === 'a')));
     if (i === 0) {
       await page.locator('.bubble').getByRole('button', {name: '聞く'}).click();
       expect(await page.evaluate(() => window.spoken.at(-1))).toBe(await page.locator('.line').textContent());
@@ -181,6 +181,21 @@ test('1問答えたら、そこでやめてもスタンプがもらえる。お�
   await playQuiz(page); await expect(page.locator('.sheet')).toContainText('もうもらったよ'); expect(await got()).toBe(1);
   await page.clock.setFixedTime(new Date('2026-12-31T10:00:00')); await start(page, 'flashcards'); await page.locator('.fcard').click(); await page.getByRole('button', {name: '覚えてない'}).click();
   await expect.poll(got).toBe(2); await quit(); expect(await count()).toBe(2);
+});
+
+test('英会話：返事の英文も聞ける。聞いただけでは回答にも、ヒントを使ったことにもならない', async ({page}) => {
+  await ready(page); await start(page, 'dialogue');
+  for (const i of [0, 1, 2]) {
+    await page.locator('.choices .say').nth(i).click();
+    expect(await page.evaluate(() => window.spoken.at(-1))).toBe(await page.locator('.choices [data-id]').nth(i).textContent());
+    await expect(page.locator('#q .on')).toHaveCount(1); await expect(page.locator('.choices .say').nth(i)).toHaveClass(/on/); // 鳴っているのは1つだけ
+  }
+  await page.locator('.bubble').getByRole('button', {name: '聞く'}).click(); await expect(page.locator('.choices .on')).toHaveCount(0);
+  await expect(fb(page)).toBeEmpty(); expect((await dump(page)).attempts).toHaveLength(0);
+  await page.evaluate(() => { speechSynthesis.fail = true; });
+  await page.locator('.choices .say').first().click(); await expect(page.locator('[data-failed]')).toContainText('音を出せませんでした'); await fits(page);
+  await page.locator('.choices [data-id=a]').click(); await expect(fb(page)).toContainText('正解');
+  expect((await dump(page)).attempts).toMatchObject([{result: 'correct', hintUsed: false}]);
 });
 
 test('終わりの保存に失敗したら、やり直せる', async ({page}) => {
