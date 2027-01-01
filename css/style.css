@@ -209,7 +209,7 @@ dialog>.btn{margin:6px}
  .steps small{flex-basis:100%}.steps .feq{font-size:22px}
 }
 /* 筆算（2けたのたし算・ひき算）・あまりのあるわり算・小数（算数）：数字と欄の列をそろえる */
-.pad~.hint{word-break:keep-all;overflow-wrap:anywhere}
+.pad~.hint,.wmain .hint,.wlabel{word-break:keep-all;overflow-wrap:anywhere}
 .fin2{display:inline-flex;align-items:center;gap:12px;font-size:24px;white-space:nowrap}.dec .fbox{width:150px}.rem .fbox[data-box=r]{width:96px}
 .col{--w:64px;display:grid;justify-content:center;gap:8px}.csum,.cans{display:grid;grid-template-columns:44px repeat(var(--n),var(--w));column-gap:8px;place-items:center}
 .csum{padding-bottom:6px;border-bottom:3px solid var(--ink)}.csum b{font-weight:400;font-size:40px;line-height:1.2;min-height:1.2em}.col .fbox{width:var(--w)}
@@ -238,6 +238,13 @@ dialog>.btn{margin:6px}
  :is(.wmain,.fmain) .tools{gap:6px;margin-top:10px}:is(.wmain,.fmain) .tools .btn{flex:none;padding:6px 7px;font-size:15px}:is(.wmain,.fmain) .tools [data-check]{flex:1}
  .calc{margin:0 -4px;padding:6px}.calc .pad{gap:6px}.lcd{min-height:46px;margin:0 104px 10px 0;padding:2px 6px;font-size:18px;line-height:1.15}.lcd.m{font-size:15px}.lcd.l{font-size:12px}.calc .tools{margin-top:8px}.calc .tools .btn{padding:4px 12px}
 }
+
+/* 混み具合（算数）：図の代わりの表と、くらべる問題で選ぶボタン・でんたくの前の計算 */
+.wtab{margin:0 auto 14px;border-collapse:collapse;background:#fffdf5;font-size:18px;line-height:1.3}.wtab :is(th,td){padding:5px 16px;border:1.5px solid var(--ink);text-align:center;font-weight:400;white-space:nowrap}.wtab th{background:#f4f0e4;font-size:16px}.wtab td{min-width:92px}
+.choices.three{grid-template-columns:repeat(3,minmax(0,1fr));max-width:600px;margin:0 auto 14px}.choices.three button{font-size:20px;min-height:60px;padding:6px}.choices.three .yes::after{content:" ◯"}
+.wlog{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;margin:0 0 10px;font-size:19px;line-height:1.3}.wmain .wlog:empty{margin:0}.wlog span{white-space:nowrap}.wlog small{font-size:15px;color:var(--sub)}.calc .wlog{justify-content:flex-start;gap:2px 10px;margin:0 2px 8px;min-height:1.4em;font-size:18px}
+@media(max-width:640px){.wtab{margin-bottom:10px;font-size:16px}.wtab :is(th,td){padding:3px 10px}.wtab th{font-size:14px}.wtab td{min-width:76px}.choices.three{gap:8px;margin-bottom:10px}.choices.three button{font-size:17px;min-height:54px;padding:4px}.wlog{font-size:17px}}
+@media(max-width:374px){.wtab{margin-bottom:6px;font-size:15px;line-height:1.2}.wtab :is(th,td){padding:2px 7px}.calc .wlog{margin-bottom:4px;font-size:15px}.calc .wlog small{font-size:13px}}
 
 /* マスキングテープ（漢字のページと同じ見た目） */
 .tile,.unit,.zukan>*{--r:0deg;position:relative;border-radius:8px;transform:rotate(var(--r))}

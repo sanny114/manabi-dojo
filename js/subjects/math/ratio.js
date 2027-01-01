@@ -39,7 +39,7 @@ export function make(type, scenes, skip = [], used = []) {
 
 // 答え合わせ。小数のおわりの 0 はあってもよい（0.30 と 0.3 は同じ）
 //   ok：正解 / near：％の答えを、小数のまま入れた / ng：ちがう
-const norm = v => (v = v.replace(/^0+(?=\d)/, ''), v.includes('.') ? v.replace(/\.?0+$/, '') : v);
+export const norm = v => (v = v.replace(/^0+(?=\d)/, ''), v.includes('.') ? v.replace(/\.?0+$/, '') : v);
 export const judge = (p, v) => norm(v) === p.ans ? 'ok' : p.type === 'percent' && norm(v) === dec(p.p) ? 'near' : 'ng';
 
 export const hint = ({type, A, B, p}) => ({

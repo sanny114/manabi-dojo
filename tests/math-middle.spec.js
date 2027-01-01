@@ -18,7 +18,7 @@ const must = (ok, at) => { if (!ok) throw new Error(at); }, same = (a, b) => JSO
 test('単元と型：IDと並び順。学年の中では、2けたが九九の前、あまりがわり算のあと', () => {
   expect([TWO, REM, DEC].flatMap(typesOf)).toEqual(MIDDLE); expect(typesOf(SAME)).toEqual(['add-same', 'sub-same', 'add-sameover', 'add-samemixed', 'sub-samemixed']);
   const {units} = read('units'), all = units.flatMap(u => u.targets.map(t => t.conceptId)); expect(new Set(all).size).toBe(all.length);
-  expect([...units].sort((a, b) => a.grade - b.grade || a.order - b.order).map(u => u.unitId)).toEqual(['math-g1-add', 'math-g1-subtract', TWO, 'math-g2-kuku', 'math-g3-divide', REM, DEC, SAME, 'math-g5-fraction-add-subtract', 'math-g5-ratio']);
+  expect([...units].sort((a, b) => a.grade - b.grade || a.order - b.order).map(u => u.unitId)).toEqual(['math-g1-add', 'math-g1-subtract', TWO, 'math-g2-kuku', 'math-g3-divide', REM, DEC, SAME, 'math-g5-fraction-add-subtract', 'math-g5-ratio', 'math-g5-per-unit']);
   for (const id of UNITS) expect(units.find(u => u.unitId === id).targets.map(t => t.conceptId)).toEqual(read(id).types.map(t => t.conceptId));
 });
 test('2けた・あまり：作れる全部の問題の数と、答えが正しい', () => {

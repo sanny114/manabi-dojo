@@ -1,13 +1,19 @@
-// 割合の文章題の画面：文章とバーの図を見て、答えの数字を入れる。計算には、画面の中のでんたくが使える（使っても、ヒントを使ったことにはしない）
+// 文章題の画面（割合と、混み具合）：文章と図（割合はバー、混み具合は表）を見て、答えの数字を入れる。くらべる問題は、ボタンから選ぶ。計算には、画面の中のでんたくが使える（使っても、ヒントを使ったことにはしない）
 import {esc} from '../../core/util.js';
-import {judge, lines} from './ratio.js';
-import {EMPTY, digit, press, result} from './calculator.js';
+import * as ratio from './ratio.js';
+import * as per from './per.js';
+import {EMPTY, digit, press, result, screen} from './calculator.js';
 import {pad, toggle, calcHTML, drawLcd, PC} from './calcpad.js';
 
-export const steps = p => `<ul class="steps">${lines(p).map(([t, e]) => `<li><small>${t}</small><span class="feq">${e}</span></li>`).join('')}</ul>`;
+// 型から、その問題の作り方（ratio.js か per.js）をえらぶ
+export const kind = type => per.PER.includes(type) ? per : ratio;
+export const steps = p => `<ul class="steps">${kind(p.type).lines(p).map(([t, e]) => `<li><small>${t}</small><span class="feq">${e}</span></li>`).join('')}</ul>`;
 
 // open：答えが分かったあとは、「？」に答えを入れる
-function figure({type, A, B, p, u}, open) {
+const tableHTML = rows => `<table class="wtab">${rows.map(([h, ...xs]) => `<tr><th scope="row">${h}</th>${xs.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+function figure(q, open) {
+  const {type, A, B, p, u} = q;
+  if (kind(type) === per) return tableHTML(per.table(q, open));
   if (type === 'convert') return '';
   const off = type === 'off', at = off ? 100 - p : p, w = (k, v) => type === k && !open ? '？' : v, a = `${w(off ? 'off' : 'part', A)}${u}`, r = `${w('percent', p)}％`;
   return `<div class="wfig" role="img" data-at="${at}" data-mid="${off ? 100 - p / 2 : p}" aria-label="全体の ${w('base', B)}${u}が 100％。${off ? `${p}％引きで ${a}` : `${a}が ${r}`}">
@@ -25,32 +31,44 @@ function place(fig) {
 
 export function renderWord(el, item, {answer, memo = {}}) {
   let v = '', calc = memo.calc || EMPTY, open = false, hintUsed = false, done = false; // memo：やり直しても、でんたくの数は残す
+  const two = item.p.names, log = memo.log ||= []; // two：くらべる問題で、選ぶもの。log：でんたくで出した式（わり算を2回するので、前の式を見えるままにする）
   // でんたくのボタンは、せまい画面では、答えの横（beside）でなく下の段（below）に出す
   el.innerHTML = `<p class="wq">${esc(item.p.text).replace(/[^ 、。]+[、。]?/g, '<span>$&</span><wbr>')}</p><div class="wfigs">${figure(item.p)}</div>
-    <div class="wmain"><div class="wans"><span class="wbox" role="status"></span>${item.p.unit ? `<span>${item.p.unit}</span>` : ''}${toggle('beside')}</div>${pad()}
-      <p class="hint" role="status"></p><div class="row tools"><button class="btn s" data-hint>ヒント</button>${toggle('below')}<button class="btn" data-check>こたえあわせ</button></div></div>
-    ${calcHTML('こたえに 入れる')}`;
+    <div class="wmain">${two ? `<div class="choices short three">${[...two, '同じ'].map((t, i) => `<button data-pick="${i}">${t}</button>`).join('')}</div>
+      <p class="wlog" role="status"></p><p class="hint" role="status"></p><div class="row tools"><button class="btn s" data-hint>ヒント</button>${toggle()}</div></div>` : `<div class="wans"><span class="wbox" role="status"></span>${item.p.unit ? `<span>${item.p.unit}</span>` : ''}${toggle('beside')}</div>${pad()}
+      <p class="hint" role="status"></p><div class="row tools"><button class="btn s" data-hint>ヒント</button>${toggle('below')}<button class="btn" data-check>こたえあわせ</button></div></div>`}
+    ${calcHTML(two ? null : 'こたえに 入れる')}`;
+  if (two) el.querySelector('.lcd').insertAdjacentHTML('beforebegin', '<p class="wlog"></p>');
   const $ = s => el.querySelector(s), msg = $('.hint'), box = $('.wbox'), lcd = $('.lcd');
   const layout = () => place($('.wfig'));
   const filled = () => /\d$/.test(v);
   const draw = () => {
-    box.innerHTML = v || '<small>こたえ</small>'; box.setAttribute('aria-label', `こたえ ${v || '空き'}`);
+    if (!two) { box.innerHTML = v || '<small>こたえ</small>'; box.setAttribute('aria-label', `こたえ ${v || '空き'}`); }
     if (done) return;
     $('.wmain').hidden = open; $('.calc').hidden = !open;
     drawLcd(lcd, calc);
-    $('[data-check]').disabled = !filled(); $('[data-use]').disabled = !result(calc);
+    if (two) { // えらぶ画面には新しい2つ、でんたくには、いま出ている式の1つ前を出す
+      const now = screen(calc), old = log.at(-1) === now ? log.slice(0, -1) : log, show = xs => xs.map(t => `<span>${t}</span>`).join('');
+      $('.wmain .wlog').innerHTML = show(log.slice(-2)); $('.calc .wlog').innerHTML = old.length ? `<small>まえの 計算</small>${show(old.slice(-1))}` : '<small>まえの 計算が ここに のこるよ</small>';
+    } else { $('[data-check]').disabled = !filled(); $('[data-use]').disabled = !result(calc); }
     $('[data-hint]').disabled = msg.textContent === item.hint;
   };
   const type = k => {
-    if (open) calc = memo.calc = press(calc, k);
-    else v = k === 'del' ? v.slice(0, -1) : digit(v, k);
+    if (open) { calc = memo.calc = press(calc, k); if (two && k === '＝' && calc.line && log.at(-1) !== screen(calc)) log.push(screen(calc)); }
+    else if (!two) v = k === 'del' ? v.slice(0, -1) : digit(v, k);
     draw();
   };
   const show = on => { open = on; draw(); if (on) $('.calc').scrollIntoView({block: 'nearest'}); };
-  const reveal = () => { $('.wfigs').innerHTML = figure(item.p, true); layout(); };
+  const reveal = () => { $('.wfigs').innerHTML = figure(item.p, true); layout(); if (two) $(`[data-pick="${item.p.ans}"]`).classList.add('yes'); };
+  const choose = b => {
+    const ok = kind(item.p.type).judge(item.p, b.dataset.pick) === 'ok';
+    done = true; b.classList.add(ok ? 'yes' : 'no');
+    for (const s of ['.wmain .wlog', '.hint', '.wmain .tools', '.calc']) $(s).remove();
+    answer(ok ? 'correct' : 'incorrect', {hintUsed});
+  };
   const check = () => {
     if (done || !filled()) return;
-    const r = judge(item.p, v);
+    const r = kind(item.p.type).judge(item.p, v);
     if (r === 'near') { hintUsed = true; msg.textContent = 'おしい！ ％に 直してみよう'; return draw(); } // 記録せずに、そのまま直してもらう。ヒントを使ったのと同じに数える
     done = true; draw();
     $('.wans').classList.add(r === 'ok' ? 'yes' : 'no');
@@ -62,6 +80,7 @@ export function renderWord(el, item, {answer, memo = {}}) {
     const b = e.target.closest('button');
     if (!b || done) return;
     if (b.dataset.key) type(b.dataset.key);
+    else if (b.dataset.pick) choose(b);
     else if ('calc' in b.dataset) show(!open);
     else if ('use' in b.dataset) { v = result(calc); show(false); }
     else if ('hint' in b.dataset) { hintUsed = true; msg.textContent = item.hint; draw(); }
@@ -72,6 +91,7 @@ export function renderWord(el, item, {answer, memo = {}}) {
     const k = /^[\d.]$/.test(e.key) ? e.key : PC[e.key];
     if (open && e.key === 'Escape') return show(false);
     if (!k || (e.key === 'Enter' && e.target.closest?.('button'))) return;
+    if (two && !open) { if (k === 'del') e.preventDefault(); return; } // Backspace で、前のページに もどらないようにする
     if (open || /^[\d.]$|^del$/.test(k)) { e.preventDefault(); type(k); }
     else if (e.key === 'Enter') { e.preventDefault(); check(); }
   };
