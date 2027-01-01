@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "sub-to10", "conceptId": "math-sub-to10", "title": "10までの 数から ひく"},
+    {"type": "sub-teen", "conceptId": "math-sub-teen", "title": "10より 大きい数から ひく・くり下がりなし"},
+    {"type": "sub-borrow", "conceptId": "math-sub-borrow", "title": "くり下がり・7から 9を ひく"},
+    {"type": "sub-borrow-small", "conceptId": "math-sub-borrow-small", "title": "くり下がり・2から 6を ひく"},
+    {"type": "sub-three", "conceptId": "math-sub-three", "title": "3つの かずの ひきざん"}
+  ]
+}

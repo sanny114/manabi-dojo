@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "add-to10", "conceptId": "math-add-to10", "title": "こたえが 10まで"},
+    {"type": "add-teen", "conceptId": "math-add-teen", "title": "10より 大きい数に たす"},
+    {"type": "add-carry", "conceptId": "math-add-carry", "title": "くり上がり・前の数が 大きいか 同じ"},
+    {"type": "add-carry-back", "conceptId": "math-add-carry-back", "title": "くり上がり・うしろの数が 大きい"},
+    {"type": "add-three", "conceptId": "math-add-three", "title": "3つの かずの たしざん"}
+  ]
+}

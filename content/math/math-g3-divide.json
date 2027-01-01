@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "div-2-5", "conceptId": "math-div-2-5", "title": "2と 5で わる"},
+    {"type": "div-3-4", "conceptId": "math-div-3-4", "title": "3と 4で わる"},
+    {"type": "div-6-7", "conceptId": "math-div-6-7", "title": "6と 7で わる"},
+    {"type": "div-8-9", "conceptId": "math-div-8-9", "title": "8と 9で わる"},
+    {"type": "div-tens", "conceptId": "math-div-tens", "title": "答えが 2けたの わり算"}
+  ]
+}

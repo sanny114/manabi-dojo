@@ -1,0 +1,13 @@
+{
+  "types": [
+    {"type": "kuku-5", "conceptId": "math-kuku-5", "title": "5の だん"},
+    {"type": "kuku-2", "conceptId": "math-kuku-2", "title": "2の だん"},
+    {"type": "kuku-3", "conceptId": "math-kuku-3", "title": "3の だん"},
+    {"type": "kuku-4", "conceptId": "math-kuku-4", "title": "4の だん"},
+    {"type": "kuku-6", "conceptId": "math-kuku-6", "title": "6の だん"},
+    {"type": "kuku-7", "conceptId": "math-kuku-7", "title": "7の だん"},
+    {"type": "kuku-8", "conceptId": "math-kuku-8", "title": "8の だん"},
+    {"type": "kuku-9", "conceptId": "math-kuku-9", "title": "9の だん"},
+    {"type": "kuku-1", "conceptId": "math-kuku-1", "title": "1の だん"}
+  ]
+}

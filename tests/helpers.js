@@ -67,9 +67,9 @@ export const dump = page => page.evaluate(() => new Promise((res, rej) => {
 }));
 
 /* ---------- 英語のモード ---------- */
-// 英語の「出すはんい」で、書いた単元だけを選び、メニューにもどる
-export async function setRange(page, ids) {
-  await page.locator('#homeBtn').click(); await page.locator('[data-go=english]').click(); await page.locator('#range').click();
+// 「出すはんい」で、書いた単元だけを選び、メニューにもどる
+export async function setRange(page, ids, subject = 'english') {
+  await page.locator('#homeBtn').click(); await page.locator(`[data-go=${subject}]`).click(); await page.locator('#range').click();
   await expect(page.locator('#rangeOk')).toBeVisible();
   // 1つずつ押すと、単元が増えるほど遅くなり時間切れになるので、画面の中でまとめて押す（本当に押す確かめは、english-menu.spec.js の「出すはんい」にある）
   await page.evaluate(ids => { for (const id of [...document.querySelectorAll('[data-u]')].map(b => b.dataset.u)) { const b = document.querySelector(`[data-u="${id}"]`); if ((b.getAttribute('aria-pressed') === 'true') !== ids.includes(id)) b.click(); } }, ids);

@@ -1,12 +1,14 @@
-// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
+// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js、たしざん・ひきざん・九九・わり算が basic.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
 import {catalog} from '../catalog.js';
 import {esc} from '../../core/util.js';
 import {pickReview} from '../../core/mastery.js';
 import {getMastery, attemptsOf} from '../../core/records.js';
 import * as fraction from './fraction.js';
 import * as ratio from './ratio.js';
+import * as basic from './basic.js';
 import {renderCalc, steps, whole} from './calc.js';
 import {renderWord, steps as wordSteps} from './word.js';
+import {renderSingle, steps as singleSteps, label as singleLabel} from './single.js';
 import {laps, currentUnit, pickTypes} from './plan.js';
 
 const ID = 'math', SIZE = 5, WORD = 'word-problem';
@@ -20,9 +22,10 @@ const byUnit = async (from, modeId) => {
 };
 
 // 型に数字を入れて、1問にする。数字は問題の番号に入れるので、記録に新しい項目はいらない
-const isWord = q => q.modeId === WORD;
-const make = (q, skip, used) => isWord(q) ? ratio.make(q.type, q.scenes, skip, used) : fraction.SAFE[q.type] ? fraction.make(q.type, skip) : null;
+const isWord = q => q.modeId === WORD, isBasic = q => basic.BASIC.includes(q.type);
+const make = (q, skip, used) => isWord(q) ? ratio.make(q.type, q.scenes, skip, used) : isBasic(q) ? basic.make(q.type, skip) : fraction.SAFE[q.type] ? fraction.make(q.type, skip) : null;
 const toItem = (q, p) => isWord(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: ratio.hint(p), labelHTML: esc(ratio.label(p))}
+  : isBasic(q) ? {...q, questionId: `${q.questionId}:${p.key}`, p, hint: basic.help(p).hint, labelHTML: singleLabel(p)}
   : {...q, questionId: `${q.questionId}:${fraction.key(p)}`, p, hint: `分母を ${p.l}に そろえてみよう`, labelHTML: whole(p)};
 
 export default {
@@ -41,18 +44,18 @@ export default {
     const skip = attempts.slice(-60).map(a => a.questionId.split(':').slice(1).join(':')), used = []; // skip：このごろ出した数字は出さない、used：同じ回では、なるべく別の場面にする
     return picked.map(q => { const p = make(q, skip, used); used.push(p.scene); return toItem(q, p); });
   },
-  renderItem: (el, item, x) => (isWord(item) ? renderWord : renderCalc)(el, item, x),
-  explainHTML: item => { item.reveal?.(); return isWord(item) ? wordSteps(item.p) : steps(item.p); },
+  renderItem: (el, item, x) => (isWord(item) ? renderWord : isBasic(item) ? renderSingle : renderCalc)(el, item, x),
+  explainHTML: item => { item.reveal?.(); return (isWord(item) ? wordSteps : isBasic(item) ? singleSteps : steps)(item.p); },
   // 記録に残った番号から、同じ問題を作り直す（結果の画面に出すため）
   restore(id, questions) {
-    const i = id.indexOf(':'), q = questions.find(x => x.questionId === id.slice(0, i)), key = id.slice(i + 1), p = q && (isWord(q) ? ratio.build(q.type, q.scenes, key) : fraction.build(q.type, fraction.parse(key)));
+    const i = id.indexOf(':'), q = questions.find(x => x.questionId === id.slice(0, i)), key = id.slice(i + 1), p = q && (isWord(q) ? ratio.build(q.type, q.scenes, key) : isBasic(q) ? basic.build(q.type, key) : fraction.build(q.type, fraction.parse(key)));
     return p ? toItem(q, p) : null;
   },
   async tileNotes({unit, all, profileId}) {
     const [mastery, attempts] = await Promise.all([getMastery(profileId), attemptsOf(profileId, ID)]), notes = {};
     for (const id of ['calculation', WORD]) {
-      const now = currentUnit(await byUnit(unit, id), attempts);
-      if (now) notes[id] = `${now.lap.n + 1}周目 ${now.lap.clear.size}／${now.types.length}`;
+      const units = await byUnit(unit, id), now = currentUnit(units, attempts);
+      if (now) notes[id] = `${units.length > 1 ? `${now.unit.title} ` : ''}${now.lap.n + 1}周目 ${now.lap.clear.size}／${now.types.length}`;
     }
     const due = pickReview(await data.getQuestions(all || unit), ID, mastery).length;
     return {...notes, review: due ? `きょうの復習 ${due}もん` : 'きょうの復習は おやすみ'};
@@ -62,7 +65,7 @@ export default {
     const all = await attemptsOf(profileId, ID), upTo = all.slice(0, all.findLastIndex(a => a.sessionId === session.sessionId) + 1), review = session.modeId === 'review';
     const solved = new Set(upTo.filter(a => a.sessionId === session.sessionId).map(a => a.unitId)), units = (await byUnit(await data.getUnit('all'))).filter(u => solved.has(u.unit.unitId));
     const notes = units.map(({unit, types}) => {
-      const {n, clear, ended} = laps(types, upTo), lap = ended.lastIndexOf(session.sessionId) + 1, name = session.modeId === 'calculation' ? '' : `${esc(unit.title)} `;
+      const {n, clear, ended} = laps(types, upTo), lap = ended.lastIndexOf(session.sessionId) + 1, name = `${esc(unit.title)} `;
       const dots = got => `<div class="dots" style="--n:${types.length}" aria-hidden="true">${types.map((_, i) => `<i class="${i < got ? 'on' : ''}">${i < got ? '★' : ''}</i>`).join('')}</div>`;
       return lap ? {html: `<div class="lap"><p><b>${name}${lap}周 できたよ！</b></p>${dots(types.length)}<p>${types.length}つの型を ぜんぶ 正解したよ</p></div>`, next: review ? '' : `${n + 1}周目をやる`}
         : review ? null : {html: `<div class="lap"><p>${name}${n + 1}周目 ${clear.size}／${types.length}</p>${dots(clear.size)}</div>`};

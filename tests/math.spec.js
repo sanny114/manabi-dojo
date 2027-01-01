@@ -5,7 +5,7 @@ import {SAFE, build, make, judge, key, parse} from '../js/subjects/math/fraction
 import {laps, pickTypes} from '../js/subjects/math/plan.js';
 import {rebuild} from '../js/core/mastery.js';
 import {addDays, localDate} from '../js/core/util.js';
-import {open, register, pick, dump, fits, fb, next, startAt} from './helpers.js';
+import {open, register, pick, dump, fits, fb, next, startAt, setRange} from './helpers.js';
 
 const UNIT = 'math-g5-fraction-add-subtract', {types} = JSON.parse(fs.readFileSync(`content/math/${UNIT}.json`, 'utf8')), IDS = types.map(t => t.type);
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
@@ -75,11 +75,11 @@ const check = page => page.locator('[data-check]').click();
 const right = async page => { const p = await solve(page); await put(page, 'd', p.m); await put(page, 'n', p.n); await check(page); await expect(fb(page)).toContainText('正解！'); return p; };
 const menu = async page => { await page.locator('#homeBtn').click(); await page.locator('[data-go=math]').click(); await expect(page.locator('#range')).toBeVisible(); };
 const begin = async (page, mode = 'calculation') => { await menu(page); await page.locator(`button[data-mode=${mode}]`).click(); await expect(page.locator('#pos')).toContainText('1 /'); };
-const enter = async page => { const log = await open(page); await register(page); await pick(page, 'テストA'); return log; };
+const enter = async page => { const log = await open(page); await register(page); await pick(page, 'テストA'); await setRange(page, [UNIT], 'math'); return log; }; // 分数だけにする（ほかの単元は math-basic.spec.js）
 
 test('計算道場：約分忘れは直せて、まちがいはやり直せる。つぎの日は、同じ型が数字をかえて復習に出る', async ({page}) => {
   await page.clock.setFixedTime(new Date('2026-12-20T10:00:00')); const log = await enter(page);
-  await menu(page); await expect(page.locator('#range')).toHaveText(/5年生（2単元）/); await expect(page.locator('[data-mode=calculation]')).toContainText('1周目 0／8'); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
+  await menu(page); await expect(page.locator('#range')).toHaveText(/5年生（1単元）/); await expect(page.locator('[data-mode=calculation]')).toContainText('1周目 0／8'); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
   await begin(page); await expect(page.locator('#unit')).toHaveText('分数のたし算・ひき算'); await expect(page.locator('#pos')).toHaveText('1 / 5');
   // 1問目：最初は分母の欄。約分を忘れても、そのまま直せる
   await expect(page.locator('[data-box=d]')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('[data-check]')).toBeDisabled();

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {RATIO, build, make, judge, dec, lines, label, hint} from '../js/subjects/math/ratio.js';
 import {EMPTY, press, screen, result} from '../js/subjects/math/calculator.js';
 import {laps, currentUnit} from '../js/subjects/math/plan.js';
-import {open, register, pick, dump, fits, fb, next, startAt} from './helpers.js';
+import {open, register, pick, dump, fits, fb, next, startAt, setRange} from './helpers.js';
 
 const UNIT = 'math-g5-ratio', read = id => JSON.parse(fs.readFileSync(`content/math/${id}.json`, 'utf8')), {types, scenes} = read(UNIT), FR = read('math-g5-fraction-add-subtract').types;
 const B = (type, key) => build(type, scenes, key);
@@ -61,7 +61,7 @@ const check = page => page.locator('[data-check]').click();
 const right = async page => { const q = await solve(page); await put(page, q.ans); await check(page); await expect(fb(page)).toContainText('正解！'); return q; };
 const menu = async page => { await page.locator('#homeBtn').click(); await page.locator('[data-go=math]').click(); await expect(page.locator('#range')).toBeVisible(); };
 const begin = async page => { await menu(page); await page.locator('button[data-mode=word-problem]').click(); await expect(page.locator('#pos')).toContainText('1 /'); };
-const enter = async page => { const log = await open(page); await register(page); await pick(page, 'テストA'); return log; };
+const enter = async page => { const log = await open(page); await register(page); await pick(page, 'テストA'); await setRange(page, ['math-g5-fraction-add-subtract', UNIT], 'math'); return log; };
 const calcBtn = page => page.locator('.wmain [data-calc]:visible');
 // 図の字が重なっていないか
 const clear = page => page.locator('.wfig .lb').evaluateAll(rows => rows.every(r => { const x = [...r.children].map(e => e.getBoundingClientRect()); return x[0].right <= x[1].left && x[1].right <= x[2].left; }));
