@@ -1,19 +1,20 @@
-// 文章題の画面（割合と、混み具合）：文章と図（割合はバー、混み具合は表）を見て、答えの数字を入れる。くらべる問題は、ボタンから選ぶ。計算には、画面の中のでんたくが使える（使っても、ヒントを使ったことにはしない）
+// 文章題の画面（割合・混み具合・速さ）：文章と図（割合はバー、混み具合と速さは表）を見て、答えの数字を入れる。くらべる問題は、ボタンから選ぶ。計算には、画面の中のでんたくが使える（使っても、ヒントを使ったことにはしない）
 import {esc} from '../../core/util.js';
 import * as ratio from './ratio.js';
 import * as per from './per.js';
+import * as speed from './speed.js';
 import {EMPTY, digit, press, result, screen} from './calculator.js';
 import {pad, toggle, calcHTML, drawLcd, PC} from './calcpad.js';
 
-// 型から、その問題の作り方（ratio.js か per.js）をえらぶ
-export const kind = type => per.PER.includes(type) ? per : ratio;
+// 型から、その問題の作り方（ratio.js・per.js・speed.js）をえらぶ
+export const kind = type => per.PER.includes(type) ? per : speed.SPEED.includes(type) ? speed : ratio;
 export const steps = p => `<ul class="steps">${kind(p.type).lines(p).map(([t, e]) => `<li><small>${t}</small><span class="feq">${e}</span></li>`).join('')}</ul>`;
 
 // open：答えが分かったあとは、「？」に答えを入れる
 const tableHTML = rows => `<table class="wtab">${rows.map(([h, ...xs]) => `<tr><th scope="row">${h}</th>${xs.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
 function figure(q, open) {
-  const {type, A, B, p, u} = q;
-  if (kind(type) === per) return tableHTML(per.table(q, open));
+  const {type, A, B, p, u} = q, {table} = kind(type);
+  if (table) return tableHTML(table(q, open));
   if (type === 'convert') return '';
   const off = type === 'off', at = off ? 100 - p : p, w = (k, v) => type === k && !open ? '？' : v, a = `${w(off ? 'off' : 'part', A)}${u}`, r = `${w('percent', p)}％`;
   return `<div class="wfig" role="img" data-at="${at}" data-mid="${off ? 100 - p / 2 : p}" aria-label="全体の ${w('base', B)}${u}が 100％。${off ? `${p}％引きで ${a}` : `${a}が ${r}`}">
@@ -32,8 +33,9 @@ function place(fig) {
 export function renderWord(el, item, {answer, memo = {}}) {
   let v = '', calc = memo.calc || EMPTY, open = false, hintUsed = false, done = false; // memo：やり直しても、でんたくの数は残す
   const two = item.p.names, log = memo.log ||= []; // two：くらべる問題で、選ぶもの。log：でんたくで出した式（わり算を2回するので、前の式を見えるままにする）
+  // 文章は、言葉のまとまりごとに折り返す（「時速」は、あとの数とはなさない）
   // でんたくのボタンは、せまい画面では、答えの横（beside）でなく下の段（below）に出す
-  el.innerHTML = `<p class="wq">${esc(item.p.text).replace(/[^ 、。]+[、。]?/g, '<span>$&</span><wbr>')}</p><div class="wfigs">${figure(item.p)}</div>
+  el.innerHTML = `<p class="wq">${esc(item.p.text).replace(/(?:[時分秒]速 )?[^ 、。]+[、。]?/g, '<span>$&</span><wbr>')}</p><div class="wfigs">${figure(item.p)}</div>
     <div class="wmain">${two ? `<div class="choices short three">${[...two, '同じ'].map((t, i) => `<button data-pick="${i}">${t}</button>`).join('')}</div>
       <p class="wlog" role="status"></p><p class="hint" role="status"></p><div class="row tools"><button class="btn s" data-hint>ヒント</button>${toggle()}</div></div>` : `<div class="wans"><span class="wbox" role="status"></span>${item.p.unit ? `<span>${item.p.unit}</span>` : ''}${toggle('beside')}</div>${pad()}
       <p class="hint" role="status"></p><div class="row tools"><button class="btn s" data-hint>ヒント</button>${toggle('below')}<button class="btn" data-check>こたえあわせ</button></div></div>`}

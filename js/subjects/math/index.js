@@ -1,4 +1,4 @@
-// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js、混み具合が per.js、たしざん・ひきざん・九九・わり算が basic.js、2けたの計算・あまりのあるわり算・小数が middle.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
+// 算数。問題は教材ファイルに書かず、「型」から毎回作る（数字の作り方は、分数が fraction.js、割合が ratio.js、混み具合が per.js、速さが speed.js、たしざん・ひきざん・九九・わり算が basic.js、2けたの計算・あまりのあるわり算・小数が middle.js）。復習・段階は型ごとに、1周は単元ごとに数える（plan.js）
 import {catalog} from '../catalog.js';
 import {esc} from '../../core/util.js';
 import {pickReview} from '../../core/mastery.js';

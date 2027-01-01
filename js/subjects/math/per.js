@@ -5,8 +5,22 @@
 import {norm} from './ratio.js';
 export const PER = ['one', 'crowd', 'price', 'rate', 'whole'];
 const TWO = ['crowd', 'price'];
-const pick = a => a[Math.floor(Math.random() * a.length)];
-const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+export const pick = a => a[Math.floor(Math.random() * a.length)];
+export const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+
+// くらべる問題の、2つの組。s：場面、[B, A, b, a]：何こ分・全体・何こ分・全体。k・j は1つ分。条件に合わなければ null（速さの speed.js でも使う）
+export function pair(s, [B, A, b, a]) {
+  const k = A / B, j = a / b;
+  if (![A, a].every(Number.isInteger) || ![B, b].every(x => s.B.includes(x)) || ![k, j].every(x => s.k.includes(x)) || Math.abs(k - j) > s.gap) return null;
+  if (B === b || A === a || B > b !== A > a) return null; // どちらかの数が同じだったり、片方だけ多かったりすると、計算しなくても分かる
+  return {B, A, k, b, a, j};
+}
+// くらべる問題の数字をえらぶ。5回に1回くらいが「同じ」。残りは、1つ分の大きいほうが、数の大きいほうと小さいほうで半分ずつになるようにする
+export const wants = () => { const r = Math.random(); return r < .2 ? 'same' : r < .6 ? 'big' : 'small'; };
+export function rollPair(s, want) {
+  const B = pick(s.B), k = pick(s.k), b = pick(s.B), j = want === 'same' ? k : pick(s.k);
+  return want !== 'same' && (k === j || (k > j === B > b) !== (want === 'big')) ? null : `${s.id}_${B}_${B * k}_${b}_${b * j}`;
+}
 
 // 問題を組み立てる。条件に合わなければ null
 //   B：何こ分、k：1つ分、A：全体（B×k）。くらべる型では、2つ目が b・j・a
@@ -22,23 +36,17 @@ export function build(type, scenes, key) {
     if (!s.B.includes(B) || !s.k.includes(k) || B === k) return null; // B と 1つ分が同じだと、どちらの数か分からなくなる
     return {...base, B, k, A, unit: s.v, ans: String(type === 'whole' ? A : k), text: fill(s.text[type], {A, B, k})};
   }
-  const [B, A, b, a] = n, k = A / B, j = a / b;
-  if (![A, a].every(Number.isInteger) || ![B, b].every(x => s.B.includes(x)) || ![k, j].every(x => s.k.includes(x)) || Math.abs(k - j) > s.gap) return null;
-  if (B === b || A === a || B > b !== A > a) return null; // どちらかの数が同じだったり、片方だけ多かったりすると、計算しなくても分かる
-  return {...base, B, A, k, b, a, j, names: s.names, ans: k === j ? '2' : (type === 'crowd') === k > j ? '0' : '1', text: fill(s.text[type], {A, B, a, b})};
+  const t = pair(s, n);
+  return t && {...base, ...t, names: s.names, ans: t.k === t.j ? '2' : (type === 'crowd') === t.k > t.j ? '0' : '1', text: fill(s.text[type], t)};
 }
 
 // 新しい問題を1つ作る。skip：このごろ出した問題（key の一覧）、used：この回でもう出した場面（なるべく別の場面にする）
-// くらべる型は、5回に1回くらいが「同じ」。残りは、1つ分の大きいほうが、数の大きいほうと小さいほうで半分ずつになるようにする
 export function make(type, scenes, skip = [], used = []) {
-  const mine = (scenes || []).filter(s => s.text[type]), fresh = mine.filter(s => !used.includes(s.id)), two = TWO.includes(type), r = Math.random(), want = r < .2 ? 'same' : r < .6 ? 'big' : 'small';
+  const mine = (scenes || []).filter(s => s.text[type]), fresh = mine.filter(s => !used.includes(s.id)), two = TWO.includes(type), want = wants();
   let last = null;
   if (!mine.length) return null;
   for (let i = 0; i < 5000; i++) {
-    const s = pick(i < 2500 && fresh.length ? fresh : mine), B = pick(s.B), k = pick(s.k);
-    let key = `${s.id}_${B}_${k}`;
-    if (two) { const b = pick(s.B), j = want === 'same' ? k : pick(s.k); if (want !== 'same' && (k === j || (k > j === B > b) !== (want === 'big'))) continue; key = `${s.id}_${B}_${B * k}_${b}_${b * j}`; }
-    const p = build(type, scenes, key);
+    const s = pick(i < 2500 && fresh.length ? fresh : mine), key = two ? rollPair(s, want) : `${s.id}_${pick(s.B)}_${pick(s.k)}`, p = key && build(type, scenes, key);
     if (p && !skip.includes(p.key)) return p;
     last ||= p;
   }
