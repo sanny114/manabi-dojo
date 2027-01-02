@@ -273,6 +273,17 @@ dialog>.btn{margin:6px}
 /* せまい画面では、ほかの計算と同じ5列にし、「けす」と「つぎ」は、答えの欄の右に置く */
 @media(max-width:374px){.clocks{margin-bottom:4px}.clocks figure{flex-basis:120px}.clocks.two figure{flex-basis:98px}.clocks:not(.after) figcaption{display:none}.cmain .wq{margin-bottom:4px}.cmain .pad button{min-height:44px}.tans{gap:4px;margin-bottom:10px;font-size:16px}.cmain .fbox{width:62px}.cmain .pad .del{width:48px;bottom:calc(100% + 10px);min-height:46px;font-size:15px}.tans:has(.fbox~.fbox){justify-content:flex-start}.tans:has(.fbox~.fbox) .fbox{width:50px;font-size:24px}.cmain .pad.two .del{width:44px}.cmain .pad :is(.del,.nx){grid-area:auto}.cmain .pad .nx{position:absolute;right:48px;bottom:calc(100% + 10px);width:44px;min-height:46px;font-size:15px}.turn b{min-width:3.6em;font-size:18px}.turn button{min-height:44px;padding:0 2px;font-size:16px}.cmain :is(.pad,.turn)~.tools{margin-top:9px}.day .bd{height:28px}}
 
+/* 図形こうぼう（算数）。図は areaview.js で、ここの大きさに合わせて作る。画面のほかの部分は、とけい・たんいと同じ（cmain） */
+.afig{display:block;width:100%;max-width:470px;height:240px;margin:0 auto 8px}.afig polygon{stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}.afig .base{fill:#ffe9a0}.afig .move{fill:#9dbdf0}.afig .ghost{fill:none;stroke:#9c8f80;stroke-width:2;stroke-dasharray:5 5}
+.afig .cell{stroke:#a8987f;stroke-width:1.2}.afig .h{stroke:var(--main);stroke-width:2.4;stroke-dasharray:7 5}.afig .ext{stroke:var(--sub);stroke-width:2;stroke-dasharray:4 5}.afig .ext.on{stroke:var(--ng);stroke-width:4}.afig .dim{stroke:var(--sub);stroke-width:1.5}.afig .ra{fill:none;stroke:var(--main);stroke-width:1.6}
+.afig text{font:600 18px "Klee One",sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink);stroke:#fff;stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+.ahint{max-width:520px;margin:0 auto 12px;padding:8px 14px;background:#fff3a8;border-radius:8px;text-align:center;word-break:keep-all;overflow-wrap:anywhere}.ahint p{margin:0}.ahint .btn{margin:6px 0 4px;padding:4px 16px;font-size:17px}.ahint span{white-space:nowrap}
+.asteps .feq{font-size:22px}.asteps .one{font-size:16px;color:#5c544c}.fb [data-move]{font-size:17px;padding:6px 16px}
+.tile .ic .shapes{display:block;width:52px;height:38px}.shapes path{fill:var(--sun);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}.shapes path+path{fill:#9dbdf0}
+@media(max-width:640px){.afig{height:200px}.ahint{margin-bottom:10px;padding:6px 12px;font-size:16px}.asteps .feq{font-size:19px}}
+@media(max-width:640px) and (max-height:700px){.afig{height:170px;margin-bottom:4px}}
+@media(max-width:374px){.afig{height:140px}.wq.long~.afig{height:118px}.afig text{font-size:16px}.asteps .feq{font-size:17px}}
+
 /* 1〜3年の文章題（算数）：丸の絵とテープの図。図は storyview.js で作る */
 .sfig{max-width:540px;margin:0 auto 14px;text-align:left;font-size:17px;line-height:1.35}.sfig p{margin:0 0 3px}.sfig b{font-weight:600}.sfig svg{display:block;width:100%;height:auto;margin:0 0 8px}
 .sfig circle{stroke:var(--ink);stroke-width:1.8}.sfig .a{fill:#9dbdf0}.sfig .b{fill:var(--sun)}.sfig .x{fill:#f4f0e4;stroke:#9c8f80}.sfig .o{fill:none;stroke:#9c8f80;stroke-dasharray:4 3}.sfig path{stroke:var(--ng);stroke-width:2.6;stroke-linecap:round}

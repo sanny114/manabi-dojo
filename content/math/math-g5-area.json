@@ -1,0 +1,11 @@
+{
+  "modeId": "geometry",
+  "skill": "figure",
+  "types": [
+    {"type": "para", "conceptId": "math-area-para", "title": "平行四辺形"},
+    {"type": "tri", "conceptId": "math-area-tri", "title": "三角形"},
+    {"type": "triout", "conceptId": "math-area-triout", "title": "高さが 外に ある 三角形"},
+    {"type": "trap", "conceptId": "math-area-trap", "title": "台形"},
+    {"type": "rhomb", "conceptId": "math-area-rhomb", "title": "ひし形"}
+  ]
+}

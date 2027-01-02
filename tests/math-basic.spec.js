@@ -55,7 +55,7 @@ const five = async page => { const out = []; for (let i = 0; i < 5; i++) { await
 
 test('たしざん：まちがい・ヒント・こたえを見る。つぎの日は、数字をかえて復習に出る', async ({page}) => {
   await page.clock.setFixedTime(new Date('2026-12-20T10:00:00')); const log = await enter(page);
-  await menu(page); await expect(page.locator('#range')).toContainText('1・2・3・4・5年生（20単元）'); await expect(tile(page)).toContainText('たしざん 1周目 0／5'); await expect(page.locator('[data-mode=word-problem]')).toContainText('1周目 0／5');
+  await menu(page); await expect(page.locator('#range')).toContainText('1・2・3・4・5年生（22単元）'); await expect(tile(page)).toContainText('たしざん 1周目 0／5'); await expect(page.locator('[data-mode=word-problem]')).toContainText('1周目 0／5');
   await begin(page); await expect(page.locator('#unit')).toHaveText('たしざん'); await expect(page.locator('[data-check]')).toBeDisabled(); await expect(page.locator('[data-calc]')).toHaveCount(0); await fits(page);
   for (const t of read(ADD).types) await expect(page.locator('main').first()).not.toContainText(t.title); // 型の名前はヒントになるので、出さない
   // 1問目：まちがい → もう一度（同じ問題）

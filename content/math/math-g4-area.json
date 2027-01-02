@@ -1,0 +1,11 @@
+{
+  "modeId": "geometry",
+  "skill": "figure",
+  "types": [
+    {"type": "grid", "conceptId": "math-area-grid", "title": "ます目を 数える"},
+    {"type": "rect", "conceptId": "math-area-rect", "title": "長方形"},
+    {"type": "square", "conceptId": "math-area-square", "title": "正方形"},
+    {"type": "side", "conceptId": "math-area-side", "title": "面積から 辺の 長さ"},
+    {"type": "dent", "conceptId": "math-area-dent", "title": "でこぼこの 形"}
+  ]
+}
