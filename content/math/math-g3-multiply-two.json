@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "mul2-tens", "conceptId": "math-mul2-tens", "title": "何十を かける"},
+    {"type": "mul2-plain", "conceptId": "math-mul2-plain", "title": "くり上がりのない 2けた×2けた"},
+    {"type": "mul2-carry", "conceptId": "math-mul2-carry", "title": "くり上がりのある 2けた×2けた"},
+    {"type": "mul2-big", "conceptId": "math-mul2-big", "title": "答えが 4けたに なる 2けた×2けた"},
+    {"type": "mul2-three", "conceptId": "math-mul2-three", "title": "3けた×2けた"}
+  ]
+}

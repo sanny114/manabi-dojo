@@ -328,3 +328,12 @@ button.tile:active{transform:rotate(var(--r)) translate(2px,2px)}
 .stats div:nth-child(3){background:#cdefe0;transform:rotate(-.5deg)}
 .stats div:nth-child(4){background:#dbe7fb;transform:rotate(1.2deg)}
 .card,.fcard,.fb,.bubble,dialog{border-radius:10px}
+/* 段のある筆算（かけ算・算数）：次に入れる段だけに、欄のわくを出す。ずれた段には、色と「ここ」の字を付ける */
+.hs{--w:60px;--m:44px;--g:8px;width:fit-content;margin:0 auto 14px}.hs.five{--w:56px}
+.hr{display:grid;grid-template-columns:var(--m) repeat(var(--n),var(--w));column-gap:var(--g);place-items:center}.hr b{font-weight:400;font-size:38px;line-height:1.15;min-height:1.15em}
+.hs hr{margin:4px 0 8px;border:0;border-top:3px solid var(--ink)}.hr+.hr:has(.fbox){margin-top:6px}.here{font:400 15px/1.1 var(--hand);color:var(--ng);white-space:nowrap}
+.hs .fbox{display:grid;place-items:center;width:var(--w);height:48px;font-size:32px}.hr.in .fbox{background:none;border-color:transparent}
+@media(max-width:640px){.hs{--w:52px;--g:6px;margin-bottom:10px}.hs.five{--w:46px;--m:32px;--g:5px}.hr b{font-size:31px;line-height:1.1;min-height:1.1em}.hs hr{margin:2px 0 6px}.hr+.hr:has(.fbox){margin-top:3px}.hs .fbox{height:44px;font-size:28px}}
+/* せまい画面でも「けす」と「つぎ」を右の列に置けるように、わくを少し広げて6列のままにする */
+@media(max-width:374px){.hs{--w:46px;--m:32px;--g:5px;margin-bottom:7px}.hs.five{--w:44px;--m:14px;--g:4px}.hr b{font-size:27px}.hs hr{margin:1px 0 4px}.hr+.hr:has(.fbox){margin-top:0}.q:has(.hs){margin:0 -8px;padding:5px}main.wrap:has(.hs){padding-top:5px}.bar:has(~.q .hs){margin:4px 0 6px}
+ .hs~.pad{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.hs~.pad button{min-height:44px}.hs~.pad .del{position:static;grid-area:1/6/3/7;width:auto;font-size:15px}.hs~.pad.two .del{grid-area:1/6}.hs~.pad .nx{font-size:15px}.hs~.hint{margin-top:6px;padding:1px 8px;font-size:15px;line-height:1.35}.hs~.tools{margin-top:8px}}

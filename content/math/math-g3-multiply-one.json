@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "mul1-plain", "conceptId": "math-mul1-plain", "title": "くり上がりのない 2けた×1けた"},
+    {"type": "mul1-carry", "conceptId": "math-mul1-carry", "title": "一のくらいから くり上がる 2けた×1けた"},
+    {"type": "mul1-hundred", "conceptId": "math-mul1-hundred", "title": "答えが 3けたに なる 2けた×1けた"},
+    {"type": "mul1-three", "conceptId": "math-mul1-three", "title": "3けた×1けた"},
+    {"type": "mul1-zero", "conceptId": "math-mul1-zero", "title": "十のくらいが 0の 3けた×1けた"}
+  ]
+}
