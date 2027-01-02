@@ -18,7 +18,7 @@ const must = (ok, at) => { if (!ok) throw new Error(at); }, same = (a, b) => JSO
 test('単元と型：IDと並び順。学年の中では、2けたが九九の前、あまりがわり算のあと', () => {
   expect([TWO, REM, DEC].flatMap(typesOf)).toEqual(MIDDLE); expect(typesOf(SAME)).toEqual(['add-same', 'sub-same', 'add-sameover', 'add-samemixed', 'sub-samemixed']);
   const {units} = read('units'), all = units.flatMap(u => u.targets.map(t => t.conceptId)); expect(new Set(all).size).toBe(all.length);
-  expect([...units].sort((a, b) => a.grade - b.grade || a.order - b.order).map(u => u.unitId)).toEqual(['math-g1-add', 'math-g1-subtract', 'math-g1-clock', 'math-g1-story', TWO, 'math-g2-kuku', 'math-g2-time', 'math-g2-story', 'math-g3-divide', REM, 'math-g3-time', 'math-g3-story', DEC, SAME, 'math-g4-area', 'math-g5-decimal-multiply', 'math-g5-decimal-divide', 'math-g5-fraction-add-subtract', 'math-g5-ratio', 'math-g5-per-unit', 'math-g5-speed', 'math-g5-area']);
+  expect([...units].sort((a, b) => a.grade - b.grade || a.order - b.order).map(u => u.unitId)).toEqual(['math-g1-add', 'math-g1-subtract', 'math-g1-clock', 'math-g1-story', TWO, 'math-g2-kuku', 'math-g2-time', 'math-g2-story', 'math-g2-measure', 'math-g3-divide', REM, 'math-g3-time', 'math-g3-story', 'math-g3-measure', DEC, SAME, 'math-g4-area', 'math-g5-decimal-multiply', 'math-g5-decimal-divide', 'math-g5-fraction-add-subtract', 'math-g5-ratio', 'math-g5-per-unit', 'math-g5-speed', 'math-g5-area']);
   for (const id of UNITS) expect(units.find(u => u.unitId === id).targets.map(t => t.conceptId)).toEqual(read(id).types.map(t => t.conceptId));
 });
 test('2けた・あまり：作れる全部の問題の数と、答えが正しい', () => {

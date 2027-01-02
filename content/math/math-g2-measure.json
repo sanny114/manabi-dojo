@@ -1,0 +1,11 @@
+{
+  "modeId": "measurement",
+  "skill": "measure",
+  "types": [
+    {"type": "ruler", "conceptId": "math-measure-ruler", "title": "ものさしを 読む"},
+    {"type": "cmmm", "conceptId": "math-measure-cmmm", "title": "cmと mmの 言いかえ"},
+    {"type": "mcm", "conceptId": "math-measure-mcm", "title": "mと cmの 言いかえ"},
+    {"type": "water", "conceptId": "math-measure-water", "title": "水の かさ"},
+    {"type": "litre", "conceptId": "math-measure-litre", "title": "Lと dLと mLの 言いかえ"}
+  ]
+}

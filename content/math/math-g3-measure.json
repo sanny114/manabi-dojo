@@ -1,0 +1,11 @@
+{
+  "modeId": "measurement",
+  "skill": "measure",
+  "types": [
+    {"type": "scale", "conceptId": "math-measure-scale", "title": "はかりを 読む"},
+    {"type": "kgg", "conceptId": "math-measure-kgg", "title": "kgと gの 言いかえ"},
+    {"type": "kmm", "conceptId": "math-measure-kmm", "title": "kmと mの 言いかえ"},
+    {"type": "tkg", "conceptId": "math-measure-tkg", "title": "tと kgの 言いかえ"},
+    {"type": "weight", "conceptId": "math-measure-weight", "title": "重さの 計算"}
+  ]
+}
