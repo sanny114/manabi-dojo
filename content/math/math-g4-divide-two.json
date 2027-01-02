@@ -1,0 +1,9 @@
+{
+  "types": [
+    {"type": "div2-exact", "conceptId": "math-div2-exact", "title": "2けた÷2けた（わりきれる）"},
+    {"type": "div2-rest", "conceptId": "math-div2-rest", "title": "2けた÷2けた（あまりがある）"},
+    {"type": "div2-fix", "conceptId": "math-div2-fix", "title": "2けた÷2けた（見当を 直す）"},
+    {"type": "div2-three", "conceptId": "math-div2-three", "title": "3けた÷2けた（答えが 1けた）"},
+    {"type": "div2-two", "conceptId": "math-div2-two", "title": "3けた÷2けた（答えが 2けた）"}
+  ]
+}

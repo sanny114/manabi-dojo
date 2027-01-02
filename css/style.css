@@ -334,6 +334,17 @@ button.tile:active{transform:rotate(var(--r)) translate(2px,2px)}
 .hs hr{margin:4px 0 8px;border:0;border-top:3px solid var(--ink)}.hr+.hr:has(.fbox){margin-top:6px}.here{font:400 15px/1.1 var(--hand);color:var(--ng);white-space:nowrap}
 .hs .fbox{display:grid;place-items:center;width:var(--w);height:48px;font-size:32px}.hr.in .fbox{background:none;border-color:transparent}
 @media(max-width:640px){.hs{--w:52px;--g:6px;margin-bottom:10px}.hs.five{--w:46px;--m:32px;--g:5px}.hr b{font-size:31px;line-height:1.1;min-height:1.1em}.hs hr{margin:2px 0 6px}.hr+.hr:has(.fbox){margin-top:3px}.hs .fbox{height:44px;font-size:28px}}
-/* せまい画面でも「けす」と「つぎ」を右の列に置けるように、わくを少し広げて6列のままにする */
-@media(max-width:374px){.hs{--w:46px;--m:32px;--g:5px;margin-bottom:7px}.hs.five{--w:44px;--m:14px;--g:4px}.hr b{font-size:27px}.hs hr{margin:1px 0 4px}.hr+.hr:has(.fbox){margin-top:0}.q:has(.hs){margin:0 -8px;padding:5px}main.wrap:has(.hs){padding-top:5px}.bar:has(~.q .hs){margin:4px 0 6px}
- .hs~.pad{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.hs~.pad button{min-height:44px}.hs~.pad .del{position:static;grid-area:1/6/3/7;width:auto;font-size:15px}.hs~.pad.two .del{grid-area:1/6}.hs~.pad .nx{font-size:15px}.hs~.hint{margin-top:6px;padding:1px 8px;font-size:15px;line-height:1.35}.hs~.tools{margin-top:8px}}
+/* わり算の筆算（算数）：終わった段は小さく、いま入れる段だけに欄のわくを出す。--b わる数1けたの幅、--c ）の幅、--h 欄の高さ、--s 終わった段の高さ */
+.dv{--w:52px;--b:30px;--c:20px;--h:44px;--s:32px;width:fit-content;margin:0 auto 14px}
+.dr{display:grid;grid-template-columns:calc(var(--b)*var(--bn) + var(--c)) repeat(var(--n),var(--w));align-items:center;min-height:var(--s)}.dr i{font-style:normal;font-size:28px;line-height:var(--s)}
+.dq{height:calc(var(--h) + 6px)}.dq i{font-size:34px}.da i,.da>span{font-size:36px;line-height:42px}.da i{border-top:3px solid var(--ink)}.da>span{display:flex;justify-content:flex-end;height:45px}.da b{width:var(--b);font-weight:400}.da svg{flex:none;width:var(--c);height:45px;fill:none;stroke:var(--ink);stroke-width:3}
+.dl{margin-bottom:2px}.dl i{align-self:end;border-bottom:2.5px solid transparent}.dl .u{border-color:var(--ink)}.dn{font:400 16px/1.1 var(--hand);color:var(--main);white-space:nowrap}
+.dr .dx{display:grid;place-items:center;height:var(--h);margin:2px 3px;background:#fffdf5;border:2px dashed #9c8f80;border-radius:10px;font-size:32px;line-height:1}.dr .dx.on{background:#e0ebfc;border:3px solid var(--main)}
+.bad .dn{color:var(--ng)}.bad .v{background:var(--ngbg);color:var(--ng);font-weight:600}.good .v{background:var(--okbg);color:var(--ok);font-weight:600}
+@media(max-width:640px){.dv{--w:48px;--h:38px;--s:26px;margin-bottom:10px}.dr i{font-size:23px}.dq{height:calc(var(--h) + 3px)}.dq i{font-size:30px}.da i,.da>span{font-size:31px;line-height:35px}.da>span,.da svg{height:38px}.dr .dx{margin:1px 3px;font-size:28px}}
+@media(max-width:640px) and (max-height:700px){.dv{--h:36px;--s:22px;margin-bottom:7px}.dr i{font-size:21px}}
+@media(max-width:640px) and (max-height:660px){.dv{--h:33px;--s:19px;margin-bottom:5px}.dr i{font-size:20px}.dq i{font-size:27px}.da i,.da>span{font-size:28px;line-height:30px}.da>span,.da svg{height:33px}.dr .dx{font-size:25px}.dl{margin-bottom:1px}}
+/* せまい画面や、せの低い画面でも「けす」と「つぎ」を右の列に置けるように、わくを少し広げて6列のままにする */
+@media(max-width:374px),(max-width:640px) and (max-height:660px){.hs{--w:46px;--m:32px;--g:5px;margin-bottom:7px}.hs.five{--w:44px;--m:14px;--g:4px}.hr b{font-size:27px}.hs hr{margin:1px 0 4px}.hr+.hr:has(.fbox){margin-top:0}.q:has(.hs, .dv){margin:0 -8px;padding:5px}main.wrap:has(.hs, .dv){padding-top:5px}.bar:has(~.q .hs, ~.q .dv){margin:4px 0 6px}
+ :is(.hs, .dv)~.pad{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}:is(.hs, .dv)~.pad button{min-height:44px}:is(.hs, .dv)~.pad .del{position:static;grid-area:1/6/3/7;width:auto;font-size:15px}:is(.hs, .dv)~.pad.two .del{grid-area:1/6}:is(.hs, .dv)~.pad .nx{font-size:15px}:is(.hs, .dv)~.hint{margin-top:6px;padding:1px 8px;font-size:15px;line-height:1.35}:is(.hs, .dv)~.tools{margin-top:8px}}
+@media(max-width:640px) and (max-height:560px){.hs{margin-bottom:4px}.hs~.hint{margin-top:3px}.hs~.tools{margin-top:4px}}

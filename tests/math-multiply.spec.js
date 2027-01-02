@@ -100,7 +100,7 @@ test('2けたをかける：段が順に出て、「つぎ」で下の段にう�
   const {attempts} = await dump(page); expect(attempts.filter(a => a.first).map(a => [a.questionId.split(/[.:]/)[1], a.result])).toEqual(typesOf(TWO).map((x, i) => [x, i === 0 || i === 3 ? 'incorrect' : 'correct'])); expect(log).toEqual({errors: [], outside: []});
 });
 
-for (const [w, h] of [[320, 568], [375, 667], [390, 780], [768, 1024]]) test(`画面 ${w}×${h}：どの型も、こたえあわせまで1画面に入り、重ならない`, async ({page}) => {
+for (const [w, h] of [[320, 568], [375, 553], [375, 667], [390, 664], [390, 780], [768, 1024]]) test(`画面 ${w}×${h}：どの型も、こたえあわせまで1画面に入り、重ならない`, async ({page}) => {
   await page.setViewportSize({width: w, height: h}); await startAt(page); await enter(page, UNITS); await tile(page).click(); await pos(page, 1);
   const bad = await page.evaluate(async () => {
     const {renderRows, steps} = await import('/js/subjects/math/rowsview.js'), {MULTIPLY, build, make, help} = await import('/js/subjects/math/multiply.js'), out = [], q = document.querySelector('#q');
