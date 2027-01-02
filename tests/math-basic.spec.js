@@ -77,9 +77,10 @@ test('たしざん：まちがい・ヒント・こたえを見る。つぎの�
 
 test('やさしい単元から順に進み、全部1周すると分数になる', async ({page}) => {
   test.slow(); await startAt(page); const log = await enter(page); await setRange(page, [...UNITS, 'math-g5-fraction-add-subtract'], 'math'); await begin(page); // ほかの単元は math-middle.spec.js
-  for (const [name, times] of [['たしざん', 1], ['ひきざん', 1], ['九九', 2], ['わり算', 1]]) for (let i = 0; i < times; i++) {
+  for (const [name, times, to] of [['たしざん', 1, 'ひきざん'], ['ひきざん', 1, '九九'], ['九九', 2, 'わり算'], ['わり算', 1, '分数のたし算・ひき算']]) for (let i = 0; i < times; i++) {
     await expect(page.locator('#unit')).toHaveText(name); await five(page);
-    await expect(page.locator('.lap')).toContainText(i + 1 < times ? `${name} 1周目 5／9` : `${name} 1周 できたよ！`); await fits(page); await menu(page); await tile(page).click();
+    await expect(page.locator('.lap')).toContainText(i + 1 < times ? `${name} 1周目 5／9` : `${name} 1周 できたよ！`); await expect(page.locator('[data-go*=calculation]')).toHaveText(i + 1 < times ? 'つづきを やる' : `つぎの「${to}」へ`); // 1周したら、つぎに出る単元の名前がボタンに出る
+    await fits(page); await menu(page); await tile(page).click();
   }
   await expect(page.locator('#unit')).toHaveText('分数のたし算・ひき算'); await expect(page.locator('.fmain')).toBeVisible();
   const ids = (await dump(page)).attempts.sort((a, b) => a.occurredAt < b.occurredAt ? -1 : 1).map(a => a.questionId.split(/[.:]/)[1]); expect(ids.slice(0, 19)).toEqual([...typesOf(ADD), ...typesOf(SUB), ...typesOf(KUKU)]); expect(ids.slice(20)).toEqual(typesOf(DIV)); expect(new Set(ids.slice(15, 20)).size).toBe(5);

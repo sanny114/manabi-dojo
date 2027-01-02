@@ -15,7 +15,8 @@ const NS='http://www.w3.org/2000/svg';
 const $=s=>document.querySelector(s);
 const V=$('#view');
 /* ---------- 学年（子どもごとに選ぶ。はじめは5年生） ---------- */
-const grades=()=>{const g=(kid()&&kid().settings.grades||[]).filter(x=>GRADES.includes(x));return g.length?[...new Set(g)].sort((a,b)=>a-b):[5]};
+const pickGrades=st=>{const g=(st?.settings?.grades||[]).filter(x=>GRADES.includes(x));return g.length?[...new Set(g)].sort((a,b)=>a-b):[5]};
+const grades=()=>pickGrades(kid());
 let KL=[],QL=[],COMBO=[]; // 選んでいる学年の字・そのうち4択クイズに出す字（4年・5年）・部首パズルに出せる字
 const quizGrades=()=>grades().filter(g=>QUIZ_GRADES.includes(g));
 const OKURI=()=>quizGrades().flatMap(g=>QD[g].OKURI);
@@ -125,6 +126,7 @@ async function start(){
   if(!navigator.onLine)return offline();
   if(!st.user)return needLogin();
   card('<p>記録をよみこんでいます…</p>');
+  loadGrades(pickGrades(stateOf(current()?.kanjiKidId))).catch(()=>{}); // 記録を待つあいだに、漢字のデータも読みはじめる（学年は、この端末にある写しから。ちがっていたら、あとで読み直す）
   const ok=await sync.ensureFresh(0);
   if(my!==starting)return;
   if(!ok)return offline();

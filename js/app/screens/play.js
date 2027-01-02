@@ -155,7 +155,9 @@ export async function resultScreen(el, sessionId, place) {
   }
   const {practiced = '練習した', skipped = 'もう一度 見たい'} = subject?.modes[s.modeId]?.labels || {};
   const list = (title, xs) => xs.length ? `<h3>${title}</h3><ul class="words">${xs.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
-  const note = unit && subject.resultNote ? await subject.resultNote({session: s, unit: await rangeUnit(subject, s.subjectId, kid), profileId: kid.profileId}).catch(e => { console.error(e); }) : null; // 教科が足すもの（算数の「1周」）
+  const from = unit && isWhole(start) ? await (start === 'range' ? rangeUnit(subject, s.subjectId, kid) : subject.getUnit(start)) : null; // 「つづき」を押したときに出すはんい
+  const note = unit && (subject.resultNote ? await subject.resultNote({session: s, unit: await rangeUnit(subject, s.subjectId, kid), from, profileId: kid.profileId}).catch(e => { console.error(e); })
+    : await unitDone(kid, subject, s, from).catch(e => { console.error(e); })) || null; // 教科が足すもの（算数の「1周」）。なければ、単元が終わったことと、つぎの単元
   el.innerHTML = `<section class="card center"><h2>おつかれさま！</h2>${unit ? `<p class="note">${unit.parts ? '' : `${esc(unit.title)}・`}${esc(subject.modes[s.modeId]?.title)}</p>` : ''}
     ${t.answered ? `<p class="score"><b>${t.correct}</b> / ${t.answered}</p><p>はじめの答えで 正解した数だよ</p>${t.hinted ? `<p>ヒントを使った問題 ${t.hinted}</p>` : ''}` : ''}
     ${t.practiced ? `<p class="score"><b>${t.practiced}</b></p><p>${practiced}数</p>` : ''}
@@ -164,9 +166,20 @@ export async function resultScreen(el, sessionId, place) {
     <div class="row"><button class="btn" data-go="#/play/${s.subjectId}/${start}/${s.modeId}">${note?.next || (start === 'range' && !subject?.modes[s.modeId]?.all ? 'つづきを やる' : 'もう一度')}</button><button class="btn s" data-go="${back.hash}">${back.name}へ</button><button class="btn s" data-go="#/">ホーム</button></div></section>`;
   el.querySelector('.row').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 }
-// スタンプの台紙（10こで1枚）。この学習でもらったときだけ、最後の1つが動く
+// はんいの中の1つの単元を解き終わったとき：終わったことと、「つづき」で出るつぎの単元の名前を出す（出す単元の決め方は playScreen と同じ）
+async function unitDone(kid, subject, s, from) {
+  const mode = subject.modes[s.modeId];
+  if (!from?.parts || s.status !== 'done' || mode.all || mode.generated) return null;
+  const questions = (await subject.getQuestions(from)).filter(q => q.modeId === s.modeId);
+  const rest = leftQuestions(questions, await attemptsOf(kid.profileId, s.subjectId), s.modeId, await lapOf(kid, s.subjectId, s.modeId, from));
+  const next = pickUnit(from.parts.map(u => ({unit: u, questions: questions.filter(q => q.unitId === u.unitId)})), rest), done = from.parts.find(u => u.unitId === s.unitId);
+  if (!done || !next || next.unitId === s.unitId || rest.left.some(q => q.unitId === s.unitId)) return null;
+  return {html: `<div class="lap"><p><b>「${esc(done.title)}」の ${esc(mode.title)}</b></p><p>ぜんぶ といたよ！</p></div>`, next: `つぎの「${esc(next.title)}」へ`};
+}
+// スタンプの台紙（10こで1枚）。この学習でもらったときだけ出し、最後の1つが動く。もうもらっていた日は、文だけにする
 function sheet(all, sessionId) {
   const got = all.at(-1)?.sessionId === sessionId, n = all.length ? (all.length - 1) % 10 + 1 : 0;
-  return `<div class="sheet"><p>${got ? '<b>スタンプ +1</b>' : 'きょうのスタンプは もうもらったよ'}（ぜんぶで ${all.length}こ）</p>
+  if (!got) return `<div class="sheet"><p>きょうのスタンプは もうもらったよ（ぜんぶで ${all.length}こ）</p></div>`;
+  return `<div class="sheet"><p><b>スタンプ +1</b>（ぜんぶで ${all.length}こ）</p>
     <div aria-hidden="true">${Array.from({length: 10}, (_, i) => `<i class="${i < n ? 'on' : ''}${got && i === n - 1 ? ' pop' : ''}">${i < n ? '★' : ''}</i>`).join('')}</div></div>`;
 }

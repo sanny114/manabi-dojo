@@ -318,6 +318,21 @@ test('仲間の絵がとどくのを待たずに、漢字のホームが出る�
   await expect(page.locator('.chr svg[role=img]')).toHaveCount(CH.length);
   expect(log.errors).toEqual([]);
 });
+test('記録を待つあいだに、漢字のデータも読みはじめる', async ({page}) => {
+  const {fake} = account(), data = [];
+  const log = await setup(page, fake);
+  let release; const gate = new Promise(r => { release = r; });
+  await page.route('**/rest/v1/kid_state*', async r => { await gate; await r.fallback(); }); // 記録の返事を止めておく
+  page.on('request', r => { if (/\/kanji\/data\/g\d\.js/.test(r.url())) data.push(r.url().split('/').at(-1)); });
+  await page.goto('/kanji/', {waitUntil: 'commit'});
+  await expect(page.locator('#view')).toContainText('記録をよみこんでいます');
+  await expect.poll(() => data).toEqual(['g5.js']); // 記録がとどく前に、この端末の写しにある学年のデータを読みはじめている
+  release();
+  await expect(page.locator('.hero')).toBeVisible();
+  expect(data).toEqual(['g5.js']); // 同じデータを2回は読まない
+  expect(log.errors).toEqual([]);
+});
+
 test('お正月に漢字をやると「もこもち」が仲間になる。漢字の記録には書かない', async ({page}) => {
   const {fake, a} = account(); await setup(page, fake, undefined, '2027-01-01');
   const at = id => page.locator('.chr').nth(CH.findIndex(c => c.id === id)), mochi = at('mochi'), yuki = at('yuki');

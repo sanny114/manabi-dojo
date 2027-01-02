@@ -162,7 +162,7 @@ test('スタンプは1日1こ。答えずにやめたとき・読み込み直し
   await playQuiz(page); await expect(page.locator('.sheet')).toContainText('スタンプ +1');
   await page.reload(); await expect(page.locator('.sheet')).toContainText('ぜんぶで 1こ'); await expect(page.locator('.sheet .on')).toHaveCount(1);
   await page.clock.setFixedTime(new Date('2026-12-30T10:05:00'));
-  await playQuiz(page); await expect(page.locator('.sheet')).toContainText('もうもらったよ');
+  await playQuiz(page); await expect(page.locator('.sheet')).toContainText('もうもらったよ（ぜんぶで 1こ）'); await expect(page.locator('.sheet i')).toHaveCount(0); // もうもらった日は、台紙を出さない
   expect(await count()).toBe(1);
   await switchTo(page, 'テストB'); expect(await count()).toBe(0);
   await switchTo(page, 'テストA'); await page.clock.setFixedTime(new Date('2026-12-31T10:00:00'));

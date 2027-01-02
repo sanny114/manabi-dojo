@@ -41,11 +41,12 @@ test('英語をえらぶと、すぐモードが並ぶ。解いた問題は出�
   await expect(page.locator('[data-mode=collection]')).toContainText(`0 / ${OWN.length}`); await expect(page.locator('[data-mode=review]')).toContainText('おやすみ');
   await page.locator('[data-mode=spelling]').click();
   const seen = [];
-  for (const [n, title] of [[4, TITLES[0]], [4, TITLES[1]], [5, TITLES[2]], [2, TITLES[2]]]) { // 1つ目と2つ目の単元は4問ずつ、3つ目は7問なので、5問と2問
+  for (const [n, title, to] of [[4, TITLES[0], TITLES[1]], [4, TITLES[1], TITLES[2]], [5, TITLES[2]], [2, TITLES[2], TITLES[3]]]) { // 1つ目と2つ目の単元は4問ずつ、3つ目は7問なので、5問と2問。to：単元が終わったときに、ボタンに出るつぎの単元
     await expect(page.locator('#unit')).toHaveText(title); await fits(page);
     seen.push(...await round(page, n)); await expect(page.locator('.note')).toContainText(title);
     await page.reload(); await expect(page.locator('.score')).toHaveText(`${n} / ${n}`); // 結果を読み込み直しても同じ
-    await page.getByRole('button', {name: 'つづきを やる', exact: true}).click();
+    await expect(page.locator('.lap')).toHaveText(to ? [`「${title}」の スペルパズルぜんぶ といたよ！`] : []); await fits(page);
+    await page.getByRole('button', {name: to ? `つぎの「${to}」へ` : 'つづきを やる', exact: true}).click();
   }
   expect(new Set(seen).size).toBe(15); // 同じ問題は1つもない
   await leave(page); await expect(page.locator('#range')).toBeVisible(); // メニューにもどる

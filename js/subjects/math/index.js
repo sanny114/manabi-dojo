@@ -81,14 +81,16 @@ export default {
     const due = pickReview(await data.getQuestions(all || unit), ID, mastery).length;
     return {...notes, review: due ? `きょうの復習 ${due}もん` : 'きょうの復習は おやすみ'};
   },
-  // 結果の画面に足すもの：その単元の1周のどこまで来たか。復習では、1周が終わった単元だけ出す。next：「つづきを やる」の代わりの言葉
-  async resultNote({session, profileId}) {
+  // 結果の画面に足すもの：その単元の1周のどこまで来たか。復習では、1周が終わった単元だけ出す。next：「つづきを やる」の代わりの言葉。
+  // 1周が終わったとき、つぎに出るのが別の単元なら、その名前を出す（from：「つづき」で出すはんい。出す単元の決め方は buildSession と同じ）
+  async resultNote({session, from, profileId}) {
     const all = await attemptsOf(profileId, ID), upTo = all.slice(0, all.findLastIndex(a => a.sessionId === session.sessionId) + 1), review = session.modeId === 'review';
+    const now = review || !from ? null : currentUnit(await byUnit(from, session.modeId), all);
     const solved = new Set(upTo.filter(a => a.sessionId === session.sessionId).map(a => a.unitId)), units = (await byUnit(await data.getUnit('all'))).filter(u => solved.has(u.unit.unitId));
     const notes = units.map(({unit, types}) => {
       const {n, clear, ended} = laps(types, upTo), lap = ended.lastIndexOf(session.sessionId) + 1, name = `${esc(unit.title)} `;
       const dots = got => `<div class="dots" style="--n:${types.length}" aria-hidden="true">${types.map((_, i) => `<i class="${i < got ? 'on' : ''}">${i < got ? '★' : ''}</i>`).join('')}</div>`;
-      return lap ? {html: `<div class="lap"><p><b>${name}${lap}周 できたよ！</b></p>${dots(types.length)}<p>${types.length}つの型を ぜんぶ 正解したよ</p></div>`, next: review ? '' : `${n + 1}周目をやる`}
+      return lap ? {html: `<div class="lap"><p><b>${name}${lap}周 できたよ！</b></p>${dots(types.length)}<p>${types.length}つの型を ぜんぶ 正解したよ</p></div>`, next: review ? '' : now && now.unit.unitId !== unit.unitId ? `つぎの「${esc(now.unit.title)}」へ` : `${(now?.lap.n ?? n) + 1}周目をやる`}
         : review ? null : {html: `<div class="lap"><p>${name}${n + 1}周目 ${clear.size}／${types.length}</p>${dots(clear.size)}</div>`};
     }).filter(Boolean);
     return notes.length ? {html: notes.map(x => x.html).join(''), next: notes[0].next} : null;
